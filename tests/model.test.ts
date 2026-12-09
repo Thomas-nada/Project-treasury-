@@ -132,7 +132,8 @@ describe('traced money outside milestones', () => {
   it('names the project behind every return from the milestone contracts', () => {
     const r = treasuryReturns(snapshot)
     expect(r.rows.length).toBeGreaterThan(0)
-    expect(r.rows.every((x) => x.from !== 'Not named' && x.amount > 0)).toBe(true)
+    expect(r.rows.filter((x) => x.basis === 'record').every((x) => x.from !== 'Sender not identified' && x.amount > 0)).toBe(true)
+    expect(r.identified).toBeLessThanOrEqual(r.total)
     expect(r.total).toBeCloseTo(r.rows.reduce((a, x) => a + x.amount, 0), 3)
   })
 })

@@ -128,3 +128,19 @@ export const RECIPIENT_NAMES = {
 export const KNOWN_ADDRESSES = {
   addr1qyfh38u252w8s54g0tjp8urhgl26f34rklwndsy3skf5gvavqjhqvzuudts2lgytfzdd4x9rtxszvclawvadmtxtuqss5rasc0: 'Intersect custody account',
 }
+
+/**
+ * Returns to the treasury sent from ordinary wallets, which carry no contract
+ * record. Each was traced by hand by following the ada back through earlier
+ * transactions (Koios, Dec 2026). Keyed by transaction hash.
+ */
+export const TRACED_RETURNS = {
+  '3c0dbb9c2f12783e98eb089a2501f6ee7f56530577da4cdd47facbac404098bc': {
+    from: 'Catalyst FC', project: 'EMI-0001a-25',
+    reason: 'Not labelled. The ada traces back to the ₳64.3M milestone payout of 25 November 2025: ₳20M of it sat in a separate wallet until this return.',
+  },
+  dfcf57c8c65c50bb208106db91b2db38c4a7512f9fbf100f9f5e1f6301ceb8fc: {
+    from: 'Rainfire DAO', project: 'EMI-0004-25',
+    reason: 'Not labelled. Sent from the wallet that receives the Cardano Builder DAO milestone payouts, six weeks after its last payout.',
+  },
+}

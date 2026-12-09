@@ -4,11 +4,11 @@
 //   Treasury contracts API (Sundae Labs) milestone schedules, payouts, evidence
 //   IPFS gateway     proposal metadata Koios has not resolved
 //   CoinGecko        indicative ADA/USD price (optional)
-import { writeFile, mkdir } from 'node:fs/promises'
+import { writeFile, mkdir, readFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { matchProposals, vendorNames, milestoneTitle, cleanTitle } from './lib/normalize.mjs'
-import { INDEPENDENT_CONTRACTS, KNOWN_ADDRESSES, NET_CHANGE_LIMITS, PROJECT_REPORTING, RECIPIENT_NAMES, REPORTING } from './lib/sources.mjs'
+import { INDEPENDENT_CONTRACTS, KNOWN_ADDRESSES, NET_CHANGE_LIMITS, PROJECT_REPORTING, RECIPIENT_NAMES, REPORTING, TRACED_RETURNS } from './lib/sources.mjs'
 
 const KOIOS = 'https://api.koios.rest/api/v1'
 const CONTRACTS = 'https://api.treasury.sundae.fi/graphql'
@@ -242,6 +242,27 @@ async function readLedger(scripts) {
   return l
 }
 
+/**
+ * Every transfer of ada back into the treasury ("treasury donation") since
+ * on-chain governance began. Koios lists them one epoch at a time, so epochs
+ * already scanned are kept from the previous snapshot.
+ */
+const FIRST_DONATION_EPOCH = 507
+async function readDonations(currentEpoch) {
+  const prev = await readFile(OUT, 'utf8').then(JSON.parse).catch(() => null)
+  const kept = prev?.donations ?? { throughEpoch: FIRST_DONATION_EPOCH - 1, list: [] }
+  const list = [...kept.list]
+  // The last two scanned epochs are read again: the current one was incomplete.
+  const from = Math.max(FIRST_DONATION_EPOCH, kept.throughEpoch - 1)
+  const fresh = []
+  for (let e = from; e <= currentEpoch; e++) {
+    const rows = await getJson(`${KOIOS}/tx_treasury_donations_epoch?_epoch_no=${e}`)
+    for (const r of rows) fresh.push({ epoch: e, tx: r.tx_hash, date: r.block_time * 1000, amount: Number(r.treasury_donation) / 1e6 })
+  }
+  const merged = [...list.filter((d) => d.epoch < from), ...fresh].sort((a, b) => a.date - b.date)
+  return { throughEpoch: currentEpoch, list: merged }
+}
+
 const STATUS = { Withdrawn: 'paid', Active: 'scheduled', Matured: 'claimable', Paused: 'paused', Cancelled: 'cancelled' }
 
 async function main() {
@@ -444,6 +465,36 @@ async function main() {
     }
   }
 
+  // ---- everything returned to the treasury, with who sent it where that is known
+  const donations = await readDonations(tip[0].epoch_no).catch((err) => (console.warn(`No treasury returns: ${err.message}`), { throughEpoch: 0, list: [] }))
+  const large = donations.list.filter((d) => d.amount >= 5000)
+  const notes = {}
+  for (let i = 0; i < large.length; i += 40)
+    for (const t of await koiosPost('tx_metadata', { _tx_hashes: large.slice(i, i + 40).map((d) => d.tx) })) notes[t.tx_hash] = [].concat(t.metadata?.['674']?.msg ?? []).join(' ').replace(/\s+/g, ' ').trim()
+  const returns = []
+  const ledgerOf = {}
+  for (const p of proposals) for (const r of p.reporting?.ledger?.returns ?? []) ledgerOf[r.tx] = p
+  for (const d of large) {
+    const sweep = movements.find((m) => m.kind === 'returned' && m.tx === d.tx)
+    const traced = TRACED_RETURNS[d.tx]
+    const owner = ledgerOf[d.tx]
+    const row = { date: d.date, tx: d.tx, amount: d.amount, count: 1 }
+    if (sweep) Object.assign(row, { basis: 'record', project: sweep.project, reason: sweep.reason })
+    else if (owner) {
+      // A recipient-run contract hands unspent ada back in several transfers; show them as one.
+      const same = returns.find((r) => r.from === owner.title)
+      if (same) { same.amount += d.amount; same.count++; continue }
+      Object.assign(row, { basis: 'record', from: owner.title, reason: 'Unspent ada sent back from the contract. No reason is recorded on chain.' })
+    } else if (traced) Object.assign(row, { basis: 'traced', ...traced })
+    else if (notes[d.tx]) Object.assign(row, { basis: 'label', from: 'Named in the note only', reason: `Note on the transaction: “${notes[d.tx]}”` })
+    else Object.assign(row, { basis: 'unknown', from: 'Sender not identified', reason: 'No label and no link to a treasury withdrawal found.' })
+    returns.push(row)
+  }
+  const small = donations.list.filter((d) => d.amount < 5000)
+  if (small.length)
+    returns.push({ date: small.at(-1).date, tx: small.at(-1).tx, amount: small.reduce((a, d) => a + d.amount, 0), count: small.length, basis: 'unknown', from: `${small.length} small transfers`, reason: 'Transfers under ₳5,000 each, most of them exactly ₳1,000 in April and May 2026. Senders not identified.' })
+  returns.sort((a, b) => b.date - a.date)
+
   // ---- spending against the agreed caps
   const ncl = NET_CHANGE_LIMITS.map((l) => {
     const inPeriod = proposals.filter((p) => p.status === 'enacted' && p.decidedEpoch >= l.fromEpoch && p.decidedEpoch <= l.toEpoch)
@@ -461,6 +512,8 @@ async function main() {
     ncl,
     movements,
     arrivals,
+    donations,
+    returns,
     instances,
     projects,
     proposals,

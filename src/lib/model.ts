@@ -54,6 +54,7 @@ export interface Snapshot {
   ncl: NetChangeLimit[]
   movements: Movement[]
   arrivals: Arrival[]
+  returns: ReturnRow[]
   instances: Instance[]; projects: Project[]; proposals: Proposal[]
 }
 
@@ -276,25 +277,23 @@ export function reconcile(s: Snapshot): Reconciliation {
 
 // ---------------------------------------------------------------- money returned to the treasury
 
-export interface TreasuryReturn { date: number; tx: string; amount: number; from: string; project?: Project; reason: string }
+/** One return of ada to the treasury. basis says how the sender is known. */
+export interface ReturnRow { date: number; tx: string; amount: number; count: number; basis: 'record' | 'traced' | 'label' | 'unknown'; from?: string; project?: string; reason: string }
+export interface TreasuryReturn extends ReturnRow { from: string; projectRef?: Project }
 
-export function treasuryReturns(s: Snapshot): { rows: TreasuryReturn[]; total: number; cancelledNotReturned: { project: Project; amount: number }[] } {
-  const rows: TreasuryReturn[] = s.movements.filter((m) => m.kind === 'returned').map((m) => {
-    const project = s.projects.find((p) => p.id === m.project)
-    return { date: m.date, tx: m.tx, amount: m.amount, project, from: project ? `${project.vendor}: ${project.label}` : 'Not named', reason: m.reason ?? '' }
+export function treasuryReturns(s: Snapshot) {
+  const rows: TreasuryReturn[] = s.returns.map((r) => {
+    const projectRef = s.projects.find((p) => p.id === r.project)
+    return { ...r, projectRef, from: projectRef ? `${projectRef.vendor}: ${projectRef.label}` : (r.from ?? 'Sender not identified') }
   })
-  // Recipient-run contracts hand unspent ada back in several transactions on the same day; show them as one row.
-  for (const p of s.proposals) {
-    const r = p.reporting?.ledger?.returns ?? []
-    if (!r.length) continue
-    rows.push({ date: r[0].date, tx: r[0].tx, amount: r.reduce((a, x) => a + x.amount, 0), from: p.title, reason: 'Unspent at the end of the budget period. No reason is recorded on chain.' })
-  }
-  rows.sort((a, b) => b.date - a.date)
+  const total = rows.reduce((a, r) => a + r.amount, 0)
+  const identified = rows.filter((r) => r.basis !== 'unknown').reduce((a, r) => a + r.amount, 0)
+  // Cancelled milestones are compared with returns made by the contract itself.
   const back = new Map<string, number>()
-  for (const r of rows) if (r.project) back.set(r.project.id, (back.get(r.project.id) ?? 0) + r.amount)
+  for (const r of rows) if (r.project && r.basis === 'record') back.set(r.project, (back.get(r.project) ?? 0) + r.amount)
   const cancelledNotReturned = realProjects(s)
     .map((project) => ({ project, amount: project.milestones.filter((m) => m.status === 'cancelled').reduce((a, m) => a + inUnit(m.amount, 'ADA'), 0) - (back.get(project.id) ?? 0) }))
     .filter((x) => x.amount > 1000)
     .sort((a, b) => b.amount - a.amount)
-  return { rows, total: rows.reduce((a, r) => a + r.amount, 0), cancelledNotReturned }
+  return { rows, total, identified, cancelledNotReturned }
 }

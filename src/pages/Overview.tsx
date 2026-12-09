@@ -268,17 +268,19 @@ export function Overview({ unit, setUnit, onRecipient }: { unit: Unit; setUnit: 
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <h3>Money handed back to the treasury: {fmtAda(ret.total)}</h3>
           <p className="small muted prose">
-            When work is cancelled or finishes under budget, the unspent ada can be sent back. Each return is recorded on chain with the project it came from and the reason given.
+            Every transfer of ada back into the treasury since on-chain governance began, from any sender. {fmtAda(ret.identified)} can be tied to a sender.
+            The last column says how: from the contract's own record, by following the ada back through earlier transactions, or only from a note the sender attached.
           </p>
           <div className="table-wrap">
             <table>
-              <thead><tr><th>Date</th><th>Came from</th><th>Reason on record</th><th className="r">Returned</th></tr></thead>
+              <thead><tr><th>Date</th><th>Came from</th><th>What is known</th><th>How we know</th><th className="r">Returned</th></tr></thead>
               <tbody>
                 {ret.rows.map((r) => (
                   <tr key={r.tx}>
                     <td style={{ whiteSpace: 'nowrap' }}><Ext href={txUrl(r.tx)}>{fmtDate(r.date)}</Ext></td>
-                    <td>{r.project ? <a href={'#' + projectSlug(r.project)}>{r.from}</a> : r.from}</td>
+                    <td>{r.projectRef ? <a href={'#' + projectSlug(r.projectRef)}>{r.from}</a> : r.from}</td>
                     <td className="small muted">{r.reason}</td>
+                    <td className="small" style={{ whiteSpace: 'nowrap' }}>{BASIS[r.basis]}</td>
                     <td className="r" style={{ whiteSpace: 'nowrap' }}>{fmtAda(r.amount)}</td>
                   </tr>
                 ))}
@@ -429,6 +431,8 @@ export function Overview({ unit, setUnit, onRecipient }: { unit: Unit; setUnit: 
     </div>
   )
 }
+
+const BASIS = { record: 'Contract record', traced: 'Traced on chain', label: 'Sender\'s note', unknown: 'Not known' } as const
 
 function LedgerView({ l }: { l: Ledger }) {
   const usd = l.boughtUsd > 0

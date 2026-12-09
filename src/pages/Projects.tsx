@@ -54,8 +54,8 @@ export function Projects({ filters, setFilters }: { filters: ProjectFilters; set
   return (
     <div className="page">
       <header className="lede">
-        <h1>Projects under milestone contracts</h1>
-        <p>Each project is one contract with a payout schedule. Open one to see every milestone, its payout transaction and its evidence.</p>
+        <h1>Funded projects</h1>
+        <p>Every project that is paid in stages. The bar shows how much of its money is paid, waiting or on hold. Select a project to see each milestone, payment and delivery report.</p>
       </header>
       <section className="section">
         <div className="filters">
@@ -65,8 +65,8 @@ export function Projects({ filters, setFilters }: { filters: ProjectFilters; set
             <option value="2025">2025 budget</option>
             <option value="2026">2026 budget</option>
           </select>
-          <select id="f-state" aria-label="Project state" value={filters.state} onChange={(e) => set({ state: e.target.value })}>
-            <option value="all">Any state</option>
+          <select id="f-state" aria-label="Project status" value={filters.state} onChange={(e) => set({ state: e.target.value })}>
+            <option value="all">Any status</option>
             {(Object.keys(PROJECT_STATE_LABEL) as ProjectState[]).map((s) => <option key={s} value={s}>{PROJECT_STATE_LABEL[s]}</option>)}
           </select>
           <select id="f-vendor" aria-label="Recipient" value={filters.vendor} onChange={(e) => set({ vendor: e.target.value })}>
@@ -76,7 +76,7 @@ export function Projects({ filters, setFilters }: { filters: ProjectFilters; set
           <select id="f-sort" aria-label="Sort by" value={filters.sort} onChange={(e) => set({ sort: e.target.value as ProjectFilters['sort'] })}>
             <option value="size">Largest first</option>
             <option value="paid">Most paid first</option>
-            <option value="next">Next unlock first</option>
+            <option value="next">Next payment first</option>
             <option value="name">Name</option>
           </select>
           <span className="count">{shown.length} of {rows.length} projects</span>
@@ -86,7 +86,7 @@ export function Projects({ filters, setFilters }: { filters: ProjectFilters; set
           <div className="table-wrap flush" style={{ marginTop: 12 }}>
             <table>
               <thead>
-                <tr><th>Project</th><th className="r">Scheduled</th><th style={{ minWidth: 200 }}>Milestone value by state</th><th className="r">Paid</th><th className="r">Evidence</th><th>Next unlock</th><th>State</th></tr>
+                <tr><th>Project</th><th className="r">Promised</th><th style={{ minWidth: 200 }}>Where the money stands</th><th className="r">Paid</th><th className="r">Reports</th><th>Next payment due</th><th>Status</th></tr>
               </thead>
               <tbody>
                 {shown.map(({ p, summary, state, total, next }) => {
@@ -112,7 +112,7 @@ export function Projects({ filters, setFilters }: { filters: ProjectFilters; set
             </table>
           </div>
         </div>
-        <p className="small muted">Paid and Evidence count milestones: paid out of live milestones, and paid milestones with a delivery document linked.</p>
+        <p className="small muted">Paid counts milestones paid out of those not cancelled. Reports counts paid milestones that link a delivery report.</p>
       </section>
     </div>
   )

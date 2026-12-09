@@ -12,6 +12,7 @@ import { matchProposals, vendorNames, milestoneTitle, cleanTitle } from './lib/n
 const KOIOS = 'https://api.koios.rest/api/v1'
 const CONTRACTS = 'https://api.treasury.sundae.fi/graphql'
 const IPFS_GATEWAY = 'https://ipfs.blockfrost.dev/ipfs/'
+const CSV_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../public/data')
 const OUT = resolve(dirname(fileURLToPath(import.meta.url)), '../src/data/snapshot.json')
 
 const SHELLEY_EPOCH = 208
@@ -94,6 +95,8 @@ async function main() {
   const instances = []
   const projects = []
   const scriptToInstance = {}
+  // Names are resolved across all contracts so a recipient keeps one name between budget cycles.
+  const names = vendorNames(contracts.data.instances.flatMap((i) => i.projects))
   for (const inst of contracts.data.instances) {
     const script = inst.registry.treasuryScript.scriptHash
     scriptToInstance[script] = inst.identifier
@@ -104,7 +107,6 @@ async function main() {
       received: amounts(inst.totalReceived),
       unallocated: amounts(inst.unspentOutputs.flatMap((o) => o.value)),
     })
-    const names = vendorNames(inst.projects)
     for (const p of inst.projects) {
       const isTest = /\btest\b/i.test(p.label)
       const milestones = p.milestones.map((m, i) => ({
@@ -205,6 +207,19 @@ async function main() {
   }
   await mkdir(dirname(OUT), { recursive: true })
   await writeFile(OUT, JSON.stringify(snapshot))
+
+  // ---- plain CSV copies for anyone who wants the numbers in a spreadsheet
+  const csv = (rows) => rows.map((r) => r.map((c) => (/[",\n]/.test(String(c ?? '')) ? `"${String(c).replace(/"/g, '""')}"` : (c ?? ''))).join(',')).join('\n') + '\n'
+  const iso = (t) => (t ? new Date(t).toISOString().slice(0, 10) : '')
+  await mkdir(CSV_DIR, { recursive: true })
+  await writeFile(resolve(CSV_DIR, 'milestones.csv'), csv([
+    ['project_id', 'project', 'recipient', 'milestone', 'title', 'status', 'unlock_date', 'paid_date', 'ada', 'usdm', 'usdcx', 'delivery_reports', 'payout_tx', 'pause_reason'],
+    ...projects.filter((p) => !p.isTest).flatMap((p) => p.milestones.map((m) => [p.id, p.label, p.vendor, m.id, m.title, m.status, iso(m.due), iso(m.paidAt), m.amount.ADA ?? 0, m.amount.USDM ?? 0, m.amount.USDCx ?? 0, m.evidence.length, m.paidTx, m.pauseReason])),
+  ]))
+  await writeFile(resolve(CSV_DIR, 'funding-requests.csv'), csv([
+    ['governance_action_id', 'title', 'submitted', 'outcome', 'decided', 'ada', 'destination', 'linked_projects'],
+    ...proposals.map((a) => [a.id, a.title, iso(a.submitted), a.status, iso(a.decided), a.amount, a.instance ? 'milestone contract' : 'direct', a.projects.join(' | ')]),
+  ]))
   const ms = projects.flatMap((p) => p.milestones)
   console.log(`epoch ${epoch}: ${proposals.length} withdrawal actions, ${projects.length} projects, ${ms.length} milestones`)
   console.log(`linked ${projects.filter((p) => p.proposals.length).length}/${projects.filter((p) => !p.isTest).length} projects to a governance action`)

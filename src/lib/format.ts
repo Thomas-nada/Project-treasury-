@@ -38,5 +38,5 @@ export function safeUrl(url: string): string | null {
   return null
 }
 
-export const txUrl = (hash: string) => `https://cardanoscan.io/transaction/${hash}`
-export const govActionUrl = (txHash: string, index: number) => `https://gov.tools/governance_actions/${txHash}#${index}`
+export const txUrl = (hash: string) => `https://cexplorer.io/tx/${hash}`
+export const govActionUrl = (id: string) => `https://cexplorer.io/gov/action/${id}`

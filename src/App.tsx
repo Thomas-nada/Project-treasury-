@@ -11,7 +11,7 @@ import { Projects, defaultFilters, type ProjectFilters } from './pages/Projects'
 const NAV = [
   ['overview', 'Overview'],
   ['projects', 'Projects'],
-  ['actions', 'Withdrawal requests'],
+  ['requests', 'Funding requests'],
   ['method', 'Method'],
 ] as const
 
@@ -42,17 +42,17 @@ export function App() {
               <a key={id} href={'#' + id} aria-current={section === id ? 'page' : undefined}>{label}</a>
             ))}
           </nav>
-          <div className="stamp">Public data as of {fmtDate(snapshot.generatedAt)}, epoch {snapshot.epoch}. An independent view, not an official Intersect or Cardano Foundation product.</div>
+          <div className="stamp">Public records as of {fmtDate(snapshot.generatedAt)}. An independent view, not an official Intersect or Cardano Foundation product.</div>
         </header>
         <main>
           {project ? <ProjectDetail project={project} />
             : section === 'projects' ? <Projects filters={filters} setFilters={setFilters} />
-            : section === 'actions' ? <Actions />
+            : section === 'requests' ? <Actions />
             : section === 'method' ? <Method />
-            : <Overview unit={unit} setUnit={setUnit} />}
+            : <Overview unit={unit} setUnit={setUnit} onRecipient={(vendor) => { setFilters({ ...defaultFilters, vendor }); location.hash = 'projects' }} />}
         </main>
         <footer className="foot">
-          <span>Sources: Koios, treasury milestone contracts API. <a href="#method">Definitions and limits</a></span>
+          <span>Sources: Koios, treasury milestone contracts API. <a href="#method">How to read this, and its limits</a></span>
           <span>Figures are read from public records and may lag the chain.</span>
         </footer>
       </div>

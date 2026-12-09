@@ -3,11 +3,12 @@ import { LineChart } from '../components/LineChart'
 import { Legend, SegBar, Tile, UnitToggle } from '../components/ui'
 import { fmtAda, fmtAmount, fmtUnit, pct } from '../lib/format'
 import {
-  BUCKETS, BUCKET_LABEL, inUnit, medianPayoutLagDays, projectSlug, realProjects, recipients, scheduleSeries, snapshot, summarize, treasuryFlow,
-  type Milestone, type Project, type Unit,
+  BUCKETS, BUCKET_LABEL, addAmount, inUnit, medianPayoutLagDays, projectSlug, realProjects, recipients, reconcile, scheduleSeries, snapshot, summarize, treasuryFlow,
+  type Amount, type Milestone, type Project, type Unit,
 } from '../lib/model'
 
 interface Flagged { p: Project; m: Milestone }
+const size = (m: Milestone) => (m.amount.ADA ?? 0) + ((m.amount.USDM ?? 0) + (m.amount.USDCx ?? 0)) / (snapshot.adaUsd ?? 1)
 
 function WatchList({ title, blurb, items, why }: { title: string; blurb: string; items: Flagged[]; why: (f: Flagged) => string }) {
   const top = items.slice(0, 5)
@@ -33,12 +34,15 @@ function WatchList({ title, blurb, items, why }: { title: string; blurb: string;
   )
 }
 
-export function Overview({ unit, setUnit }: { unit: Unit; setUnit: (u: Unit) => void }) {
+export function Overview({ unit, setUnit, onRecipient }: { unit: Unit; setUnit: (u: Unit) => void; onRecipient: (name: string) => void }) {
   const now = snapshot.generatedAt
+  const price = snapshot.adaUsd
   const projects = useMemo(() => realProjects(snapshot), [])
   const milestones = useMemo(() => projects.flatMap((p) => p.milestones), [projects])
   const flow = useMemo(() => treasuryFlow(snapshot.proposals), [])
-  const value = (a: Parameters<typeof inUnit>[0]) => inUnit(a, unit)
+  const rec = useMemo(() => reconcile(snapshot), [])
+  const direct = useMemo(() => snapshot.proposals.filter((p) => p.status === 'enacted' && !p.instance).sort((a, b) => b.amount - a.amount), [])
+  const value = (a: Amount) => inUnit(a, unit)
   const inThisUnit = useMemo(() => milestones.filter((m) => inUnit(m.amount, unit) > 0), [milestones, unit])
   const sum = useMemo(() => summarize(inThisUnit, value), [inThisUnit, unit])
   const fmt = (n: number) => fmtUnit(n, unit)
@@ -48,9 +52,21 @@ export function Overview({ unit, setUnit }: { unit: Unit; setUnit: (u: Unit) => 
   const maxTotal = top[0]?.summary.total ?? 1
   const lag = useMemo(() => medianPayoutLagDays(milestones), [milestones])
 
+  // The gist counts every milestone, in both currencies.
+  const gist = useMemo(() => {
+    const live = milestones.filter((m) => m.status !== 'cancelled')
+    const paid = milestones.filter((m) => m.status === 'paid')
+    return {
+      live: live.length,
+      paid: paid.length,
+      paidAmount: paid.reduce((a, m) => addAmount(a, m.amount), {} as Amount),
+      reported: paid.filter((m) => m.evidence.length).length,
+    }
+  }, [milestones])
+
   const flagged = useMemo(() => {
     const all: Flagged[] = projects.flatMap((p) => p.milestones.map((m) => ({ p, m })))
-    const bySize = (a: Flagged, b: Flagged) => (b.m.amount.ADA ?? 0) + (b.m.amount.USDM ?? 0) + (b.m.amount.USDCx ?? 0) - ((a.m.amount.ADA ?? 0) + (a.m.amount.USDM ?? 0) + (a.m.amount.USDCx ?? 0))
+    const bySize = (a: Flagged, b: Flagged) => size(b.m) - size(a.m)
     return {
       paused: all.filter((f) => f.m.status === 'paused').sort(bySize),
       claimable: all.filter((f) => f.m.status === 'claimable').sort(bySize),
@@ -61,53 +77,96 @@ export function Overview({ unit, setUnit }: { unit: Unit; setUnit: (u: Unit) => 
   const paidCount = sum.buckets.paidEvidence.count + sum.buckets.paidNoEvidence.count
   const liveCount = sum.count - sum.buckets.cancelled.count
   const unlockedNow = series.find((p) => p.t === now)
+  const usd = (ada: number) => (price ? `about $${Math.round((ada * price) / 1e6)}M at today's price` : null)
+  const open = flow.voting.count
 
   return (
     <div className="page">
       <header className="lede">
-        <h1>Where Cardano treasury money goes, and what came back for it</h1>
+        <h1>What happens to Cardano's treasury money</h1>
         <p>
-          Every withdrawal the community approved, followed from the governance vote to the milestone payout. Paid means the
-          money left the contract. Evidence means a delivery document is on the public record.
+          Cardano has a shared fund called the treasury. Anyone can ask for money from it, and holders of ada, Cardano's currency, vote on
+          each request. This site follows the approved money: how much was promised, how much has been paid, and whether there is a
+          public report of what was delivered.
         </p>
       </header>
+
+      <section className="section" aria-label="The short version">
+        <ol className="gist">
+          <li className="card">
+            <span className="gist-step">1 · The fund</span>
+            <span className="gist-value">{fmtAda(snapshot.treasury.balance)}</span>
+            <span className="gist-label">is in the treasury today</span>
+            <span className="gist-note">{usd(snapshot.treasury.balance)}</span>
+          </li>
+          <li className="card">
+            <span className="gist-step">2 · Approved</span>
+            <span className="gist-value">{fmtAda(flow.enacted.amount)}</span>
+            <span className="gist-label">has been approved for spending</span>
+            <span className="gist-note">{flow.enacted.count} requests passed the vote, {flow.notApproved.count} did not{open ? `, ${open} are open` : ''}</span>
+          </li>
+          <li className="card">
+            <span className="gist-step">3 · Paid</span>
+            <span className="gist-value">{fmtAmount(gist.paidAmount)}</span>
+            <span className="gist-label">has been paid out in stages</span>
+            <span className="gist-note">{gist.paid} of {gist.live} planned payments made</span>
+          </li>
+          <li className="card">
+            <span className="gist-step">4 · Reported</span>
+            <span className="gist-value">{pct(gist.paid ? gist.reported / gist.paid : 0)}</span>
+            <span className="gist-label">of payments have a delivery report</span>
+            <span className="gist-note">{gist.reported} of {gist.paid} payments link a public document</span>
+          </li>
+        </ol>
+        <details className="card terms">
+          <summary>New to this? Six terms that explain the rest of the page</summary>
+          <dl>
+            <div><dt>Ada (₳)</dt><dd>Cardano's currency.{price ? ` One ada is worth about $${price.toFixed(2)} today.` : ''}</dd></div>
+            <div><dt>Treasury</dt><dd>A shared fund that fills up automatically from network fees and newly issued ada. No company controls it.</dd></div>
+            <div><dt>Funding request</dt><dd>A public proposal to take a set amount out of the treasury. It only goes through if it passes an on-chain vote.</dd></div>
+            <div><dt>Milestone</dt><dd>One stage of a project with its own payment and due date. Most approved money is locked in a contract and released one milestone at a time.</dd></div>
+            <div><dt>Delivery report</dt><dd>A document the recipient submits to show what was done for a milestone. Reviewers check it before the payment is released.</dd></div>
+            <div><dt>On hold</dt><dd>The reviewers have paused a payment, usually because a report or acceptance form is missing.</dd></div>
+          </dl>
+        </details>
+      </section>
 
       <section className="section">
         <div className="section-head">
           <div>
-            <span className="step">Step 1 · Approval</span>
-            <h2>{fmtAda(flow.enacted.amount)} approved out of the treasury</h2>
+            <span className="step">Step 2 in detail</span>
+            <h2>How much was approved, and where it went</h2>
             <p className="muted">
-              {flow.enacted.count} of {snapshot.proposals.length} withdrawal requests passed the on-chain vote. {pct(flow.toContracts.amount / flow.enacted.amount)} of
-              the approved ada went into contracts that release it milestone by milestone.
+              {pct(flow.toContracts.amount / flow.enacted.amount)} of the approved ada went into contracts that pay out milestone by milestone. The rest
+              was paid straight to the recipient.
             </p>
           </div>
         </div>
         <div className="grid g-2">
           <div className="card flow">
             {[
-              { name: 'Treasury balance today', sub: `epoch ${snapshot.epoch}`, v: snapshot.treasury.balance, cls: 'ghost', n: null as number | null },
-              { name: 'Approved withdrawals', sub: 'enacted on chain', v: flow.enacted.amount, cls: '', n: flow.enacted.count },
-              { name: 'Into milestone contracts', sub: 'paid out per milestone', v: flow.toContracts.amount, cls: '', n: flow.toContracts.count, indent: true },
-              { name: 'Paid straight to recipients', sub: 'no public milestone record', v: flow.direct.amount, cls: 'alt', n: flow.direct.count, indent: true },
-              { name: 'Requests not approved', sub: 'expired or dropped', v: flow.notApproved.amount, cls: 'ghost', n: flow.notApproved.count },
+              { name: 'In the treasury today', sub: `epoch ${snapshot.epoch}`, v: snapshot.treasury.balance, cls: 'ghost', n: null as number | null },
+              { name: 'Approved for spending', sub: 'passed the vote', v: flow.enacted.amount, cls: '', n: flow.enacted.count },
+              { name: 'Paid out in stages', sub: 'locked in milestone contracts', v: flow.toContracts.amount, cls: '', n: flow.toContracts.count, indent: true },
+              { name: 'Paid straight to the recipient', sub: 'no public milestone record', v: flow.direct.amount, cls: 'alt', n: flow.direct.count, indent: true },
+              { name: 'Requests that did not pass', sub: 'voted down or expired', v: flow.notApproved.amount, cls: 'ghost', n: flow.notApproved.count },
             ].map((r) => (
               <div className={`flow-row ${r.indent ? 'indent' : ''}`} key={r.name}>
                 <div className="name">{r.name}<small>{r.sub}</small></div>
                 <div className="flow-track">
                   <div className={`flow-bar ${r.cls}`} style={{ width: `${(r.v / snapshot.treasury.balance) * 78}%` }} />
-                  <span className="flow-val num">{fmtAda(r.v)}{r.n !== null && <small>{r.n} actions</small>}</span>
+                  <span className="flow-val num">{fmtAda(r.v)}{r.n !== null && <small>{r.n} requests</small>}</span>
                 </div>
               </div>
             ))}
             <p className="small muted">
-              Bars share one scale. {flow.voting.count > 0 && <>A further {fmtAda(flow.voting.amount)} across {flow.voting.count} requests is being voted on now. </>}
-              <a href="#actions">See every withdrawal request</a>
+              Bars share one scale. {open > 0 && <>A further {fmtAda(flow.voting.amount)} across {open} requests is being voted on now. </>}
+              <a href="#requests">See every funding request</a>
             </p>
           </div>
           <div className="card">
-            <h3>Treasury balance</h3>
-            <p className="small muted">Ada held by the treasury at the start of each epoch, since epoch 500.</p>
+            <h3>Treasury balance over time</h3>
+            <p className="small muted">Ada in the treasury since mid 2024. It rises steadily and drops when approved money leaves.</p>
             <LineChart
               height={230}
               zeroBased={false}
@@ -117,36 +176,77 @@ export function Overview({ unit, setUnit }: { unit: Unit; setUnit: (u: Unit) => 
             />
           </div>
         </div>
+        <div className="grid g-2">
+          <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <h3>Where the {fmtAda(rec.approved)} in milestone contracts sits</h3>
+            <div className="table-wrap">
+              <table>
+                <tbody>
+                  <tr><td>Scheduled as ada milestones</td><td className="r">{fmtAda(rec.adaMilestones)}</td></tr>
+                  <tr>
+                    <td>In a contract, but no milestone schedule is published
+                      <div className="cell-sub">{rec.noSchedule.actions.map((a) => a.title.replace(/\.+$/, '')).join(' · ')}</div>
+                    </td>
+                    <td className="r">{fmtAda(rec.noSchedule.amount)}</td>
+                  </tr>
+                  <tr><td>Sitting in the contracts, not assigned to a milestone</td><td className="r">{fmtAda(rec.idle)}</td></tr>
+                  <tr>
+                    <td>Remainder
+                      <div className="cell-sub">
+                        Mostly ada exchanged for the {fmtUnit(rec.stablecoinMilestones, 'USD')} of stablecoin milestones
+                        {rec.impliedRate ? `, which would mean about $${rec.impliedRate.toFixed(2)} per ada` : ''}. Not traced transaction by transaction.
+                      </div>
+                    </td>
+                    <td className="r">{fmtAda(rec.remainder)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <h3>Paid straight to the recipient: {fmtAda(flow.direct.amount)}</h3>
+            <p className="small muted">These went to the recipient's own account. There is no shared public record of milestones or reports, so this site cannot show what was delivered.</p>
+            <div className="table-wrap">
+              <table>
+                <tbody>
+                  {direct.map((a) => (
+                    <tr key={a.id}><td>{a.title}</td><td className="r">{fmtAda(a.amount)}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section className="section">
         <div className="section-head">
           <div>
-            <span className="step">Step 2 · Payout</span>
-            <h2>{pct(sum.paidShare)} of the milestone money has been paid out</h2>
+            <span className="step">Steps 3 and 4 in detail</span>
+            <h2>How much has been paid, and is there a report for it</h2>
             <p className="muted">
-              The contracts hold {projects.length} projects and {milestones.length} milestones. Some milestones pay in ada, others in USD
-              stablecoins bought with treasury ada. The two are shown separately and never added together.
+              The contracts hold {projects.length} projects split into {milestones.length} milestones. Some milestones pay in ada, others in US dollar
+              stablecoins bought with treasury ada. Pick one to look at. The two are never added together.
             </p>
           </div>
           <UnitToggle unit={unit} onChange={setUnit} />
         </div>
         <div className="grid g-4">
-          <Tile label="Scheduled across milestones" value={fmt(sum.total)} note={`${sum.count} milestones`} />
-          <Tile label="Paid to recipients" value={fmt(sum.paid)} note={`${paidCount} of ${liveCount} live milestones`} />
+          <Tile label="Promised across milestones" value={fmt(sum.total)} note={`${sum.count} milestones`} />
+          <Tile label="Paid so far" value={fmt(sum.paid)} note={`${pct(sum.paidShare)} of the money, ${paidCount} of ${liveCount} milestones`} />
           <Tile
-            label="Paid with evidence on record"
+            label="Paid money with a delivery report"
             value={pct(sum.paid ? sum.buckets.paidEvidence.value / sum.paid : 0)}
             note={`${sum.buckets.paidEvidence.count} of ${paidCount} paid milestones`}
           />
-          <Tile label="Paused by oversight" value={fmt(sum.buckets.paused.value)} note={`${sum.buckets.paused.count} milestones on hold`} />
+          <Tile label="On hold" value={fmt(sum.buckets.paused.value)} note={`${sum.buckets.paused.count} payments paused by reviewers`} />
         </div>
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <h3>Milestone value by state</h3>
+          <h3>Where every milestone payment stands</h3>
           <SegBar summary={sum} fmt={fmt} height={28} />
           <div className="table-wrap">
             <table>
-              <thead><tr><th>State</th><th className="r">Milestones</th><th className="r">Value</th><th className="r">Share</th></tr></thead>
+              <thead><tr><th>Status</th><th className="r">Milestones</th><th className="r">Money</th><th className="r">Share</th></tr></thead>
               <tbody>
                 {BUCKETS.map((b) => (
                   <tr key={b}>
@@ -161,21 +261,22 @@ export function Overview({ unit, setUnit }: { unit: Unit; setUnit: (u: Unit) => 
           </div>
         </div>
         <div className="card">
-          <h3>Unlocked by the schedule against actually paid</h3>
+          <h3>Are payments keeping up with the plan?</h3>
           <p className="small muted">
-            Running totals. A milestone unlocks on its scheduled date. It is paid when the recipient withdraws, which needs sign-off.
-            {unlockedNow && unlockedNow.paid !== null && <> Today {fmt(unlockedNow.unlocked - unlockedNow.paid)} has unlocked but is not paid.</>}
-            {lag !== null && <> Across all currencies the median payout comes {Math.round(lag)} days after the unlock date.</>}
+            The grey line is money that has come due under the plan. The blue line is money actually paid. A gap means payments are waiting on a
+            report, a sign-off, or the recipient.
+            {unlockedNow && unlockedNow.paid !== null && <> Today the gap is {fmt(unlockedNow.unlocked - unlockedNow.paid)}.</>}
+            {lag !== null && <> A typical payment arrives {Math.round(lag)} days after its due date.</>}
           </p>
           <div className="legend" style={{ margin: '10px 0 4px' }}>
-            <span><i className="swatch" style={{ background: 'var(--c-cancel)' }} />Unlocked by schedule</span>
+            <span><i className="swatch" style={{ background: 'var(--c-cancel)' }} />Due under the plan</span>
             <span><i className="swatch" style={{ background: 'var(--c-paid)' }} />Paid</span>
           </div>
           <LineChart
             fmt={fmt}
             today={now}
             series={[
-              { name: 'Unlocked by schedule', color: 'var(--c-cancel)', points: series.map((p) => ({ t: p.t, v: p.unlocked })) },
+              { name: 'Due under the plan', color: 'var(--c-cancel)', points: series.map((p) => ({ t: p.t, v: p.unlocked })) },
               { name: 'Paid', color: 'var(--c-paid)', fill: true, points: series.map((p) => ({ t: p.t, v: p.paid })) },
             ]}
           />
@@ -185,15 +286,15 @@ export function Overview({ unit, setUnit }: { unit: Unit; setUnit: (u: Unit) => 
       <section className="section">
         <div className="section-head">
           <div>
-            <span className="step">Step 3 · Follow-up</span>
-            <h2>Milestones worth a closer look</h2>
-            <p className="muted">Not accusations. These are the places where the public record is incomplete or a payout is on hold.</p>
+            <span className="step">Worth a closer look</span>
+            <h2>Where the record is incomplete or a payment is stuck</h2>
+            <p className="muted">These are not accusations. A missing report can simply mean the document was accepted but never linked.</p>
           </div>
         </div>
         <div className="grid g-3">
-          <WatchList title="Paused" blurb="Payout held back by the oversight committee." items={flagged.paused} why={({ m }) => m.pauseReason ?? 'No reason recorded'} />
-          <WatchList title="Paid, no evidence linked" blurb="Evidence was required, none is linked in the contract record." items={flagged.noEvidence} why={({ m }) => m.title} />
-          <WatchList title="Unlocked, not claimed" blurb="Ready to be paid, recipient has not withdrawn." items={flagged.claimable} why={({ m }) => m.title} />
+          <WatchList title="On hold" blurb="Reviewers have paused the payment." items={flagged.paused} why={({ m }) => 'Reason given: ' + (m.pauseReason ?? 'none recorded')} />
+          <WatchList title="Paid, no report linked" blurb="A report was required, and none is linked in the public record." items={flagged.noEvidence} why={({ m }) => m.title} />
+          <WatchList title="Ready to collect" blurb="Due and approved. The recipient has not collected it yet." items={flagged.claimable} why={({ m }) => m.title} />
         </div>
       </section>
 
@@ -201,9 +302,10 @@ export function Overview({ unit, setUnit }: { unit: Unit; setUnit: (u: Unit) => 
         <div className="section-head">
           <div>
             <span className="step">Recipients</span>
-            <h2>Who the milestone money is scheduled for</h2>
+            <h2>Who the money is going to</h2>
             <p className="muted">
-              Largest {top.length} of {ranked.length} recipients with milestones in {unit === 'ADA' ? 'ada' : 'USD stablecoins'}. Bar length is total scheduled value. <a href="#projects">See all projects</a>
+              The {top.length} largest of {ranked.length} recipients with milestones in {unit === 'ADA' ? 'ada' : 'US dollar stablecoins'}. A longer bar means more
+              money promised. Select a name to see their projects.
             </p>
           </div>
           <UnitToggle unit={unit} onChange={setUnit} />
@@ -213,7 +315,7 @@ export function Overview({ unit, setUnit }: { unit: Unit; setUnit: (u: Unit) => 
           <div className="rank">
             {top.map((r) => (
               <div className="rank-row" key={r.name}>
-                <span className="name" title={r.name}>{r.name}</span>
+                <button type="button" className="name linkish" title={`See projects for ${r.name}`} onClick={() => onRecipient(r.name)}>{r.name}</button>
                 <SegBar summary={r.summary} fmt={fmt} height={14} scale={r.summary.total / maxTotal} />
                 <span className="val">{fmt(r.summary.total)}</span>
               </div>

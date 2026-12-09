@@ -3,7 +3,7 @@ import { fmtAda, fmtAmount, fmtDate, fmtUnit, govActionUrl, pct, safeUrl, txUrl 
 import { adaEquivalent, projectCycle, projectState, projectTotal, snapshot, summarize, type Milestone, type Project } from '../lib/model'
 import { StatePill } from './Projects'
 
-const STATUS_LABEL: Record<string, string> = { paid: 'Paid', claimable: 'Unlocked, not claimed', scheduled: 'Scheduled', paused: 'Paused', cancelled: 'Cancelled', unknown: 'Unknown' }
+const STATUS_LABEL: Record<string, string> = { paid: 'Paid', claimable: 'Ready to collect', scheduled: 'Not due yet', paused: 'On hold', cancelled: 'Cancelled', unknown: 'Unknown' }
 
 function MilestoneRow({ m, last }: { m: Milestone; last: boolean }) {
   const evidence = m.evidence.map((e) => ({ ...e, href: safeUrl(e.url) }))
@@ -19,27 +19,27 @@ function MilestoneRow({ m, last }: { m: Milestone; last: boolean }) {
           <span className="ms-amt">{fmtAmount(m.amount, true)}</span>
         </div>
         <div className="ms-meta">
-          {m.status === 'paused' ? <Pill tone="warn">Paused</Pill> : <Pill color={statusColor(m.status)}>{STATUS_LABEL[m.status]}</Pill>}
-          <span>Unlocks {fmtDate(m.due)}</span>
-          {m.paidAt && m.paidTx && <span>Paid {fmtDate(m.paidAt)} · <Ext href={txUrl(m.paidTx)}>payout transaction</Ext></span>}
-          {m.cancelTx && <span><Ext href={txUrl(m.cancelTx)}>cancellation transaction</Ext></span>}
+          {m.status === 'paused' ? <Pill tone="warn">On hold</Pill> : <Pill color={statusColor(m.status)}>{STATUS_LABEL[m.status]}</Pill>}
+          <span>Due {fmtDate(m.due)}</span>
+          {m.paidAt && m.paidTx && <span>Paid {fmtDate(m.paidAt)} · <Ext href={txUrl(m.paidTx)}>payment record</Ext></span>}
+          {m.cancelTx && <span><Ext href={txUrl(m.cancelTx)}>cancellation record</Ext></span>}
         </div>
-        {m.status === 'paused' && m.pauseReason && <div className="note-box">Reason on record: {m.pauseReason}</div>}
+        {m.status === 'paused' && m.pauseReason && <div className="note-box">Reason given by reviewers: {m.pauseReason}</div>}
         {evidence.length > 0 ? (
           <div className="ms-meta">
-            <span>Evidence:</span>
+            <span>Delivery report:</span>
             {evidence.map((e, i) => (
               <span key={i}>{e.href ? <Ext href={e.href}>{e.label || 'document'}</Ext> : e.label} <span className="muted">({fmtDate(e.date)})</span></span>
             ))}
           </div>
         ) : m.status === 'paid' ? (
-          <div className="ms-meta"><span>{m.requiresEvidence ? 'No evidence linked in the contract record.' : 'This milestone does not require evidence.'}</span></div>
+          <div className="ms-meta"><span>{m.requiresEvidence ? 'No delivery report is linked in the public record.' : 'This milestone does not require a report.'}</span></div>
         ) : null}
         {(m.description && m.description !== m.title) || m.acceptance ? (
           <details>
-            <summary>Deliverables and acceptance criteria</summary>
+            <summary>What was promised for this milestone</summary>
             {m.description && <p>{m.description}</p>}
-            {m.acceptance && <p><b>Acceptance criteria.</b> {m.acceptance}</p>}
+            {m.acceptance && <p><b>How it is judged.</b> {m.acceptance}</p>}
           </details>
         ) : null}
       </div>
@@ -73,10 +73,10 @@ export function ProjectDetail({ project: p }: { project: Project }) {
 
       <section className="section">
         <div className="grid g-4">
-          <Tile label="Scheduled" value={fmtAmount(total)} note={`${p.milestones.length} milestones`} />
-          <Tile label="Paid" value={fmtAmount(paidTotal)} note={`${paid.length} of ${live} live milestones, ${pct(summary.paidShare)} of value`} />
-          <Tile label="Evidence on record" value={paid.length ? `${withEvidence}/${paid.length}` : 'n/a'} note="paid milestones with a document linked" />
-          <Tile label="Paused or cancelled" value={`${summary.buckets.paused.count} / ${summary.buckets.cancelled.count}`} note="milestones paused / cancelled" />
+          <Tile label="Promised" value={fmtAmount(total)} note={`${p.milestones.length} milestones`} />
+          <Tile label="Paid" value={fmtAmount(paidTotal)} note={`${paid.length} of ${live} milestones, ${pct(summary.paidShare)} of the money`} />
+          <Tile label="Delivery reports" value={paid.length ? `${withEvidence}/${paid.length}` : 'n/a'} note="paid milestones that link a report" />
+          <Tile label="On hold / cancelled" value={`${summary.buckets.paused.count} / ${summary.buckets.cancelled.count}`} note="milestones" />
         </div>
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <SegBar summary={summary} fmt={(n) => '≈ ' + fmtUnit(n, 'ADA')} height={20} />
@@ -88,11 +88,11 @@ export function ProjectDetail({ project: p }: { project: Project }) {
         <h2>Where the money came from</h2>
         <div className="card">
           <dl className="kv">
-            <dt>Approved by</dt>
+            <dt>Approved in</dt>
             <dd>
-              {actions.length === 0 && <span className="muted">No governance action linked yet.</span>}
+              {actions.length === 0 && <span className="muted">No funding request linked yet.</span>}
               {actions.map((a) => (
-                <div key={a.id}><Ext href={govActionUrl(a.txHash, a.index)}>{a.title}</Ext> <span className="muted">· {fmtAda(a.amount)} · enacted {fmtDate(a.decided)}</span></div>
+                <div key={a.id}><Ext href={govActionUrl(a.id)}>{a.title}</Ext> <span className="muted">· {fmtAda(a.amount)} · approved {fmtDate(a.decided)}</span></div>
               ))}
             </dd>
             <dt>Held in</dt>
@@ -100,8 +100,8 @@ export function ProjectDetail({ project: p }: { project: Project }) {
           </dl>
           {actions.length > 0 && (
             <p className="small muted" style={{ marginTop: 10 }}>
-              Links between governance actions and projects are matched by title and checked by hand. One action can fund several projects, and
-              stablecoin milestones were bought with the approved ada, so the two figures are not expected to be equal.
+              Requests and projects are matched by title and checked by hand. One request can fund several projects, and
+              stablecoin milestones were bought with the approved ada, so the two amounts are not expected to be equal.
             </p>
           )}
         </div>

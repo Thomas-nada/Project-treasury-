@@ -53,20 +53,20 @@ export type Bucket = 'paidEvidence' | 'paidNoEvidence' | 'claimable' | 'schedule
 export const BUCKETS: Bucket[] = ['paidEvidence', 'paidNoEvidence', 'claimable', 'scheduled', 'paused', 'cancelled']
 
 export const BUCKET_LABEL: Record<Bucket, string> = {
-  paidEvidence: 'Paid, evidence on record',
-  paidNoEvidence: 'Paid, no evidence linked',
-  claimable: 'Unlocked, not yet claimed',
-  scheduled: 'Scheduled',
-  paused: 'Paused',
+  paidEvidence: 'Paid, delivery report linked',
+  paidNoEvidence: 'Paid, no report linked',
+  claimable: 'Ready to collect',
+  scheduled: 'Not due yet',
+  paused: 'On hold',
   cancelled: 'Cancelled',
 }
 export const BUCKET_HELP: Record<Bucket, string> = {
-  paidEvidence: 'Paid out to the recipient, with a delivery document linked in the contract record.',
-  paidNoEvidence: 'Paid out to the recipient. The contract record links no delivery document.',
-  claimable: 'The unlock date has passed and nothing blocks payout. The recipient has not withdrawn yet.',
-  scheduled: 'The unlock date is still in the future.',
-  paused: 'Payout is held by the oversight committee, usually pending an acceptance form.',
-  cancelled: 'Removed from the schedule. The money does not go to the recipient.',
+  paidEvidence: 'The money was paid to the recipient, and a document describing what was delivered is linked in the public record.',
+  paidNoEvidence: 'The money was paid to the recipient. No delivery document is linked in the public record.',
+  claimable: 'The payment date has passed and nothing blocks it. The recipient has not collected the money yet.',
+  scheduled: 'The payment date is still in the future.',
+  paused: 'The reviewers are holding the payment back, usually because a delivery form is missing.',
+  cancelled: 'Taken off the schedule. This money does not go to the recipient.',
 }
 
 export function bucketOf(m: Milestone): Bucket {
@@ -107,7 +107,7 @@ export function summarize(milestones: Milestone[], value: (a: Amount) => number)
 
 export type ProjectState = 'complete' | 'paused' | 'in_progress' | 'cancelled'
 export const PROJECT_STATE_LABEL: Record<ProjectState, string> = {
-  complete: 'Fully paid', paused: 'Has paused milestones', in_progress: 'In progress', cancelled: 'Cancelled',
+  complete: 'Fully paid', paused: 'Has payments on hold', in_progress: 'In progress', cancelled: 'Cancelled',
 }
 
 export function projectState(p: Project): ProjectState {
@@ -198,4 +198,34 @@ export function recipients(projects: Project[], value: (a: Amount) => number): R
     .map(([name, list]) => ({ name, projects: list, summary: summarize(list.flatMap((p) => p.milestones), value) }))
     .filter((r) => r.summary.total > 0)
     .sort((a, b) => b.summary.total - a.summary.total)
+}
+
+// ---------------------------------------------------------------- where the approved ada sits
+
+export interface Reconciliation {
+  approved: number
+  adaMilestones: number
+  noSchedule: { amount: number; actions: Proposal[] }
+  idle: number
+  /** Approved ada not accounted for above: converted to stablecoins, or moved in ways not traced here. */
+  remainder: number
+  stablecoinMilestones: number
+  /** Ada per dollar implied if the whole remainder was converted. Indicative only. */
+  impliedRate: number | null
+}
+
+export function reconcile(s: Snapshot): Reconciliation {
+  const enacted = s.proposals.filter((p) => p.status === 'enacted' && p.instance)
+  const approved = enacted.reduce((a, p) => a + p.amount, 0)
+  const ms = realProjects(s).flatMap((p) => p.milestones)
+  const adaMilestones = ms.reduce((a, m) => a + inUnit(m.amount, 'ADA'), 0)
+  const stablecoinMilestones = ms.reduce((a, m) => a + inUnit(m.amount, 'USD'), 0)
+  const unlinked = enacted.filter((p) => !p.projects.length)
+  const noSchedule = unlinked.reduce((a, p) => a + p.amount, 0)
+  const idle = s.instances.reduce((a, i) => a + (i.unallocated.ADA ?? 0), 0)
+  const remainder = approved - adaMilestones - noSchedule - idle
+  return {
+    approved, adaMilestones, noSchedule: { amount: noSchedule, actions: unlinked }, idle, remainder, stablecoinMilestones,
+    impliedRate: remainder > 0 && stablecoinMilestones > 0 ? stablecoinMilestones / remainder : null,
+  }
 }

@@ -191,3 +191,21 @@ export const HAND_READ_REPORTS = {
   },
 }
 
+/**
+ * Report links that point at a Google Drive folder holding several files.
+ * Each folder was opened and the file belonging to the milestone picked by its name,
+ * which matches the label the report was filed under. `of` is how many files the folder holds.
+ */
+export const FOLDER_REPORTS = {
+  'https://drive.google.com/drive/folders/1Kxy4E9W_rm_xGz3WzkzYx6UxQeyg0yEl':
+    { file: 'IOE_MS1.2_MAF_signed.pdf', url: 'https://drive.google.com/file/d/13eytgi3SZoBZ4qyz3XOpFGc2rCtz3ZHn/view', of: 3 },
+  'https://drive.google.com/drive/folders/1sqNlButjvd7suR41odWIp6US_1gsuDr3':
+    { file: 'Product_Committee_workshops_-_MAF_-_milestone_2_signed.pdf', url: 'https://drive.google.com/file/d/1QrTHG3SrKIMFlJuOl2QsGLkDaOM1Ocv5/view', of: 2 },
+  'https://drive.google.com/drive/u/1/folders/13JNc0hTJAaQHQ8ql2qj20kcMi9QN1d1B':
+    { file: 'anzens_-_milestone_3_acceptance_form_-_2026-01-30_Signed', url: 'https://drive.google.com/file/d/1s5fT8Q_hxneyL0eCJii6_UftstavVAg3/view', of: 20 },
+  'https://drive.google.com/drive/folders/1UunPuJr2H2QgHFosXS-SgK9KvMObi3vP':
+    { file: 'Grumplestiltskin - Milestone 5 - Complete MAF', url: 'https://drive.google.com/file/d/1_K_uvwXU44uE4HEFmtPTFOEftinhe_YE/view', of: 8 },
+  'https://drive.google.com/drive/folders/1T8w-MGLd7koVrRx0UMifB3mLpyR8lZNZ?usp=sharing':
+    { file: 'Milestone 2 Acceptance Form - DA signed off.pdf', url: 'https://drive.google.com/file/d/1vFxJ0h9rMXyTYc3UM0srqsDoHN2qGpqN/view', of: 6 },
+}
+

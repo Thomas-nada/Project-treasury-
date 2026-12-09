@@ -44,19 +44,94 @@
   "status": "private"
  },
  "https://drive.google.com/drive/folders/1Kxy4E9W_rm_xGz3WzkzYx6UxQeyg0yEl": {
-  "status": "folder"
+  "status": "ok",
+  "kind": "pdf",
+  "pages": 8,
+  "words": 1440,
+  "form": {
+   "criteriaMet": "1. Code reviewed and merged on master branch. ○ Completion Statement: i. Blockchain events Blockchain events are modeled as transactions and script contexts Transactions for V1, V2, and V3 have been implemented. Script contexts for V1, V2 (identical to V1), and V3 have been implemented ii. PlutusLedgerAPI Two versions of Plutus Ledger API have been implemented. The first one is defined at the Data level: https://github.com/input-output-hk/CardanoLedgerApiBlaster/ iii.",
+   "quality": "Each commit of this repository went through a PR process and was manually reviewed. Claude Code and Copilot were used as a companion to identify errors missed by the developers and reviewers. For each new optimization rule, a comprehensive documentation was added in docstring for the rules, and a comprehensive test suite to test each case of the rule.",
+   "summary": "Why is this important? This delivers all the necessary features to ensure that Blaster can prove the correctness of Cardano smart contracts at the UPLC level. What does this mean for the community? Community can now use CardanoLedgerAPIBlaster to help them specify their smart contract correctness properties. PlutusCoreBlaster enables them to run and prove their smart contracts at the UPLC, which means it could come from any surface language. Together with Blaster, it enables automated formal verification. What have we delivered? We delivered a complete formalization of Plutus Core builtins, the UPLC language, parsers for textual UPLC, CBOR and hex encoded. We also delivered a formalization of transactions, script contexts, across the different versions to make specifying smart contracts easier.",
+   "assurer": "MS01.2 delivers the core formalization evidence for automatic formal verification of Cardano smart contracts. The milestone spans three public repositories: Lean-blaster for the state-transition system, bounded model checking, k-induction, temporal/state-machine examples, and solver support; CardanoLedgerApiBlaster for V1/V2/V3 transactions, script contexts, Data-level encoding, ledger-rule predicates, and smart-contract examples; and PlutusCoreBlaster for CEK machine, UPLC, and builtins source…",
+   "signed": 1784678400000,
+   "assured": 1784678400000
+  },
+  "folder": {
+   "file": "IOE_MS1.2_MAF_signed.pdf",
+   "url": "https://drive.google.com/file/d/13eytgi3SZoBZ4qyz3XOpFGc2rCtz3ZHn/view",
+   "of": 3
+  }
  },
  "https://drive.google.com/drive/folders/1T8w-MGLd7koVrRx0UMifB3mLpyR8lZNZ?usp=sharing": {
-  "status": "folder"
+  "status": "ok",
+  "kind": "pdf",
+  "pages": 6,
+  "words": 1023,
+  "form": {
+   "criteriaMet": "Each criterion maps to a Maestro API endpoint deployed in production and available on Maestro's self-serving API platform. Below are the API documentation links; each page contains a “Try it” button, which allows you to test the endpoint directly on the linked page. A free API key can be obtained here.",
+   "quality": "All the API endpoints for this milestone have been verified to be production-ready, high availability, and high-performance.. 1. QA Process: Every new endpoint deployed to production undergoes rigorous QA testing before it is released on Maestro’s platform. ○ Manual Testing: Each completed endpoint is manually tested by the Engineering Manager, who gives the final approval for dev deployment.",
+   "summary": "Project Purpose: This project’s objective is to develop the Web3 developer stack needed to make Cardano the smart contract layer for Bitcoin. Maestro proposes a comprehensive infrastructure solution that positions Cardano as Bitcoin's smart contract and DeFi execution layer. Leveraging Maestro's enterprise-grade UTXO infrastructure platform, this integration will bridge Bitcoin's substantial liquidity and large user base directly into the Cardano ecosystem. Context Currently, Bitcoin faces inherent limitations in supporting DeFi and advanced smart contracts due to its minimal scripting capabilities and simpler UTXO model. Meanwhile, Cardano, despite being a highly capable smart contract platform leveraging an extended UTXO (EUTXO) model, struggles with attracting Bitcoin's substantial liquidity and integrating directly with Bitcoin's massive economic ecosystem.",
+   "assurer": "All looks correct.",
+   "assured": 1757376000000
+  },
+  "folder": {
+   "file": "Milestone 2 Acceptance Form - DA signed off.pdf",
+   "url": "https://drive.google.com/file/d/1vFxJ0h9rMXyTYc3UM0srqsDoHN2qGpqN/view",
+   "of": 6
+  }
  },
  "https://drive.google.com/drive/folders/1UunPuJr2H2QgHFosXS-SgK9KvMObi3vP": {
-  "status": "folder"
+  "status": "ok",
+  "kind": "pdf",
+  "pages": 7,
+  "words": 918,
+  "form": {
+   "criteriaMet": "1. Acceptance Criteria 1 a. Criteria: Implementation of ZK verification using BLS12-381 UPLC primitives i. Completion Statement: We implemented a single-polynomial PLONK verifier function, using the built-in UPLC BLS12-381 primitives. The implementation is a Plutarch function which, when given the required parameters from the prover (as described in our report), verifies that the commitments are valid. b. Verifiable Evidence: i. Source Code: https://github.com/mlabs-haskell/grumplestiltskin/tree/milestone-4 ii.",
+   "quality": "Our implementation follows standard code quality practices for Plutarch codebases. Furthermore, we provide property tests for the ZK verifier, showing both the ‘happy path’ and the ‘failure case’, with a large test count to ensure coverage.",
+   "summary": "Follow the project here: Grumplestiltskin Repository Note: As stated in the Milestone 4 MAF - since parts of our implementation have been proven technically infeasible, we cannot supply results compared to Plutus native primitives. (this note added July 22nd, 2026)",
+   "assurer": "The milestone is well aligned with the stated SOW and acceptance criteria. The implementation, tests, and report together provide a technically sound BLS12-381-based verifier prototype/reference implementation. The terminology and scope are described accurately.",
+   "assured": 1784678400000
+  },
+  "folder": {
+   "file": "Grumplestiltskin - Milestone 5 - Complete MAF",
+   "url": "https://drive.google.com/file/d/1_K_uvwXU44uE4HEFmtPTFOEftinhe_YE/view",
+   "of": 8
+  }
  },
  "https://drive.google.com/drive/folders/1sqNlButjvd7suR41odWIp6US_1gsuDr3": {
-  "status": "folder"
+  "status": "ok",
+  "kind": "pdf",
+  "pages": 3,
+  "words": 358,
+  "form": {
+   "criteriaMet": "3 workshops completed - detailed report of outcomes and expenses ● The product committee awarded and run 3 workshops in: ○ Berlin (article - luma event) ○ Colombo (article - luma event - video) ○ Nairobi (article - luma event) ● Details of workshop plan, Details of workshop venue and costs, Workshop report, Expenses report can be found below: ○ Berlin ○ Colombo ○ Nairobi",
+   "quality": "1. Data and input from these have been used in the info action approved by DReps on Jan 2026.",
+   "summary": "3 well attended community run workshops have been completed, allowing almost 100 people in different parts of the world to contribution, feedback and have their say to the Cardano 2030 proposal then submitted and approved on-chain by DReps",
+   "assurer": "/ Community Review Intersect Operation have reviewed the evidence provided, including the public articles and believe this provides sufficient evidence of meeting the milestone acceptance criteria.",
+   "signed": 1773705600000
+  },
+  "folder": {
+   "file": "Product_Committee_workshops_-_MAF_-_milestone_2_signed.pdf",
+   "url": "https://drive.google.com/file/d/1QrTHG3SrKIMFlJuOl2QsGLkDaOM1Ocv5/view",
+   "of": 2
+  }
  },
  "https://drive.google.com/drive/u/1/folders/13JNc0hTJAaQHQ8ql2qj20kcMi9QN1d1B": {
-  "status": "folder"
+  "status": "ok",
+  "kind": "pdf",
+  "pages": 8,
+  "words": 1992,
+  "form": {
+   "criteriaMet": "1. Downloadable Anzens app on iOS Evidence: https://apps.apple.com/ae/app/anzens/id6743214225 Available for download in certain markets due to Apple App store policies in certain regions 2. Downloadable Anzens app on Android app Evidence https://play.google.com/store/apps/details?id=com.anzens&hl=en 3. MPC wallet supports USDA + Cardano assets - selected is Eternal Evidence: ● ● ● Sensitivity: C1-Internal A. Eternal Wallet - Direct Integrations into Anzens platform: Video Demonstration & Public announcement Bitgo - USDA Support for USDA CipeherBC (MPC): Support Announcement",
+   "quality": "QA Process: Manual Testing Conducted manual testing across mobile application flows including Installation, Launch & Startup, User Registration, KYC Verification, Bank Account Management, and Device-Specific Features.",
+   "summary": "● Project Purpose (The \"Why?\"): Anzens launched the Anzens mobile app and integrated MPC wallet support for USDA and Cardano native assets to drive four critical strategic objectives: Expanding Distribution Channels for USDA & CNTs: To significantly increase the accessibility and liquidity of the ecosystem by creating new, secure distribution points for USDA and Cardano Native Tokens (CNTs), ensuring these assets are readily available to a broader user base. Accelerating RWA Adoption: To build the necessary infrastructure that bridges traditional finance and DeFi, fostering the mainstream adoption of Real-World Assets (RWAs) on the blockchain. Facilitating Institutional Participation: To attract and support institutional adoption by providing enhanced distribution networks and robust, security-focused infrastructure (MPC technology) that meets professional standards.",
+   "assured": 1770163200000
+  },
+  "folder": {
+   "file": "anzens_-_milestone_3_acceptance_form_-_2026-01-30_Signed",
+   "url": "https://drive.google.com/file/d/1s5fT8Q_hxneyL0eCJii6_UftstavVAg3/view",
+   "of": 20
+  }
  },
  "https://drive.google.com/file/d/1-b7vlnXRcETnnL8YRJg1GoxzCkzrWhOM/view?usp=sharing": {
   "status": "ok",

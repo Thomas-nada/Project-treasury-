@@ -15,7 +15,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { HAND_READ_REPORTS } from './lib/sources.mjs'
+import { FOLDER_REPORTS, HAND_READ_REPORTS } from './lib/sources.mjs'
 
 const OUT = new URL('../src/data/reports.json', import.meta.url)
 const SNAPSHOT = new URL('../src/data/snapshot.json', import.meta.url)
@@ -213,6 +213,11 @@ async function viewed(id) {
 }
 
 async function read(raw) {
+  const picked = FOLDER_REPORTS[raw.trim()]
+  if (picked) {
+    const r = await read(picked.url)
+    return r.status === 'ok' ? { ...r, folder: picked } : { status: 'folder' }
+  }
   const p = plan(raw)
   if (p.skip) return { status: p.skip }
   let denied = false
@@ -260,7 +265,7 @@ const snapshot = JSON.parse(readFileSync(SNAPSHOT))
 const cache = existsSync(OUT) ? JSON.parse(readFileSync(OUT)) : {}
 const links = [...new Set(snapshot.projects.flatMap((p) => p.milestones.flatMap((m) => m.evidence.map((e) => e.url))))]
 const all = process.argv.includes('--all')
-const todo = links.filter((u) => all || !cache[u] || RETRY.has(cache[u].status))
+const todo = links.filter((u) => all || !cache[u] || RETRY.has(cache[u].status) || (cache[u].status === 'folder' && FOLDER_REPORTS[u.trim()]))
 console.log(`${links.length} report links, ${todo.length} to read`)
 
 let next = 0

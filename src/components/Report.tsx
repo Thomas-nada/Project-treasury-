@@ -7,6 +7,8 @@ export interface Report {
   kind?: string
   /** 'viewer' when the file cannot be downloaded and was read from the public on-screen view. */
   via?: 'viewer' | 'hand'
+  /** Set when the link is a folder: the file in it that this extract comes from. */
+  folder?: { file: string; url: string; of: number }
   /** Label for a hand-read extract. */
   heading?: string
   pages?: number
@@ -69,6 +71,7 @@ export function ReportView({ report }: { report: Report | undefined }) {
         {f ? 'Taken from the recipient’s Milestone Acceptance Form' : 'Taken from the linked file'}{size(report) && ` (${size(report)})`}.
         {f?.signed && ` Signed by the recipient ${fmtDate(f.signed)}.`}
         {f?.assured && ` Signed off by Intersect delivery assurance ${fmtDate(f.assured)}.`}
+        {report.folder && <> The link is a folder of {report.folder.of} files. This is from <a href={report.folder.url} target="_blank" rel="noreferrer">{report.folder.file}</a>, picked by its name.</>}
         {report.via === 'hand' && ' This file has no readable text, so it was read by eye and summarised.'}
         {report.via === 'viewer' && ' The owner has switched off downloads for this file, so it was read from the public on-screen view.'}
         {' '}Long answers are shortened. The linked file is the full record.

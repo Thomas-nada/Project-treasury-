@@ -79,7 +79,6 @@
    "criteriaMet": "1. Burn USDA in 51+ countries on Anzens Evidence: https://anzens.com/join Business signup is available in 67 countries Individual Signup is available in 52 countries Video Demonstration 2. Trade USDA vs another asset on 1 CEX - public attestation - USDA is now listed on Coinstore CEX Exchange. The pair being USDT / USDA Evidence https://www.coinstore.com/spot/USDADAUSDT?ts=1761193720693 3. Burn & withdraw fiat via gift cards/mobile wallets. Implemented withdraw local currency to mobile e-wallet in 8 countries, Evidence: Video Demonstration & Public announcement",
    "quality": "QA Process: Manual Testing Conducted comprehensive manual testing across all user flows (Sign Up, Email Verification, KYC Integration, Redemption, Withdrawal) Followed structured test plans with detailed test cases covering UI/UX, functional, boundary, security, and usability testing Executed test cases across multiple environments (development, staging, production) Performed exploratory testing…",
    "summary": "● Project Purpose (The \"Why?\"): Anzens purpose is to unlock institutional and retail grade liquidity and real-world utility for Cardano native assets, especially the USDA stablecoin by closing four critical gaps: distribution via exchange & OTC Desks, real-world payments integration, liquidity and affordable fiat on/off-ramps (with a focus on frontier markets to match with Cardano’s vision). Our Aim is to - - Enable institutional custody and wallets: Partner with leading custodians and wallet providers so Cardano native assets (incl. USDA) are supported on exchanges and OTC desks. This would solve both Token to Token and Token < > Fiat liquidity. In addition the idea is to pair USDA against ecosystems like USDT and US Dollar to bring in liquidity and a better use case.",
-   "signed": 1812585600000,
    "assured": 1762992000000
   }
  },
@@ -133,7 +132,6 @@
    "criteriaMet": "1. Trade USDA vs asset on 2nd CEX USDA is listed and trading on a second centralized exchange based in Australia, paired against USDT (USDA/USDT), expanding access beyond the first CEX listing. Evidence: 2nd CEX listing https://www.grovex.io/en_US/tradeCrypto?type=1 2. 1 additional OTC Desk with USDA Evidence: Onboarded Flowdesk - OTC https://www.flowdesk.co/ Screenshot from the Anzens back office walking through Flowdesk account with Anzens with Mint and Redeem transactions completed Screenshot linking the back-office activity to the public ledger — Cardano on-chain confirmation…",
    "quality": "Milestone 5 delivers exchange, OTC, and institutional settlement integrations rather than a new software feature, so quality assurance focused on validating that each integration moves value correctly, reconciles accurately, and meets security and compliance standards before going live.",
    "summary": "● Project Purpose (The \"Why?\"): Anzens' purpose is to unlock institutional and retail-grade liquidity and real-world utility for Cardano and USDA stablecoin, by closing the gaps that keep stablecoins stuck inside crypto: thin exchange and OTC liquidity, and a lack of real-world settlement use. The aim is to make USDA genuinely usable in the everyday economy — liquid wherever people trade, deep enough on OTC desks to move large amounts, and trusted enough that even non-crypto institutions will settle in it — with a focus on frontier markets in Africa where existing rails are slowest and most expensive.",
-   "signed": 1843862400000,
    "assured": 1783555200000
   }
  },
@@ -536,7 +534,16 @@
   }
  },
  "https://drive.google.com/file/d/1CqBIIxYyOo1OrsShUrEDj3Gfb6fT_7u_/view?usp=drive_link": {
-  "status": "view-only"
+  "status": "ok",
+  "kind": "pdf",
+  "via": "viewer",
+  "pages": 3,
+  "words": 443,
+  "form": {
+   "criteriaMet": "1. Documentation for developers 2. Completed. Documentation is publicly accessible 3. https://docs.zkfold.io/rollup/introduction/",
+   "quality": "Documentation is publicly accessible: https://docs.zkfold.io/rollup/introduction/ What information is provided? It explains how to get started, the core concepts of our zk rollup, and step-by-step instructions for using the tools we’ve built. It also includes examples and guidance so developers can quickly test and integrate our rollup.",
+   "summary": "We’ve successfully completed the first version of our developer documentation. This is a practical guide that helps builders understand how to work with our zk rollup. Think of it as a living handbook: it already covers the essentials, and as we continue to make progress, we’ll keep adding new sections, updates, and examples. This ensures developers always have clear, up-to-date resources to build confidently and effectively on top of our work."
+  }
  },
  "https://drive.google.com/file/d/1CufR0nvLnVRcJgjOmZmV-EYXh8K_kmft/view?usp=sharing": {
   "status": "ok",
@@ -660,7 +667,19 @@
   }
  },
  "https://drive.google.com/file/d/1GmQf_d7Qr22okUHNpgv6xBHD9abKWqwM/view?usp=sharing": {
-  "status": "view-only"
+  "status": "ok",
+  "kind": "pdf",
+  "via": "viewer",
+  "pages": 6,
+  "words": 1081,
+  "form": {
+   "criteriaMet": "Criteria: 1. Launched Agora DAO: Deploy smart contracts with correct governance thresholds to the Cardano Blockchain. 2. Operational membership units minted and distributed to all intended recipients State Completion: 1. We have launched the smart contracts using the Agora DAO framework via the Clarity Platform. 2. We have minted, distributed, and confirmed all CB DAO Governance tokens to correct member-controlled wallets. Provide Verifiable Evidence 1.",
+   "quality": "Quality and Testing To ensure the successful deployment of the Cardano Builder DAO’s smart contracts and token distribution, we implemented a multi-layered quality assurance and testing process: 1. Manual Testing ● Our team conducted manual walkthroughs of the Clarity Platform DAO dashboard, specifically verifying the governance settings against the approved thresholds.",
+   "summary": "The Cardano Builder DAO exists to give the community a transparent, decentralized, and effective way to govern and fund initiatives in the Cardano ecosystem. By creating a community-led governance structure, we are strengthening Cardano’s ability to grow and adapt in a sustainable way. This milestone marks a major step forward: the launch of the DAO itself. We successfully deployed the DAO’s smart contracts on Cardano using the Agora DAO framework through the Clarity Platform. Alongside this, we minted and distributed governance tokens to all members, ensuring that every participant has the tools to vote, propose, and help guide the DAO’s future. For our community, this milestone is more than just a technical achievement; it means that the DAO is now live, operational, and ready for real governance.",
+   "assurer": "“We obtained sufficient appropriate evidence to support our conclusion. No limitations on scope, access, or evidence were encountered. In our opinion, the Milestone “DAO Launch and Members Onboarded” has been fairly presented as complete, in all material respects.",
+   "signed": 1757635200000,
+   "assured": 1757635200000
+  }
  },
  "https://drive.google.com/file/d/1H6hgQJjhyP75dsbDVAAx3aIJz7bu_8-5/view": {
   "status": "ok",
@@ -948,7 +967,18 @@
   }
  },
  "https://drive.google.com/file/d/1NlhBwATO2T-VFjfn1C69c1L8ZiLmeo_z/view?usp=sharing": {
-  "status": "view-only"
+  "status": "ok",
+  "kind": "pdf",
+  "via": "viewer",
+  "pages": 5,
+  "words": 931,
+  "form": {
+   "criteriaMet": "The acceptance criteria, for all the deliverables above (A, B and C), is captured in the format of a Quarterly Report which can be found here. Additional information: ● Intersect’s 2025 Development Update for the year ● Intersect’s Purpose, 3 year mission and visions & 2026 goals",
+   "quality": "To ensure maximum reliability and transparency, Intersect has partnered with Appold, an independent advisory firm with deep expertise in the Blockchain and Digital Asset industry, to validate our work and contractual commitments. Appold has completed its initial draft review of the Q4 progress report.",
+   "summary": "Intersect publishes weekly Development Reports covering all of its on-going activities as well as topic specific blog posts found here: https://www.intersectmbo.org/news. Key highlights reports/blogs for Q4 include: ● Snap Election to restore Cardano’s Constitutional Committee (CC) to its minimum operational size. ● Summary of 2025 Annual Members Meeting ● Announcing the formation of the Chain Partition Incident Analysis Working Group ● Proposed Intra-Era Hard Fork to Protocol Version 11 ● Midnight Joins Intersect as an Enterprise Member ● New budget Info Action announced with a multi-step framework ● Hard Fork proposal announced ● Introduction of Intersect Bug Bounty Program to strengthen open source security ● Improving smart contract capacity: Parameter updates entre Cardano testnet ● Intersect committee election results announced - Oct 2025 Intersect’s holds an active X account…",
+   "assurer": "/ Community Review Intersect’s Q4 Progress Report provides a clear and structured account of progress and direction across the eight workstreams set out in the 2025 Budget Proposal. Having scrutinised the material provided for preliminary review, the evidence submitted is sufficiently complete and accurate to reasonably satisfy the criteria for completion of the specific deliverables in the MAF.",
+   "signed": 1765929600000
+  }
  },
  "https://drive.google.com/file/d/1Nvge5KXS7mAR8QQ6xwXKWKGClVHMRRHE/view": {
   "status": "ok",
@@ -1070,7 +1100,18 @@
   }
  },
  "https://drive.google.com/file/d/1PTLMzzV0lxsUJiPSQtcEBL4urg0mg5x0/view?usp=sharing": {
-  "status": "view-only"
+  "status": "ok",
+  "kind": "pdf",
+  "via": "viewer",
+  "pages": 8,
+  "words": 1185,
+  "form": {
+   "criteriaMet": "Criteria: 1. Initiation of the DAO’s governance process through facilitation of temperature checks. 2. All requesting members will be supported in submitting initial proposals for community signaling. State Completion: 1. The DAO has been going through the governance process and has completed the initial temperature check stage satisfying all DAO processes and procedures. 2. All eligible requesting members have successfully submitted proposals for community signaling. Provide Verifiable Evidence 1. Initiation of the DAO’s governance process through facilitation of temperature checks.",
+   "quality": "Quality and Testing To ensure that the initiation of the Cardano Builder DAO’s governance process was high-quality, stable, and ready for community use, we applied a structured quality assurance process. 1. Manual Testing ● The governance workflows were tested end-to-end by members, simulating the full lifecycle: proposal creation, proposal voting, and review of results.",
+   "summary": "The Cardano Builder DAO was created to empower the community to shape the future of the Cardano ecosystem through transparent, decentralized governance. Our mission is to give community builders a voice in decision-making, ensuring that development aligns with the needs of the ecosystem. This milestone marks the first live stage of governance: the initiation of the DAO’s proposal process through temperature checks. In practice, this meant guiding all requesting members in preparing and submitting their first proposals, and facilitating open community signaling on those ideas. What we achieved is simple but significant: 27 proposals from our members have been submitted, discussed, and voted on. These proposals are fully visible on our governance hub, giving anyone the ability to follow along and verify the process. For the community, this milestone is a turning point.",
+   "assurer": "We obtained sufficient appropriate evidence to support our conclusion. No limitations on scope, access, or evidence were encountered. In our opinion, the Milestone “DAO Launch and Members Onboarded” has been fairly presented as complete, in all material respects.",
+   "assured": 1757894400000
+  }
  },
  "https://drive.google.com/file/d/1Pc3vLHBuWGAAzYiOFqHFsoKQrfGf4BKu/view": {
   "status": "ok",
@@ -1161,8 +1202,7 @@
    "criteriaMet": "1. A tagged release published on the project’s GitHub repository During this milestone, multiple tagged releases were published across the BloxBean projects. All are publicly available on their respective GitHub repositories: • Yaci DevKit 0.12.0-beta5 — Cardano node 11.0.1 / Protocol Version 11 (PV11) support, Yano-backed devnet startup modes, CIP-30 wallet API and wallet UI, packaged examples, MCP server integration, and multiple Yaci Viewer improvements. https://github.com/bloxbean/yaci-devkit/releases/tag/v0.12.0-beta5 • Yaci Store 2.0.1 — Maintenance and accuracy release on top of 2.0.0.",
    "quality": "To ensure the milestone deliverables are high-quality, stable, and ready for community use, we follow a combination of automated and manual QA processes. Yaci Store, Cardano Client Lib, and Yaci DevKit all undergo extensive testing as part of our development workflow, and writing automated tests is a required step in our development process.",
    "summary": "Cardano developers need reliable, well-maintained Java tooling to build on Cardano. The BloxBean Java Tools — Cardano Client Lib, Yaci, Yaci Store, and Yaci DevKit — provide an off-chain SDK, a blockchain indexer, and a local development environment used widely across the ecosystem. This milestone focused on keeping these tools healthy and ready for the network’s upcoming Protocol Version 11 (PV11) hard fork, while also showing developers how to build a lightweight custom indexer with Yaci Store. Yaci Store Yaci Store is an indexer that stores Cardano blockchain data in a structured format in databases such as PostgreSQL, MySQL, and H2. It can also be used as a Java library or via a plugin framework to build custom “scoped” indexers that capture only the data an application needs. It powers ecosystem tools such as Rosetta Java and many applications listed on the Yaci Store showcase.",
-   "assurer": "/ Community Review",
-   "signed": 1828051200000
+   "assurer": "/ Community Review"
   }
  },
  "https://drive.google.com/file/d/1S6dIxgE7Wb0h_I7TdZC1XODcCPAdq79b/view": {
@@ -1300,7 +1340,18 @@
   }
  },
  "https://drive.google.com/file/d/1UzAmU_3k6ePHQ9tpMQosTHPpFr2ljlTt/view?usp=sharing": {
-  "status": "view-only"
+  "status": "ok",
+  "kind": "pdf",
+  "via": "viewer",
+  "pages": 4,
+  "words": 678,
+  "form": {
+   "criteriaMet": "1. The code for rollup validation logic 2. Completed. The code for Rollup validation logic is publicly accessible 3. https://github.com/zkFold/symbolic/tree/main/symbolic-ledger",
+   "quality": "The code for Rollup validation logic is publicly accessible via https://github.com/zkFold/symbolic/tree/main/symbolic-ledger 1. What information is provided? The shared https://github.com/zkFold/symbolic/tree/main/symbolic-ledger folder defines the fundamental rollup ledger model for zkFold. It includes: ● Types for our ledger model and entire validation logic.",
+   "summary": "We have successfully completed the third milestone of our project. This milestone delivers the core rollup ledger model, defined in the symbolic-ledger folder of our repository. It specifies how the rollup state is structured and provides validation logic using zero-knowledge circuits. With this, we can ensure that transactions processed on Layer 2 are securely and correctly reflected on Layer 1. The implementation gives developers a clear reference point for testing, extending, and integrating the ledger model. It also enables experimentation with ZK validation logic and provides a foundation for building sequencer, wallet, and bridge components. This is enough for now because it establishes the rules and guarantees that future components must be respected. To sum up, this milestone lays the groundwork for the entire zkFold rollup system and all subsequent milestones.",
+   "signed": 1796774400000,
+   "assured": 1759363200000
+  }
  },
  "https://drive.google.com/file/d/1Vl3MMXSooJmbcMTBjsFb9lv7HTIaX2QD/view": {
   "status": "ok",
@@ -1380,7 +1431,6 @@
    "quality": "The testing suite from Milestone 4 is used on all the releases of Blockfrost Platform, which reviews the validity and correctness of the API responses. You can learn more about the conformance testing in the Milestone 4 video demonstration or in Github. Specific CI is set up on Github for this purpose as well. https://github.com/blockfrost/blockfrost-platform/actions",
    "summary": "This has been communicated on our ongoing social media thread on completed milestones at https://x.com/blockfrost_io/status/2014301017018376424",
    "assurer": "The Blockfrost team utilizes the community as the Third Party assurance for this milestone. As the Blockfrost platform involves open-source deliverables, we believe that public transparency offers the most robust form of verification. We have provided clear, public evidence of our progress by publishing all relevant code and documentation in our Github repository, allowing for independent auditing and testing.",
-   "signed": 1822348800000,
    "assured": 1773792000000
   }
  },
@@ -1980,7 +2030,18 @@
   }
  },
  "https://drive.google.com/file/d/1kJgiSfntkhjK9FzCD6uIw6uk1F8wbeWD/view": {
-  "status": "view-only"
+  "status": "ok",
+  "kind": "pdf",
+  "via": "viewer",
+  "pages": 16,
+  "words": 3119,
+  "form": {
+   "criteriaMet": "Delivery of progress reports pertaining to each event as defined above.",
+   "quality": "N/A - not a software deliverable",
+   "summary": "Project Purpose: Cardano has long been recognized for its strong technology and passionate community, but its global presence at major events has often been fragmented. Competing ecosystems like Solana and Aptos have successfully built recognition through coordinated global campaigns, while Cardano’s visibility has been diluted by scattered, independently branded efforts. This treasury withdrawal changes that by funding the first Unified Global Events Marketing Strategy for Cardano. The Cardano Foundation, EMURGO and Rare Network, are delivering a fully Cardano-branded global series of events throughout 2025 and 2026: direct sponsorships at top blockchain and fintech conferences, developer-focused activations, and community engagements, ensuring the Cardano brand is clear and consistent.",
+   "assurer": "The Cardano Community shall act as a third party assurer insofar as the Supplier shall publish information relating to the completion of the events (social media posts/reports, event photos, and similar) to the Cardano Community for its visibility. The Supplier shall endeavour to obtain feedback from the Cardano Community on any events conducted.",
+   "assured": 1768262400000
+  }
  },
  "https://drive.google.com/file/d/1klS1Z9aLja1HmrKyGQoTBlBxRPBFsT5z/view?usp=drive_link": {
   "status": "ok",
@@ -2053,7 +2114,12 @@
   }
  },
  "https://drive.google.com/file/d/1mZch4MBO6WNH8noEPnkKcT0OqECnbEy8/view?usp=sharing": {
-  "status": "view-only"
+  "status": "ok",
+  "kind": "pdf",
+  "via": "viewer",
+  "pages": 7,
+  "words": 2242,
+  "excerpt": "Intersect - Intersect Programme Management Q3 2025 Progress Report Time period: Q3 July, August, September 2025 Executive update During Q3 2025, we continued to deliver on our role as Administrator for Treasury-funded initiatives, consolidating key operational processes and improving transparency across governance and delivery."
  },
  "https://drive.google.com/file/d/1mdDKQxSo6MORm0kjrPNJhIi0s4LVR8DU/view": {
   "status": "ok",
@@ -2145,8 +2211,7 @@
    "quality": "To ensure the robustness of the new Plutus core features, we employed a dual-layered testing strategy consisting of both local unit tests and end-to-end (E2E) integration tests. ● Local unit testing: focused on validating the correctness of individual primitives and language constructs in isolation ● E2E testing: ensure that the new features interact correctly with the broader node infrastructure…",
    "summary": "Why is this important? MS 14.04: it makes Value, a ubiquitous concept, a first class primitive in Plutus with enforced ledger variants, reducing script costs and improving correctness. MS 14.10: These Plinth compiler improvements produce smaller, faster smart contracts, mean lower transaction fees and tighter ex-unit budgets, directly reducing the cost barrier for users and enabling higher transaction throughput on-chain. They also reduce developer friction with clearer error messages and better Data type encoding. What does this mean for the community? MS 14.04: Smart contract developers and language authors (Aiken, Plutarch, Helios, etc.) will no longer need to independently implement and maintain their own Value libraries, gaining a single, authoritative, and consistent representation across the entire ecosystem.",
    "assurer": "MS 14.04 summary - Accepted Milestone 14.04 delivered a new builtin Value type and CIP-0153 aligned primitives like insertCoin, lookupCoin, valueContains, unionValue, and scaleValue. Verification passed via property-based plutus-core-test, cost-model/conformance benchmarking, and end-to-end cardano-node-tests against Protocol Version 11, with the only notable issue being a benchmark evaluation limitation tied to max value data size rather than implementation correctness.",
-   "signed": 1781568000000,
-   "assured": 1809475200000
+   "signed": 1781568000000
   }
  },
  "https://drive.google.com/file/d/1owJP1ZUXWziVjKj3ix8BSu_AcKUbKGOK/view": {
@@ -2164,7 +2229,17 @@
   }
  },
  "https://drive.google.com/file/d/1pD0ysdt8fXrhGPrfYciCoALcj5bkhgJk/view?usp=sharing": {
-  "status": "view-only"
+  "status": "ok",
+  "kind": "pdf",
+  "via": "viewer",
+  "pages": 6,
+  "words": 1115,
+  "form": {
+   "criteriaMet": "A. Intersect’s Operational Costs: This is on track as per our budget request. B. Administrator Delivery Function: This is included in the Q3 2025 Progress Report. C. Q3 2025 Progress Report focused on Intersect’s 8 operational workstream - here. D. Detailed deliverables for Milestone 2 (Q4 2025) 1. 2026 Budget process: Framework approved and published. 2. Sizing of Intersect’s Administration Function: Established need for additional headcount to support Intersect’s growing administrator function. 3. Board elections: Appointment of a new Intersect board. 4.",
+   "quality": "Intersect MBO, as a member-based organisation for the Cardano ecosystem, focuses heavily on community engagement and transparency to ensure the quality and direction of its work. This information captured in the Public Communication Section below clearly demonstrates that Intersect embeds the community directly into its oversight through its Committees and quality control mechanisms through…",
+   "summary": "Over the past quarter, Intersect has continued to strengthen its role as the community-led member-based organisation supporting Cardano’s governance. Intersect publishes weekly Development Reports covering all of its on-going activities as well as topic specific blog posts found here: https://www.intersectmbo.org/news. Key highlights for Q3 include: ● 2025’s Budget & Treasury Withdrawal Process ● Smart Contract Tooling set-up ● Defining the Oversight Committee ● Setting up Intersect’s role as an Administrator ● Voting to confirm the new Constitutional Committee ● Completing the Board election processes resulting in the appointment of a new Intersect Board ● Initiating the Committee election process Intersect successfully deployed the Cardano Treasury framework through the smart contract tooling, utilising the new Smart Contract Administration Dashboard.",
+   "assurer": "/ Community Review This is explained in the quality & testing section of the form. Intersect has engaged a third party auditor who specialises in the Blockchain and Digital Asset industry to validate the quality of Intersect’s upcoming milestones. Not applicable for the kick-off milestone. 10/30/2025"
+  }
  },
  "https://drive.google.com/file/d/1pm8zBIJMGNLIYcUsdwY-TT9vVKzpV6B8/view": {
   "status": "ok",
@@ -2282,7 +2357,6 @@
    "criteriaMet": "1. The transaction aggregation server is live: https://5g53wv3xv8.execute-api.eu-central-1.amazonaws.com/ 2. Transaction aggregation REST API is available online: https://5g53wv3xv8.execute-api.eu-central-1.amazonaws.com/swagger",
    "quality": "1. What information is provided? We are providing four pieces of evidence for this milestone: - Live server endpoint — A deployed instance of the transaction aggregation server, accessible publicly and responding to API requests in real time.",
    "summary": "We have deployed the zkFold Rollup Aggregation Server, a key infrastructure component of our zero-knowledge rollup on Cardano. This server accepts L2 transactions from users, batches them together, generates a zkSNARK proof proving the validity of the entire batch, and submits that proof to the Cardano blockchain for on-chain verification and settlement. The server is live and accessible via a public REST API with interactive Swagger UI documentation. Developers can explore the API, submit test transactions, bridge assets between L1 and L2, and query L2 state — all without needing to run any infrastructure themselves. The full source code is open-sourced under the Apache 2.0 license. The implementation is built in Haskell using the Atlas framework for Cardano interaction, the zkFold’s symbolic-ledger for L2 logic, and SQLite for durable persistence.",
-   "signed": 1827705600000,
    "assured": 1773792000000
   }
  },
@@ -2293,8 +2367,7 @@
   "words": 741,
   "form": {
    "quality": "The Catalyst interface Roadmap has been prepared taking into consideration the features identified to offer all Catalyst interface types of users a smooth, userfriendly and consistent interface. It is to be noted that some features require a discovery phase to allow a more detailed planning.",
-   "assurer": "19/12/2025 Intersect IOGS Milestone One WS2.1 Acceptance Form - December 2025 1. I have reviewed the Roadmap PowerPoint that was provided. I confirmed it contained documentation detailing the execution strategy, key development phases, and projected timelines. <A> 2. I have reviewed the community reporting farmwork that was provided. I confirmed that it covered each of the following items. A. Monthly Update townhalls & AMAs; B. Monthly Update Report; C. Quarterly Product Demo; and D.",
-   "assured": 1801440000000
+   "assurer": "19/12/2025 Intersect IOGS Milestone One WS2.1 Acceptance Form - December 2025 1. I have reviewed the Roadmap PowerPoint that was provided. I confirmed it contained documentation detailing the execution strategy, key development phases, and projected timelines. <A> 2. I have reviewed the community reporting farmwork that was provided. I confirmed that it covered each of the following items. A. Monthly Update townhalls & AMAs; B. Monthly Update Report; C. Quarterly Product Demo; and D."
   }
  },
  "https://drive.google.com/file/d/1rw60xdDRPKPyAV5x2Wugh0E6W73dT9f5/view": {
@@ -2334,7 +2407,6 @@
    "criteriaMet": "1. Downloadable Anzens app on iOS Evidence: https://apps.apple.com/ae/app/anzens/id6743214225 Available for download in certain markets due to Apple App store policies in certain regions 2. Downloadable Anzens app on Android app Evidence https://play.google.com/store/apps/details?id=com.anzens&hl=en 3. MPC wallet supports USDA + Cardano assets - selected is Eternal Evidence: ● ● ● Sensitivity: C1-Internal A. Eternal Wallet - Direct Integrations into Anzens platform: Video Demonstration & Public announcement Bitgo - USDA Support for USDA CipeherBC (MPC): Support Announcement",
    "quality": "QA Process: Manual Testing Conducted manual testing across mobile application flows including Installation, Launch & Startup, User Registration, KYC Verification, Bank Account Management, and Device-Specific Features.",
    "summary": "● Project Purpose (The \"Why?\"): Anzens launched the Anzens mobile app and integrated MPC wallet support for USDA and Cardano native assets to drive four critical strategic objectives: Expanding Distribution Channels for USDA & CNTs: To significantly increase the accessibility and liquidity of the ecosystem by creating new, secure distribution points for USDA and Cardano Native Tokens (CNTs), ensuring these assets are readily available to a broader user base. Accelerating RWA Adoption: To build the necessary infrastructure that bridges traditional finance and DeFi, fostering the mainstream adoption of Real-World Assets (RWAs) on the blockchain. Facilitating Institutional Participation: To attract and support institutional adoption by providing enhanced distribution networks and robust, security-focused infrastructure (MPC technology) that meets professional standards.",
-   "signed": 1843430400000,
    "assured": 1770163200000
   }
  },
@@ -2413,8 +2485,7 @@
   "form": {
    "criteriaMet": "1. Burn USDA in 51+ countries on Anzens Evidence: https://anzens.com/join Business signup is available in 67 countries Individual Signup is is available in 52 countries Video Demonstration 2. Trade USDA vs another asset on 1 CEX - public attestation - USDA is now listed on Coinstore CEX Exchange. The pair being USDT / USDA Evidence https://www.coinstore.com/spot/USDADAUSDT?ts=1761193720693 3. Burn & withdraw fiat via gift cards/mobile wallets. Implemented withdraw local currency to mobile e-wallet in 8 countries, Evidence: Video Demonstration & Public announcement",
    "quality": "QA Process: Manual Testing Conducted comprehensive manual testing across all user flows (Sign Up, Email Verification, KYC Integration, Redemption, Withdrawal) Followed structured test plans with detailed test cases covering UI/UX, functional, boundary, security, and usability testing Executed test cases across multiple environments (development, staging, production) Performed exploratory testing…",
-   "summary": "● Project Purpose (The \"Why?\"): Anzens purpose is to unlock institutional and retail grade liquidity and real-world utility for Cardano native assets, especially the USDA stablecoin by closing four critical gaps: distribution via exchange & OTC Desks, real-world payments integration, liquidity and affordable fiat on/off-ramps (with a focus on frontier markets to match with Cardano’s vision). Our Aim is to - - - - Enable institutional custody and wallets: Partner with leading custodians and wallet providers so Cardano native assets (incl. USDA) are supported on exchanges and OTC desks. This would solve both Token to Token and Token < > Fiat liquidity. In addition the idea it to pair USDA against ecosystems like USDT and US Dollar to bring in liquidity and a better use case.",
-   "signed": 1812585600000
+   "summary": "● Project Purpose (The \"Why?\"): Anzens purpose is to unlock institutional and retail grade liquidity and real-world utility for Cardano native assets, especially the USDA stablecoin by closing four critical gaps: distribution via exchange & OTC Desks, real-world payments integration, liquidity and affordable fiat on/off-ramps (with a focus on frontier markets to match with Cardano’s vision). Our Aim is to - - - - Enable institutional custody and wallets: Partner with leading custodians and wallet providers so Cardano native assets (incl. USDA) are supported on exchanges and OTC desks. This would solve both Token to Token and Token < > Fiat liquidity. In addition the idea it to pair USDA against ecosystems like USDT and US Dollar to bring in liquidity and a better use case."
   }
  },
  "https://drive.google.com/file/d/1uFfUFywsqE4SjnFt7I7o8dYtDHoN7fd8/view": {
@@ -2552,7 +2623,18 @@
   }
  },
  "https://drive.google.com/file/d/1x66bRPDaIXk0mMU5EKwvXtLodKP_9bzL/view?usp=sharing": {
-  "status": "view-only"
+  "status": "ok",
+  "kind": "pdf",
+  "via": "viewer",
+  "pages": 9,
+  "words": 1361,
+  "form": {
+   "criteriaMet": "Criteria: 1. Initiation of the DAO’s governance process through facilitation of temperature checks 2. All requesting members will be supported in submitting proposals for community signaling State Completion: 1. The DAO has been going through the governance process and has completed the temperature check submission stage satisfying all DAO processes and procedures. 2. All eligible requesting members have successfully submitted proposals for community signaling. Provide Verifiable Evidence 1.",
+   "quality": "Quality and Testing To ensure that the initiation of the Cardano Builder DAO’s governance process was high-quality, stable, and ready for community use, we applied a structured quality assurance process. 1. Manual Testing ● The governance workflows were tested end-to-end by members, simulating the full lifecycle: proposal creation, proposal voting, and review of results.",
+   "summary": "The Cardano Builder DAO was created to empower the community to shape the future of the Cardano ecosystem through transparent, decentralized governance. Our mission is to give community builders a voice in decision-making, ensuring that development aligns with the needs of the ecosystem. This milestone marks the second live stage of governance: the second initiation of the DAO’s proposal process through temperature checks. In practice, this meant guiding all requesting members in preparing and submitting their first proposals, and facilitating open community signaling on those ideas to come to consensus. What we achieved is simple but significant: 29 proposals from our members have been submitted. These proposals will be dissected during the voter diligence period and then voted on by the membership.",
+   "assurer": "Reasonable Assurance We obtained sufficient appropriate evidence to support our conclusion. No limitations on scope, access, or evidence were encountered. In our opinion, the Milestone “DAO Launch and Members Onboarded for Round 2.” has been fairly presented as complete, in all material respects. Specifically: ● The Agora DAO is live and functional. ● The DAO Treasury has been established and verifiedfor Round 2.",
+   "assured": 1770940800000
+  }
  },
  "https://drive.google.com/file/d/1xSdjUux0VR_0ontIs5MuBS6enyJRWOOT/view": {
   "status": "ok",
@@ -2596,7 +2678,18 @@
   }
  },
  "https://drive.google.com/file/d/1z88DrSrEdhT-tkX_qzl38nE1VwKtZNcZ/view": {
-  "status": "view-only"
+  "status": "ok",
+  "kind": "pdf",
+  "via": "viewer",
+  "pages": 4,
+  "words": 1281,
+  "form": {
+   "criteriaMet": "• Design documentation for the implemented transaction processing, user flows, APDU flows, security policy rationale, and testing workflow was updated in the repository. • Pull requests and commits containing the Phase 2 changes were merged into the LedgerHQ develop branch. The submitted change set covers PR #7 through PR #11 and related recent develop branch work.",
+   "quality": "1. Describe the QA Process: Explain how you tested the deliverables. Manual and functional testing: The new and updated flows were validated through Speculos and Ragger based functional tests, generated UI snapshots, and review of the user facing screens affected by the milestone.",
+   "summary": "Summary for Implementation Phase 2 Milestone 2 completed the core rewrite and proved the basic architecture through basic transactions, CertOp signing, and settings/menu flows. Milestone 3 moves the rewritten Ledger Cardano app toward a more complete and production ready implementation. The focus of this phase was to widen the implemented transaction and user flows, incorporate Ledger review feedback, improve security policy coverage, and make the codebase easier to review, test, and release. The most recent develop branch work includes support for multisig DRep keys, display of network details in expert mode, and refinements to transaction review pages. UI related work also changed how the application name is presented: Cardano ADA is used for external communication and APDU level naming, while Cardano is displayed on device screens.",
+   "assurer": "As a part of this milestone acceptance form we are also providing the audit report which confirms all work claimed to be done is, and that the app is Production Ready. 26-06-2786-REP-v1.0-ledger-app-audit-cardano-app.pdf",
+   "assured": 1783987200000
+  }
  },
  "https://ipfs.io/ipfs/QmbT99fZGdiKKYwGzu8vCV17VQHZCoY8USDdngNAbkTKMG": {
   "status": "ok",
@@ -3197,8 +3290,7 @@
    "criteriaMet": "1. ○ A submitted CIP detailing the removal if viable, or a report explaining why it is not, with technical and performance evidence. Completion Statement: i. ○ 1. A CIP is submitted or a report is delivered explaining why removal is not advisable. Evidence: i. A CIP was submitted at https://github.com/cardanofoundation/CIPs/pull/1278",
    "quality": ": The deliverable is a proposal, not an implementation. Quality is assured through public review by the Plutus reviewers and CIP editors.",
    "summary": "Why is this important? Every Plutus script execution is preceded by a scope check that costs about 20% of script preparation time (roughly 3% of transaction validation) while preventing nothing the evaluator does not already catch. Removing it reduces node work per script, supporting the throughput and adoption pillars of Cardano's 2030 strategy. What does this mean for the community? If the proposal is accepted and implemented, existing working scripts are unaffected: results and budgets stay identical. Nodes will do less un-metered work per script execution, giving headroom for future fee-parameter recalibration. What have we delivered? An investigation of the scope check across the CEK implementation, costing, ledger interaction and the specification, concluding that removal is safe. On that basis we submitted a CIP proposing its removal.",
-   "assurer": "M2.8 Assurance Summary - Accepted with observations (Non-blocking) M2.8 investigates whether the scope check that plutus runs on every Plutus script before evaluation, which rejects a script with a free variable, can be removed, and proposes its removal in CIP-0205, submitted as cardano-foundation/CIPs pull request #1278.",
-   "assured": 1807315200000
+   "assurer": "M2.8 Assurance Summary - Accepted with observations (Non-blocking) M2.8 investigates whether the scope check that plutus runs on every Plutus script before evaluation, which rejects a script with a free variable, can be removed, and proposes its removal in CIP-0205, submitted as cardano-foundation/CIPs pull request #1278."
   }
  },
  "ipfs://bafybeid2sjkxhy2wehx6avjwb4prl4l6ft35e5vuof357ba4xon54u7p6m": {
@@ -3407,8 +3499,7 @@
   "form": {
    "criteriaMet": "1. Acceptance Criteria: 1. All builtins are implemented and unit tested, and behave per CIP-0168. ○ Completion Statement: i. All four builtins that CIP-0168 proposes are implemented in Plutus Core with the signatures the CIP gives, evaluated by the CEK machine and exposed to Plinth in PlutusTx.Builtins: policies, keepPolicies, dropPolicies and assetCount. Each is covered by unit tests run through the CEK machine and by property tests of the underlying Value operations. They shipped ii.",
    "quality": "The builtins are tested through the CEK machine, the evaluator that runs scripts on chain, rather than against the underlying Haskell functions. The cases follow the semantics CIP-0168 specifies: the empty Value, policies returned in ascending order, lovelace treated as the policy with the empty id, ids absent from the Value ignored, duplicate ids having no additional effect, the tokens of a kept…",
-   "summary": "Why is this important? CIP-0153 gave Plutus a native Value type, but only a few operations on it. Checking one protocol's tokens separately from everything else in a Value, or counting the distinct assets an output holds, meant converting the Value back to Data and walking it by hand. CIP-0168 adds four builtins for exactly these checks. What does this mean for the community? Script authors can list the policies in a Value, keep or drop chosen policies, and count its assets, each in one builtin call instead of a hand-written traversal. The builtins are already available in Plinth behind the future-protocol-version gate, so libraries and tooling can be written and tested against them before the hard fork that enables them on chain.",
-   "signed": 1817942400000
+   "summary": "Why is this important? CIP-0153 gave Plutus a native Value type, but only a few operations on it. Checking one protocol's tokens separately from everything else in a Value, or counting the distinct assets an output holds, meant converting the Value back to Data and walking it by hand. CIP-0168 adds four builtins for exactly these checks. What does this mean for the community? Script authors can list the policies in a Value, keep or drop chosen policies, and count its assets, each in one builtin call instead of a hand-written traversal. The builtins are already available in Plinth behind the future-protocol-version gate, so libraries and tooling can be written and tested against them before the hard fork that enables them on chain."
   }
  },
  "ipfs://bafybeiffaf53cg4h3veqmhzbwktvm45mtcaj2vpds6pbp6revq2l62hdgu": {
@@ -3448,7 +3539,6 @@
    "quality": "We have implemented an advanced test suite including unit and integration tests, ensuring the correctness and the quality of our releases. In particular, we run e2e tests with every PR which enable us to ensure that the P2P networking used for signature diffusion and running multiple aggregators simultaneously allows the creation of healthy certificate chains on all aggregators.",
    "summary": "Why is this important? Currently, snapshot distribution is fully centralized, the aggregator uploads archives to a cloud bucket in GCP, and every client downloads them directly from it. This creates a single point of failure and is not aligned with the decentralized design principles of the Mithril protocol. This milestone is a first Proof of Concept (PoC) to validate the technical feasibility of distributing snapshots through IPFS, while identifying the associated challenges, limitations, and potential blockers. What does this mean for the community? This proof-of-concept successfully validated that Mithril snapshots can be distributed over IPFS which we intend to be the primary way of diffusing artifacts with cloud becoming a fallback. What have we delivered? The aggregator was updated to connect and upload the immutable archives to IPFS.",
    "assurer": "M1.2 Assurance Summary - Accepted with observations (Non-blocking) M1.2 is a proof of concept for distributing Mithril's Cardano database snapshots over IPFS: the aggregator publishes each immutable archive to a Kubo node, and the client restores a database from IPFS and verifies it with Mithril.",
-   "signed": 1799539200000,
    "assured": 1792108800000
   }
  },

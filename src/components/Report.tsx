@@ -5,6 +5,8 @@ import { fmtDate } from '../lib/format'
 export interface Report {
   status: 'ok' | 'view-only' | 'private' | 'folder' | 'unreachable' | 'unreadable' | 'no-text' | 'not-text' | 'too-large'
   kind?: string
+  /** 'viewer' when the file cannot be downloaded and was read from the public on-screen view. */
+  via?: 'viewer'
   pages?: number
   words?: number
   /** The opening of the report, for reports that are not the standard form. */
@@ -31,7 +33,7 @@ export function useReports(): Reports | undefined {
 }
 
 const UNREAD: Partial<Record<Report['status'], string>> = {
-  'view-only': 'The owner of this file allows viewing but not downloading, so no extract is shown here. Open the link to read it.',
+  'view-only': 'The owner of this file allows viewing but not downloading, and it could not be read on screen. Open the link to read it.',
   private: 'This file is not open to the public, so its contents could not be read.',
   folder: 'This link is a folder of files, not a single report.',
   'no-text': 'This file is a scan or image, so its text could not be read.',
@@ -65,6 +67,7 @@ export function ReportView({ report }: { report: Report | undefined }) {
         {f ? 'Taken from the recipient’s Milestone Acceptance Form' : 'Taken from the linked file'}{size(report) && ` (${size(report)})`}.
         {f?.signed && ` Signed by the recipient ${fmtDate(f.signed)}.`}
         {f?.assured && ` Signed off by Intersect delivery assurance ${fmtDate(f.assured)}.`}
+        {report.via === 'viewer' && ' The owner has switched off downloads for this file, so it was read from the public on-screen view.'}
         {' '}Long answers are shortened. The linked file is the full record.
       </p>
     </details>

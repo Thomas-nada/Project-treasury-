@@ -12,6 +12,7 @@
 
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -20,7 +21,7 @@ const SNAPSHOT = new URL('../src/data/snapshot.json', import.meta.url)
 const IPFS_GATEWAYS = ['https://ipfs.blockfrost.dev/ipfs/', 'https://dweb.link/ipfs/', 'https://gateway.pinata.cloud/ipfs/', 'https://ipfs.io/ipfs/']
 const MAX_BYTES = 60e6
 const EXCERPT = 600
-const RETRY = new Set(['unreachable', 'unreadable'])
+const RETRY = new Set(['unreachable', 'unreadable', 'view-only'])
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
@@ -127,7 +128,10 @@ const FORM_LIMITS = { criteriaMet: 600, quality: 400, summary: 900, assurer: 500
 
 const usDate = (t) => {
   const m = t?.match(/\b(\d{1,2})\/(\d{1,2})\/(20\d{2})\b/)
-  return m ? Date.UTC(+m[3], +m[1] - 1, +m[2]) : undefined
+  if (!m) return undefined
+  // Forms are dated the American way. A date that is not in the past was read wrongly: leave it out.
+  const t = Date.UTC(+m[3], +m[1] - 1, +m[2])
+  return +m[1] <= 12 && t > Date.UTC(2025, 0, 1) && t < Date.now() ? t : undefined
 }
 
 const trimTo = (t, max) => {
@@ -174,6 +178,39 @@ function acceptanceForm(text) {
   return Object.keys(form).length ? form : null
 }
 
+let browser
+/**
+ * The text Google Drive's public viewer displays for a file, read by opening the page
+ * and scrolling through it like a reader would. Needs Playwright; returns null without it.
+ */
+async function viewed(id) {
+  if (!id) return null
+  try {
+    // One browser shared by all workers: keep the promise, not the result.
+    browser ??= createRequire(import.meta.url)('playwright').chromium.launch(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY } } : {})
+    await browser
+  } catch { return null }
+  const page = await (await browser).newPage({ viewport: { width: 1100, height: 1500 } })
+  try {
+    await page.goto(`https://drive.google.com/file/d/${id}/view`, { waitUntil: 'networkidle', timeout: 60_000 }).catch(() => {})
+    await page.waitForTimeout(2500)
+    let last = -1
+    for (let i = 0; i < 60; i++) {
+      await page.mouse.move(550, 800)
+      await page.mouse.wheel(0, 1350)
+      await page.waitForTimeout(800)
+      const pos = await page.evaluate(() => Math.max(...[...document.querySelectorAll('*')].map((e) => e.scrollTop)))
+      if (pos === last) break
+      last = pos
+    }
+    const all = await page.evaluate(() => document.body.innerText)
+    const start = all.search(/Page 1 of \d+/)
+    if (start < 0) return null
+    const pages = Number(all.match(/Page 1 of (\d+)/)[1])
+    return { text: all.slice(start).replace(/^Page \d+ of \d+$/gm, ''), pages }
+  } catch { return null } finally { await page.close() }
+}
+
 async function read(raw) {
   const p = plan(raw)
   if (p.skip) return { status: p.skip }
@@ -188,8 +225,16 @@ async function read(raw) {
         const google = /google\.com/.test(url)
         if (kind === 'html' && google) {
           const page = r.buf.toString()
-          // The owner lets anyone view the file but has switched off downloads. That is their call: record it and move on.
-          if (/Can(&#39;|')t download file|permission to download/i.test(page)) return { status: 'view-only' }
+          // The owner lets anyone view the file but has switched off downloads.
+          // Read what the public viewer shows on screen instead, if a browser is available.
+          if (/Can(&#39;|')t download file|permission to download/i.test(page)) {
+            const shown = await viewed(url.match(/id=([\w-]+)/)?.[1])
+            if (!shown) return { status: 'view-only' }
+            const form = acceptanceForm(shown.text)
+            const text = form ? '' : excerpt(shown.text.replace(/\n\n/g, '\n'))
+            if (!form && !text) return { status: 'view-only' }
+            return { status: 'ok', kind: 'pdf', via: 'viewer', ...(shown.pages ? { pages: shown.pages } : {}), words: shown.text.split(/\s+/).filter(Boolean).length, ...(text ? { excerpt: text } : {}), ...(form ? { form } : {}) }
+          }
           if (/accounts\.google\.com|ServiceLogin|You need access|Sign in/i.test(page)) { denied = true; break }
           break // an interstitial, not the file: try the next address
         }
@@ -227,6 +272,7 @@ await Promise.all(Array.from({ length: 3 }, async () => {
 }))
 
 const kept = Object.fromEntries(links.sort().map((u) => [u, cache[u]]))
+await (await browser?.catch(() => null))?.close()
 writeFileSync(OUT, JSON.stringify(kept, null, 1) + '\n')
 const tally = {}
 for (const r of Object.values(kept)) tally[r.status] = (tally[r.status] ?? 0) + 1

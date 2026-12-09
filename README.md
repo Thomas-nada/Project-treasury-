@@ -39,7 +39,8 @@ Ada and USD stablecoin amounts are never added together in a figure.
 
 `npm run reports` downloads the report files that milestones link to (Google Drive and
 IPFS), reads their text and saves shortened extracts to `src/data/reports.json`. It needs
-`pdftotext` (poppler-utils). Links already read are skipped, so it is cheap to rerun after
+`pdftotext` (poppler-utils). Files that can be viewed but not downloaded are read from
+Google Drive's public viewer when Playwright is installed, and skipped otherwise. Links already read are skipped, so it is cheap to rerun after
 `npm run data`. It is not part of the deploy workflow: commit the refreshed file.
 
 ## Develop

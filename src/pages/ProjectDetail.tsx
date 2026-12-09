@@ -5,7 +5,7 @@ import { StatePill } from './Projects'
 
 const STATUS_LABEL: Record<string, string> = { paid: 'Paid', claimable: 'Ready to collect', scheduled: 'Not due yet', paused: 'On hold', cancelled: 'Cancelled', unknown: 'Unknown' }
 
-function MilestoneRow({ m, last }: { m: Milestone; last: boolean }) {
+function MilestoneRow({ m, last, recordsEvidence }: { m: Milestone; last: boolean; recordsEvidence: boolean }) {
   const evidence = m.evidence.map((e) => ({ ...e, href: safeUrl(e.url) }))
   return (
     <div className="ms">
@@ -33,7 +33,7 @@ function MilestoneRow({ m, last }: { m: Milestone; last: boolean }) {
             ))}
           </div>
         ) : m.status === 'paid' ? (
-          <div className="ms-meta"><span>{m.requiresEvidence ? 'No delivery report is linked in the public record.' : 'This milestone does not require a report.'}</span></div>
+          <div className="ms-meta"><span>{!recordsEvidence ? 'This contract does not keep delivery reports. Payments are signed off by its oversight board.' : m.requiresEvidence ? 'No delivery report is linked in the public record.' : 'This milestone does not require a report.'}</span></div>
         ) : null}
         {(m.description && m.description !== m.title) || m.acceptance ? (
           <details>
@@ -75,7 +75,7 @@ export function ProjectDetail({ project: p }: { project: Project }) {
         <div className="grid g-4">
           <Tile label="Promised" value={fmtAmount(total)} note={`${p.milestones.length} milestones`} />
           <Tile label="Paid" value={fmtAmount(paidTotal)} note={`${paid.length} of ${live} milestones, ${pct(summary.paidShare)} of the money`} />
-          <Tile label="Delivery reports" value={paid.length ? `${withEvidence}/${paid.length}` : 'n/a'} note="paid milestones that link a report" />
+          <Tile label="Delivery reports" value={p.recordsEvidence === false ? 'n/a' : paid.length ? `${withEvidence}/${paid.length}` : 'n/a'} note={p.recordsEvidence === false ? 'this contract keeps no reports' : 'paid milestones that link a report'} />
           <Tile label="On hold / cancelled" value={`${summary.buckets.paused.count} / ${summary.buckets.cancelled.count}`} note="milestones" />
         </div>
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -97,6 +97,14 @@ export function ProjectDetail({ project: p }: { project: Project }) {
             </dd>
             <dt>Held in</dt>
             <dd>{instance?.label ?? 'Unknown contract'}</dd>
+            <dt>Released by</dt>
+            <dd>{p.administrator ?? 'Intersect, with an independent oversight committee'}</dd>
+            {p.reporting && (
+              <>
+                <dt>Also reported</dt>
+                <dd>{p.reporting.how} {p.reporting.links.map((l) => <span key={l.url}><Ext href={l.url}>{l.label}</Ext> </span>)}</dd>
+              </>
+            )}
           </dl>
           {actions.length > 0 && (
             <p className="small muted" style={{ marginTop: 10 }}>
@@ -110,7 +118,7 @@ export function ProjectDetail({ project: p }: { project: Project }) {
       <section className="section">
         <h2>Milestones</h2>
         <div className="card">
-          {ordered.map((m, i) => <MilestoneRow key={m.id + i} m={m} last={i === ordered.length - 1} />)}
+          {ordered.map((m, i) => <MilestoneRow key={m.id + i} m={m} last={i === ordered.length - 1} recordsEvidence={p.recordsEvidence !== false} />)}
         </div>
       </section>
     </div>

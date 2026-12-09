@@ -16,18 +16,28 @@ export interface Milestone {
 export interface Project {
   id: string; instance: string; label: string; vendor: string; description: string
   isTest: boolean; proposals: string[]; milestones: Milestone[]
+  /** Who releases the money, when it is not Intersect. */
+  administrator?: string
+  /** False when the contract itself keeps no delivery reports. */
+  recordsEvidence?: boolean
+  reporting?: Reporting
 }
+/** What is publicly known about oversight and reporting, with its sources. */
+export interface Reporting { how: string; links: { label: string; url: string }[] }
+export interface NetChangeLimit { label: string; fromEpoch: number; toEpoch: number; from: number; to: number; limit: number; used: number; count: number; note: string; actions: string[] }
 export type ProposalStatus = 'enacted' | 'ratified' | 'voting' | 'not_approved'
 export interface Proposal {
   id: string; txHash: string; index: number; title: string; abstract: string
   submitted: number; proposedEpoch: number; status: ProposalStatus
   decidedEpoch: number | null; decided: number | null; expiresEpoch: number
   amount: number; instance: string | null; projects: string[]
+  reporting?: Reporting
 }
-export interface Instance { id: string; label: string; treasuryScript: string; received: Amount; unallocated: Amount }
+export interface Instance { id: string; label: string; treasuryScript: string; received: Amount; unallocated: Amount; independent?: boolean }
 export interface Snapshot {
   generatedAt: number; epoch: number; adaUsd: number | null
   treasury: { balance: number; history: { epoch: number; t: number; balance: number }[] }
+  ncl: NetChangeLimit[]
   instances: Instance[]; projects: Project[]; proposals: Proposal[]
 }
 

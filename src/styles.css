@@ -212,3 +212,9 @@ ul.plain { margin: 0; padding-left: 20px; display: flex; flex-direction: column;
 .terms dd { margin: 2px 0 0; color: var(--ink-2); font-size: 14px; }
 .linkish { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; color: var(--ink); }
 .linkish:hover { color: var(--accent); text-decoration: underline; }
+
+.cap { height: 12px; border-radius: 4px; background: var(--c-sched); overflow: hidden; }
+.cap span { display: block; height: 100%; background: var(--c-paid); border-radius: 4px 0 0 4px; }
+.untracked { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 0 32px; margin-top: 8px; }
+.untracked > div { display: flex; flex-direction: column; gap: 4px; padding: 14px 0; border-top: 1px solid var(--line); }
+.untracked-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }

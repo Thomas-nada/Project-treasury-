@@ -13,7 +13,7 @@ export function Method() {
     <div className="page">
       <header className="lede">
         <h1>How this is put together</h1>
-        <p>Everything here is read from public records and can be checked against them. The only hand-made part is a short list that links funding requests to projects.</p>
+        <p>Everything here is read from public records and can be checked against them. The hand-made parts are a short list that links funding requests to projects, and the summaries for requests that have no milestone record.</p>
       </header>
 
       <section className="section">
@@ -22,6 +22,9 @@ export function Method() {
           <ul className="plain prose">
             <li><b>Withdrawal requests and treasury balance.</b> On-chain governance data through the <Ext href="https://koios.rest">Koios</Ext> public API.</li>
             <li><b>Projects, milestones, payouts, pauses and evidence.</b> The public API of the treasury milestone contracts that Intersect administers, the same data behind <Ext href="https://treasury.sundae.fi">treasury.sundae.fi</Ext>.</li>
+            <li><b>Recipient-run contracts.</b> Some recipients run their own copy of the milestone contract. Their schedule and payouts are read from transaction metadata on chain. Blink Labs' Dingo grant is the first one included.</li>
+            <li><b>Spending caps.</b> The net change limits agreed by on-chain info actions, compared with the requests approved in each period.</li>
+            <li><b>Requests without a milestone record.</b> Summarised by hand from the request text and from public reports, each with its source linked on the overview.</li>
             <li><b>Payout dates.</b> Block time of each payout transaction, from Koios.</li>
             <li><b>Ada price.</b> CoinGecko. Used for the dollar notes at the top of the overview, and to size bars that mix ada and stablecoin milestones.</li>
           </ul>
@@ -50,7 +53,7 @@ export function Method() {
           <ul className="plain prose">
             <li><b>Paid is not the same as delivered well.</b> A payout shows that the oversight process signed off. The linked report is the place to judge the work itself, and nobody has rated it here.</li>
             <li><b>A missing report is a gap in the record, not proof that nothing was delivered.</b> A report can be accepted without ever being linked in the contract.</li>
-            <li><b>Money paid straight to a recipient has no public milestone record.</b> Those withdrawals show as approved and stop there.</li>
+            <li><b>Some approved money has no shared milestone record.</b> For those requests the overview says who oversees the money and links what they publish. That is a summary of their own statements, not a check of the work.</li>
             <li><b>Approved ada and milestone totals do not match one to one.</b> The overview breaks the difference down. The part exchanged for stablecoins is estimated, not traced transaction by transaction.</li>
             <li><b>Recipient names are read from contract labels.</b> Projects paid to the same address are grouped under one name. Two projects carry only a project title, so that title stands in for the recipient.</li>
             <li><b>Ada and stablecoins are never summed.</b> Pick the currency with the toggle on the overview.</li>
@@ -63,8 +66,7 @@ export function Method() {
         <div className="card">
           <ul className="plain prose">
             <li>Should delivery be rated beyond having a report on record, for example reviewed, accepted, disputed?</li>
-            <li>Which recipients paid directly publish milestone reports that could be pulled in?</li>
-            <li>Should Catalyst funds and the net change limit per budget period be shown next to these withdrawals?</li>
+            <li>Amaru and Harmonic Laboratories run their own contracts. Should their payments be read from the chain the way Dingo is?</li>
           </ul>
         </div>
       </section>

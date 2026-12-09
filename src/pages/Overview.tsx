@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { LineChart } from '../components/LineChart'
-import { Legend, SegBar, Tile, UnitToggle } from '../components/ui'
-import { fmtAda, fmtAmount, fmtUnit, pct } from '../lib/format'
+import { Ext, Legend, SegBar, Tile, UnitToggle } from '../components/ui'
+import { fmtAda, fmtAmount, fmtDate, fmtUnit, pct } from '../lib/format'
 import {
   BUCKETS, BUCKET_LABEL, addAmount, inUnit, medianPayoutLagDays, projectSlug, realProjects, recipients, reconcile, scheduleSeries, snapshot, summarize, treasuryFlow,
   type Amount, type Milestone, type Project, type Unit,
@@ -41,7 +41,8 @@ export function Overview({ unit, setUnit, onRecipient }: { unit: Unit; setUnit: 
   const milestones = useMemo(() => projects.flatMap((p) => p.milestones), [projects])
   const flow = useMemo(() => treasuryFlow(snapshot.proposals), [])
   const rec = useMemo(() => reconcile(snapshot), [])
-  const direct = useMemo(() => snapshot.proposals.filter((p) => p.status === 'enacted' && !p.instance).sort((a, b) => b.amount - a.amount), [])
+  const untracked = useMemo(() => snapshot.proposals.filter((p) => p.status === 'enacted' && !p.projects.length).sort((a, b) => b.amount - a.amount), [])
+  const untrackedTotal = untracked.reduce((a, p) => a + p.amount, 0)
   const value = (a: Amount) => inUnit(a, unit)
   const inThisUnit = useMemo(() => milestones.filter((m) => inUnit(m.amount, unit) > 0), [milestones, unit])
   const sum = useMemo(() => summarize(inThisUnit, value), [inThisUnit, unit])
@@ -138,7 +139,7 @@ export function Overview({ unit, setUnit, onRecipient }: { unit: Unit; setUnit: 
             <h2>How much was approved, and where it went</h2>
             <p className="muted">
               {pct(flow.toContracts.amount / flow.enacted.amount)} of the approved ada went into contracts that pay out milestone by milestone. The rest
-              was paid straight to the recipient.
+              was paid straight to the recipient, who reports on it in their own way.
             </p>
           </div>
         </div>
@@ -148,7 +149,7 @@ export function Overview({ unit, setUnit, onRecipient }: { unit: Unit; setUnit: 
               { name: 'In the treasury today', sub: `epoch ${snapshot.epoch}`, v: snapshot.treasury.balance, cls: 'ghost', n: null as number | null },
               { name: 'Approved for spending', sub: 'passed the vote', v: flow.enacted.amount, cls: '', n: flow.enacted.count },
               { name: 'Paid out in stages', sub: 'locked in milestone contracts', v: flow.toContracts.amount, cls: '', n: flow.toContracts.count, indent: true },
-              { name: 'Paid straight to the recipient', sub: 'no public milestone record', v: flow.direct.amount, cls: 'alt', n: flow.direct.count, indent: true },
+              { name: 'Paid straight to the recipient', sub: 'they report on it themselves', v: flow.direct.amount, cls: 'alt', n: flow.direct.count, indent: true },
               { name: 'Requests that did not pass', sub: 'voted down or expired', v: flow.notApproved.amount, cls: 'ghost', n: flow.notApproved.count },
             ].map((r) => (
               <div className={`flow-row ${r.indent ? 'indent' : ''}`} key={r.name}>
@@ -203,18 +204,44 @@ export function Overview({ unit, setUnit, onRecipient }: { unit: Unit; setUnit: 
               </table>
             </div>
           </div>
-          <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <h3>Paid straight to the recipient: {fmtAda(flow.direct.amount)}</h3>
-            <p className="small muted">These went to the recipient's own account. There is no shared public record of milestones or reports, so this site cannot show what was delivered.</p>
-            <div className="table-wrap">
-              <table>
-                <tbody>
-                  {direct.map((a) => (
-                    <tr key={a.id}><td>{a.title}</td><td className="r">{fmtAda(a.amount)}</td></tr>
-                  ))}
-                </tbody>
-              </table>
+          <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div>
+              <h3>Is spending within the agreed cap?</h3>
+              <p className="small muted">Voters set a ceiling on how much ada may leave the treasury in each period. Only approved requests count towards it.</p>
             </div>
+            {snapshot.ncl.map((n) => (
+              <div key={n.label} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                  <span style={{ fontWeight: 500 }}>{n.label}</span>
+                  <span className="num">{fmtAda(n.used)} of {fmtAda(n.limit)} used · {fmtAda(Math.max(n.limit - n.used, 0))} left</span>
+                </div>
+                <div className="cap" role="img" aria-label={`${pct(n.used / n.limit)} of the cap used`}>
+                  <span style={{ width: `${Math.min(n.used / n.limit, 1) * 100}%` }} />
+                </div>
+                <span className="small muted">{n.count} requests, {fmtDate(n.from)} to {fmtDate(n.to)}. {n.note}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <h3>Approved money this site cannot follow milestone by milestone: {fmtAda(untrackedTotal)}</h3>
+          <p className="small muted prose">
+            These {untracked.length} requests are not in the shared milestone record. Some were paid straight to the recipient, others sit in a contract
+            without a published schedule. This is what their own requests and public reports say about oversight.
+          </p>
+          <div className="untracked">
+            {untracked.map((a) => (
+              <div key={a.id}>
+                <div className="untracked-head">
+                  <span style={{ fontWeight: 500 }}>{a.title.replace(/\.+$/, '')}</span>
+                  <span className="num" style={{ fontWeight: 600 }}>{fmtAda(a.amount)}</span>
+                </div>
+                <p className="small muted">{a.reporting?.how ?? 'Nothing found beyond the request itself.'}</p>
+                {a.reporting && a.reporting.links.length > 0 && (
+                  <p className="small">{a.reporting.links.map((l, i) => <span key={l.url}>{i > 0 && ' · '}<Ext href={l.url}>{l.label}</Ext></span>)}</p>
+                )}
+              </div>
+            ))}
           </div>
         </div>
       </section>

@@ -10,7 +10,12 @@ function Delivery({ a }: { a: Proposal }) {
   const projects = a.projects.map((id) => snapshot.projects.find((p) => p.id === id)!).filter(Boolean)
   if (a.status !== 'enacted') return <span className="muted">n/a</span>
   if (!projects.length) {
-    return <span className="muted small">{a.instance ? 'In a milestone contract, but no milestone schedule is published' : 'Paid straight to the recipient, no public delivery record'}</span>
+    return (
+      <div className="small" style={{ maxWidth: 360 }}>
+        <span className="muted">{a.reporting?.how ?? (a.instance ? 'In a milestone contract, but no milestone schedule is published.' : 'Paid straight to the recipient. No public delivery record found.')}</span>
+        {a.reporting?.links.map((l) => <span key={l.url}> <Ext href={l.url}>{l.label}</Ext></span>)}
+      </div>
+    )
   }
   const summary = summarize(projects.flatMap((p) => p.milestones), (x) => adaEquivalent(x, snapshot.adaUsd))
   return (

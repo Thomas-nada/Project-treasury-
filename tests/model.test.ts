@@ -99,3 +99,17 @@ describe('snapshot integrity', () => {
     expect(f.toContracts.amount + f.direct.amount).toBeCloseTo(f.enacted.amount, 3)
   })
 })
+
+describe('added sources', () => {
+  it('reads the recipient-run Dingo contract with a consistent schedule', () => {
+    const dingo = snapshot.projects.find((p) => p.id === 'DINGO-26')!
+    expect(dingo.milestones.length).toBeGreaterThan(0)
+    for (const m of dingo.milestones) expect(m.status === 'paid').toBe(m.paidTx !== null)
+  })
+  it('explains every approved request that has no milestone record', () => {
+    for (const p of snapshot.proposals) if (p.status === 'enacted' && !p.projects.length) expect(p.reporting, p.title).toBeTruthy()
+  })
+  it('keeps approved spending within each net change limit', () => {
+    for (const n of snapshot.ncl) expect(n.used).toBeLessThanOrEqual(n.limit)
+  })
+})

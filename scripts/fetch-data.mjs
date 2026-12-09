@@ -8,6 +8,7 @@ import { writeFile, mkdir } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { matchProposals, vendorNames, milestoneTitle, cleanTitle } from './lib/normalize.mjs'
+import { INDEPENDENT_CONTRACTS, NET_CHANGE_LIMITS, PROJECT_REPORTING, REPORTING } from './lib/sources.mjs'
 
 const KOIOS = 'https://api.koios.rest/api/v1'
 const CONTRACTS = 'https://api.treasury.sundae.fi/graphql'
@@ -72,6 +73,62 @@ const CONTRACTS_QUERY = `{
     }
   }
 }`
+
+const koiosPost = (path, body) =>
+  getJson(`${KOIOS}/${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+
+/**
+ * Reads a recipient-run treasury contract straight from the chain: the funding
+ * transaction carries the milestone schedule, later transactions record each
+ * payout, and the contract's current state says what is still locked or paused.
+ */
+async function readIndependentContract(cfg, now) {
+  const treasuryTxs = await koiosPost('credential_txs', { _payment_credentials: [cfg.treasuryScript] })
+  const meta = await koiosPost('tx_metadata', { _tx_hashes: treasuryTxs.map((t) => t.tx_hash) })
+  const events = meta.map((t) => ({ tx: t.tx_hash, m: t.metadata?.['1694'] })).filter((e) => e.m)
+  const fund = events.find((e) => e.m.body?.event === 'fund')
+  if (!fund) return null
+  const instanceId = fund.m.instance
+  const [fundTx] = await koiosPost('tx_info', { _tx_hashes: [fund.tx], _inputs: false, _metadata: false, _assets: true, _scripts: false })
+  const vendorCred = fundTx.outputs.find((o) => o.inline_datum && o.payment_addr.cred !== cfg.treasuryScript)?.payment_addr.cred
+  const vendorTxs = await koiosPost('credential_txs', { _payment_credentials: [vendorCred] })
+  const vendorMeta = await koiosPost('tx_metadata', { _tx_hashes: vendorTxs.map((t) => t.tx_hash) })
+  const times = Object.fromEntries(
+    (await koiosPost('tx_info?select=tx_hash,tx_timestamp', { _tx_hashes: vendorTxs.map((t) => t.tx_hash) })).map((r) => [r.tx_hash, r.tx_timestamp * 1000]),
+  )
+  const paid = {}
+  for (const t of vendorMeta) {
+    const body = t.metadata?.['1694']?.body
+    if (body?.event === 'withdraw') for (const id of Object.keys(body.milestones ?? {})) paid[id] = t.tx_hash
+  }
+  // Remaining payouts sit in the contract datum in schedule order. Constructor 1 marks a paused payout.
+  const utxos = await koiosPost('credential_utxos', { _payment_credentials: [vendorCred], _extended: true })
+  const remaining = utxos.flatMap((u) => u.inline_datum?.value?.fields?.[1]?.list ?? []).map((p) => p.fields[2].constructor === 1)
+  const unpaid = fund.m.body.milestones.filter((m) => !paid[m.id])
+  const pausedIds = new Set(remaining.length === unpaid.length ? unpaid.filter((_, i) => remaining[i]).map((m) => m.id) : [])
+  const text = (v) => (Array.isArray(v) ? v.join('') : (v ?? ''))
+  const milestones = fund.m.body.milestones.map((m, i) => {
+    const amount = {}
+    if (m.ada_lovelace) amount.ADA = m.ada_lovelace / 1e6
+    if (m.usdcx_base) amount.USDCx = m.usdcx_base / 1e6
+    if (m.usdm_base) amount.USDM = m.usdm_base / 1e6
+    const status = paid[m.id] ? 'paid' : pausedIds.has(m.id) ? 'paused' : m.maturation <= now ? 'claimable' : 'scheduled'
+    return {
+      id: m.id, n: i + 1, title: text(m.description) || m.id, description: '', acceptance: '', requiresEvidence: false,
+      due: m.maturation, status, amount, paidTx: paid[m.id] ?? null, paidAt: paid[m.id] ? (times[paid[m.id]] ?? null) : null,
+      cancelTx: null, pauseReason: null, evidence: [],
+    }
+  })
+  const treasuryUtxos = await koiosPost('credential_utxos', { _payment_credentials: [cfg.treasuryScript], _extended: true })
+  const unallocated = { ADA: treasuryUtxos.reduce((a, u) => a + Number(u.value) / 1e6, 0) }
+  return {
+    instance: { id: instanceId, label: cfg.instanceLabel, treasuryScript: cfg.treasuryScript, received: {}, unallocated, independent: true },
+    project: {
+      id: cfg.projectId, instance: instanceId, label: cfg.label, vendor: cfg.vendor, description: '', isTest: false, proposals: [],
+      administrator: cfg.administrator, recordsEvidence: false, milestones,
+    },
+  }
+}
 
 const STATUS = { Withdrawn: 'paid', Active: 'scheduled', Matured: 'claimable', Paused: 'paused', Cancelled: 'cancelled' }
 
@@ -139,6 +196,19 @@ async function main() {
     }
   }
 
+  // ---- recipient-run contracts, read from the chain
+  for (const cfg of INDEPENDENT_CONTRACTS) {
+    const found = await readIndependentContract(cfg, Date.now()).catch((err) => (console.warn(`Skipped ${cfg.projectId}: ${err.message}`), null))
+    if (!found) continue
+    scriptToInstance[cfg.treasuryScript] = found.instance.id
+    instances.push(found.instance)
+    projects.push(found.project)
+  }
+  for (const p of projects) {
+    const extra = PROJECT_REPORTING.find((r) => r.vendor === p.vendor)
+    if (extra) p.reporting = { how: extra.how, links: extra.links }
+  }
+
   // ---- when each payout happened (block time of the payout transaction)
   const hashes = [...new Set(projects.flatMap((p) => p.milestones.map((m) => m.paidTx).filter(Boolean)))]
   const paidAt = {}
@@ -150,7 +220,7 @@ async function main() {
     })
     for (const r of rows) paidAt[r.tx_hash] = r.tx_timestamp * 1000
   }
-  for (const p of projects) for (const m of p.milestones) m.paidAt = m.paidTx ? (paidAt[m.paidTx] ?? null) : null
+  for (const p of projects) for (const m of p.milestones) m.paidAt = m.paidTx ? (paidAt[m.paidTx] ?? m.paidAt ?? null) : null
 
   // ---- governance actions
   const proposals = []
@@ -193,6 +263,19 @@ async function main() {
     for (const id of proposalIds) proposals.find((p) => p.id === id).projects.push(projectId)
   }
 
+  // ---- what is known about approved money without a shared milestone record
+  for (const p of proposals) {
+    if (p.status !== 'enacted' || p.projects.length) continue
+    const known = REPORTING.find((r) => r.match.test(p.title))
+    if (known) p.reporting = { how: known.how, links: known.links }
+  }
+
+  // ---- spending against the agreed caps
+  const ncl = NET_CHANGE_LIMITS.map((l) => {
+    const inPeriod = proposals.filter((p) => p.status === 'enacted' && p.decidedEpoch >= l.fromEpoch && p.decidedEpoch <= l.toEpoch)
+    return { ...l, from: epochStartMs(l.fromEpoch), to: epochStartMs(l.toEpoch + 1), used: inPeriod.reduce((a, p) => a + p.amount, 0), count: inPeriod.length }
+  })
+
   const snapshot = {
     generatedAt: Date.now(),
     epoch,
@@ -201,6 +284,7 @@ async function main() {
       balance: Number(totals.at(-1).treasury) / 1e6,
       history: totals.filter((t) => t.epoch_no >= 500).map((t) => ({ epoch: t.epoch_no, t: epochStartMs(t.epoch_no), balance: Math.round(Number(t.treasury) / 1e6) })),
     },
+    ncl,
     instances,
     projects,
     proposals,

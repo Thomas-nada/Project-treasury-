@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { LineChart } from '../components/LineChart'
 import { Ext, Legend, SegBar, Tile, UnitToggle } from '../components/ui'
-import { fmtAda, fmtAmount, fmtDate, fmtUnit, pct } from '../lib/format'
+import { fmtAda, fmtAmount, fmtDate, fmtUnit, pct, txUrl } from '../lib/format'
 import {
   BUCKETS, BUCKET_LABEL, addAmount, inUnit, medianPayoutLagDays, projectSlug, realProjects, recipients, reconcile, scheduleSeries, snapshot, summarize, treasuryFlow,
   type Amount, type Milestone, type Project, type Unit,
@@ -41,6 +41,7 @@ export function Overview({ unit, setUnit, onRecipient }: { unit: Unit; setUnit: 
   const milestones = useMemo(() => projects.flatMap((p) => p.milestones), [projects])
   const flow = useMemo(() => treasuryFlow(snapshot.proposals), [])
   const rec = useMemo(() => reconcile(snapshot), [])
+  const moves = useMemo(() => [...snapshot.movements].sort((a, b) => b.amount - a.amount), [])
   const untracked = useMemo(() => snapshot.proposals.filter((p) => p.status === 'enacted' && !p.projects.length).sort((a, b) => b.amount - a.amount), [])
   const untrackedTotal = untracked.reduce((a, p) => a + p.amount, 0)
   const value = (a: Amount) => inUnit(a, unit)
@@ -179,30 +180,43 @@ export function Overview({ unit, setUnit, onRecipient }: { unit: Unit; setUnit: 
         </div>
         <div className="grid g-2">
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <h3>Where the {fmtAda(rec.approved)} in milestone contracts sits</h3>
+            <h3>Where the {fmtAda(rec.approved)} in milestone contracts is now</h3>
             <div className="table-wrap">
               <table>
                 <tbody>
-                  <tr><td>Scheduled as ada milestones</td><td className="r">{fmtAda(rec.adaMilestones)}</td></tr>
+                  <tr><td>Scheduled as ada milestones<div className="cell-sub">Paid, waiting or on hold. Cancelled ones left out.</div></td><td className="r">{fmtAda(rec.adaMilestones)}</td></tr>
                   <tr>
-                    <td>In a contract, but no milestone schedule is published
-                      <div className="cell-sub">{rec.noSchedule.actions.map((a) => a.title.replace(/\.+$/, '')).join(' · ')}</div>
-                    </td>
-                    <td className="r">{fmtAda(rec.noSchedule.amount)}</td>
-                  </tr>
-                  <tr><td>Sitting in the contracts, not assigned to a milestone</td><td className="r">{fmtAda(rec.idle)}</td></tr>
-                  <tr>
-                    <td>Remainder
+                    <td>Moved to custody accounts
                       <div className="cell-sub">
-                        Mostly ada exchanged for the {fmtUnit(rec.stablecoinMilestones, 'USD')} of stablecoin milestones
-                        {rec.impliedRate ? `, which would mean about $${rec.impliedRate.toFixed(2)} per ada` : ''}. Not traced transaction by transaction.
+                        Used to buy the {fmtUnit(rec.stablecoinMilestones, 'USD')} of stablecoins that pay milestones, and to pay contracts that have no milestones. Net of ada that came back.
                       </div>
                     </td>
-                    <td className="r">{fmtAda(rec.remainder)}</td>
+                    <td className="r">{fmtAda(rec.custody)}</td>
                   </tr>
+                  <tr><td>Returned to the treasury</td><td className="r">{fmtAda(rec.returned)}</td></tr>
+                  <tr><td>In the contracts, not assigned to a milestone</td><td className="r">{fmtAda(rec.idle)}</td></tr>
+                  <tr><td>Not explained by the lines above<div className="cell-sub">{pct(Math.abs(rec.difference) / rec.approved)} of the total.</div></td><td className="r">{fmtAda(rec.difference)}</td></tr>
                 </tbody>
               </table>
             </div>
+            <details className="moves">
+              <summary>Every transfer out of the contracts that was not a milestone payment ({moves.length})</summary>
+              <div className="table-wrap">
+                <table>
+                  <thead><tr><th>Date</th><th>What the record says</th><th>Sent to</th><th className="r">Ada</th></tr></thead>
+                  <tbody>
+                    {moves.map((m) => (
+                      <tr key={m.tx}>
+                        <td style={{ whiteSpace: 'nowrap' }}>{fmtDate(m.date)}</td>
+                        <td><Ext href={txUrl(m.tx)}>{m.label}</Ext></td>
+                        <td>{m.to}</td>
+                        <td className="r">{fmtAda(m.amount)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
           </div>
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div>
@@ -237,6 +251,9 @@ export function Overview({ unit, setUnit, onRecipient }: { unit: Unit; setUnit: 
                   <span className="num" style={{ fontWeight: 600 }}>{fmtAda(a.amount)}</span>
                 </div>
                 <p className="small muted">{a.reporting?.how ?? 'Nothing found beyond the request itself.'}</p>
+                {a.reporting?.remaining !== undefined && (
+                  <p className="small"><b>{fmtAda(a.amount - a.reporting.remaining)} paid out so far</b>, {fmtAda(a.reporting.remaining)} still in the contract.</p>
+                )}
                 {a.reporting && a.reporting.links.length > 0 && (
                   <p className="small">{a.reporting.links.map((l, i) => <span key={l.url}>{i > 0 && ' · '}<Ext href={l.url}>{l.label}</Ext></span>)}</p>
                 )}

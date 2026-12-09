@@ -130,6 +130,41 @@ async function readIndependentContract(cfg, now) {
   }
 }
 
+/**
+ * Money that left a treasury contract other than as a milestone payment:
+ * transfers to a custody account, moves between contracts, and ada returned
+ * to the treasury. Read from the contract's own on-chain event log.
+ */
+async function readMovements(instance, allScripts) {
+  const txs = await koiosPost('credential_txs', { _payment_credentials: [instance.treasuryScript] })
+  const hashes = txs.map((t) => t.tx_hash)
+  const meta = []
+  for (let i = 0; i < hashes.length; i += 40) meta.push(...(await koiosPost('tx_metadata', { _tx_hashes: hashes.slice(i, i + 40) })))
+  const events = meta.filter((t) => ['disburse', 'sweep'].includes(t.metadata?.['1694']?.body?.event))
+  const text = (v) => (Array.isArray(v) ? v.join('') : (v ?? '')).replace(/\s+/g, ' ').trim()
+  const out = []
+  for (let i = 0; i < events.length; i += 10) {
+    const infos = await koiosPost('tx_info', { _tx_hashes: events.slice(i, i + 10).map((e) => e.tx_hash), _inputs: true, _metadata: false, _assets: false, _scripts: false })
+    for (const t of infos) {
+      const body = events.find((e) => e.tx_hash === t.tx_hash).metadata['1694'].body
+      const own = (o) => o.payment_addr.cred === instance.treasuryScript
+      const sum = (list) => list.reduce((a, o) => a + Number(o.value), 0) / 1e6
+      const amount = sum(t.inputs.filter(own)) - sum(t.outputs.filter(own))
+      if (amount < 1000) continue // test transactions and the receiving side of a transfer
+      const toContract = t.outputs.find((o) => !own(o) && allScripts[o.payment_addr.cred])
+      const kind = body.event === 'sweep' ? 'returned' : toContract ? 'transfer' : 'custody'
+      const dest = Array.isArray(body.destination) ? body.destination[0] : body.destination
+      const destLabel = text(dest?.label)
+      out.push({
+        instance: instance.id, kind, amount, date: t.tx_timestamp * 1000, tx: t.tx_hash,
+        label: kind === 'returned' ? 'Returned to the treasury' : text(body.label) || 'Payment out of the contract',
+        to: kind === 'returned' ? 'Cardano treasury' : toContract ? allScripts[toContract.payment_addr.cred] : /^addr1/.test(destLabel) ? 'Custody or recipient address' : destLabel || 'Not named',
+      })
+    }
+  }
+  return out
+}
+
 const STATUS = { Withdrawn: 'paid', Active: 'scheduled', Matured: 'claimable', Paused: 'paused', Cancelled: 'cancelled' }
 
 async function main() {
@@ -263,11 +298,23 @@ async function main() {
     for (const id of proposalIds) proposals.find((p) => p.id === id).projects.push(projectId)
   }
 
+  // ---- money that left the contracts other than as milestone payments
+  const scriptLabels = Object.fromEntries(instances.map((i) => [i.treasuryScript, i.label]))
+  const movements = []
+  for (const inst of instances) movements.push(...(await readMovements(inst, scriptLabels).catch((err) => (console.warn(`No movements for ${inst.label}: ${err.message}`), []))))
+  movements.sort((a, b) => a.date - b.date)
+
   // ---- what is known about approved money without a shared milestone record
   for (const p of proposals) {
     if (p.status !== 'enacted' || p.projects.length) continue
     const known = REPORTING.find((r) => r.match.test(p.title))
-    if (known) p.reporting = { how: known.how, links: known.links }
+    if (!known) continue
+    p.reporting = { how: known.how, links: known.links }
+    if (known.trackBalance) {
+      const dest = rawProposals.find((r) => r.proposal_id === p.id).proposal_description.contents[0][0][0].credential
+      const utxos = await koiosPost('credential_utxos', { _payment_credentials: [dest.scriptHash ?? dest.keyHash] }).catch(() => null)
+      if (utxos) p.reporting.remaining = utxos.reduce((a, u) => a + Number(u.value), 0) / 1e6
+    }
   }
 
   // ---- spending against the agreed caps
@@ -285,6 +332,7 @@ async function main() {
       history: totals.filter((t) => t.epoch_no >= 500).map((t) => ({ epoch: t.epoch_no, t: epochStartMs(t.epoch_no), balance: Math.round(Number(t.treasury) / 1e6) })),
     },
     ncl,
+    movements,
     instances,
     projects,
     proposals,

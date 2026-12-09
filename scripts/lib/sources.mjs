@@ -75,12 +75,13 @@ export const REPORTING = [
   },
   {
     match: /^Pebble & Ecosystem maintenance/,
-    how: 'Held in a treasury contract set up by Harmonic Laboratories. The request describes a kickoff milestone, four quarterly milestones and an independent financial audit. The contract has not published a milestone schedule on chain yet.',
+    how: 'Held in a treasury contract set up by Harmonic Laboratories. The request describes a kickoff milestone, four quarterly milestones and an independent financial audit. The contract pays out in instalments but does not label them as milestones.',
+    trackBalance: true,
     links: [{ label: 'Pebble repository', url: 'https://github.com/HarmonicLabs/pebble' }],
   },
   {
     match: /^Cardano Critical Integrations Budget/,
-    how: 'Administered by Intersect and steered by Input Output, the Cardano Foundation, EMURGO and the Midnight Foundation. The money pays commercial contracts (Circle USDCx, LayerZero, Pyth, Dune), so there are no public milestones. Intersect published a status report in May 2026 with spending by category: 93% commercial terms, 5% legal and administration, 2% contingency. Custody through Fireblocks was not completed.',
+    how: 'Administered by Intersect and steered by Input Output, the Cardano Foundation, EMURGO and the Midnight Foundation. The money pays commercial contracts (Circle USDCx, LayerZero, Pyth, Dune), so there are no public milestones. Intersect published a status report in May 2026 with spending by category: 93% commercial terms, 5% legal and administration, 2% contingency. Custody through Fireblocks was not completed. On chain, the full ₳70M left the contract for Intersect’s custody account on 15 February 2026.',
     links: [{ label: 'Intersect status report', url: 'https://www.intersectmbo.org/news/cardano-critical-integrations-program-status-update-report' }],
   },
   {
@@ -90,12 +91,13 @@ export const REPORTING = [
   },
   {
     match: /^TWEAG's Proposals/,
-    how: 'Approved as part of the 2025 budget administered by Intersect, with milestones to be agreed in a contract. No project appears under this name in the milestone contracts, so payments cannot be followed here.',
+    how: 'Approved as part of the 2025 budget administered by Intersect. It never became a milestone project. On chain, ₳10.5M was moved out and swapped for stablecoins (USDA and USDM) in October 2025, and the remaining ₳570K went to Intersect’s custody account in April 2026. Payments to Tweag after that are not visible on chain.',
     links: [],
   },
   {
     match: /Defi Liquidity Budget/i,
-    how: 'Setup money for a liquidity programme: a legal entity and a contract audit. Held in its own treasury contract with a nine-member committee. The request promises monthly transparency reports. No milestone schedule is published.',
+    how: 'Setup money for a liquidity programme: a legal entity and a contract audit. Held in its own treasury contract with a nine-member committee. The request promises monthly transparency reports. There are no milestones, but each payment out of the contract is labelled on chain (legal fees, the contract audit, contract management).',
+    trackBalance: true,
     links: [{ label: 'Programme repository', url: 'https://github.com/theeldermillenial/2025-liquidity-budget' }],
   },
 ]

@@ -23,7 +23,9 @@ export interface Project {
   reporting?: Reporting
 }
 /** What is publicly known about oversight and reporting, with its sources. */
-export interface Reporting { how: string; links: { label: string; url: string }[] }
+export interface Reporting { how: string; links: { label: string; url: string }[]; /** Ada still at the destination contract. */ remaining?: number }
+/** Ada that left a contract other than as a milestone payment. */
+export interface Movement { instance: string; kind: 'custody' | 'transfer' | 'returned'; amount: number; date: number; tx: string; label: string; to: string }
 export interface NetChangeLimit { label: string; fromEpoch: number; toEpoch: number; from: number; to: number; limit: number; used: number; count: number; note: string; actions: string[] }
 export type ProposalStatus = 'enacted' | 'ratified' | 'voting' | 'not_approved'
 export interface Proposal {
@@ -38,6 +40,7 @@ export interface Snapshot {
   generatedAt: number; epoch: number; adaUsd: number | null
   treasury: { balance: number; history: { epoch: number; t: number; balance: number }[] }
   ncl: NetChangeLimit[]
+  movements: Movement[]
   instances: Instance[]; projects: Project[]; proposals: Proposal[]
 }
 
@@ -214,28 +217,33 @@ export function recipients(projects: Project[], value: (a: Amount) => number): R
 
 export interface Reconciliation {
   approved: number
+  /** Ada milestones that are not cancelled. */
   adaMilestones: number
-  noSchedule: { amount: number; actions: Proposal[] }
+  /** Sent to custody accounts, minus what came back into the contracts as ada. */
+  custody: number
+  returned: number
   idle: number
-  /** Approved ada not accounted for above: converted to stablecoins, or moved in ways not traced here. */
-  remainder: number
+  /** What the lines above do not explain. */
+  difference: number
   stablecoinMilestones: number
-  /** Ada per dollar implied if the whole remainder was converted. Indicative only. */
-  impliedRate: number | null
 }
 
 export function reconcile(s: Snapshot): Reconciliation {
   const enacted = s.proposals.filter((p) => p.status === 'enacted' && p.instance)
   const approved = enacted.reduce((a, p) => a + p.amount, 0)
   const ms = realProjects(s).flatMap((p) => p.milestones)
-  const adaMilestones = ms.reduce((a, m) => a + inUnit(m.amount, 'ADA'), 0)
+  const adaMilestones = ms.filter((m) => m.status !== 'cancelled').reduce((a, m) => a + inUnit(m.amount, 'ADA'), 0)
   const stablecoinMilestones = ms.reduce((a, m) => a + inUnit(m.amount, 'USD'), 0)
-  const unlinked = enacted.filter((p) => !p.projects.length)
-  const noSchedule = unlinked.reduce((a, p) => a + p.amount, 0)
+  const of = (kind: Movement['kind']) => s.movements.filter((m) => m.kind === kind).reduce((a, m) => a + m.amount, 0)
+  // Ada that came back from custody: what a contract received beyond its governance money and transfers in.
+  const cameBack = s.instances.reduce((a, i) => {
+    if (i.received.ADA === undefined) return a
+    const fromVotes = enacted.filter((p) => p.instance === i.id).reduce((x, p) => x + p.amount, 0)
+    const transfersIn = s.movements.filter((m) => m.kind === 'transfer' && m.to === i.label).reduce((x, m) => x + m.amount, 0)
+    return a + Math.max(i.received.ADA - fromVotes - transfersIn, 0)
+  }, 0)
+  const custody = of('custody') - cameBack
+  const returned = of('returned')
   const idle = s.instances.reduce((a, i) => a + (i.unallocated.ADA ?? 0), 0)
-  const remainder = approved - adaMilestones - noSchedule - idle
-  return {
-    approved, adaMilestones, noSchedule: { amount: noSchedule, actions: unlinked }, idle, remainder, stablecoinMilestones,
-    impliedRate: remainder > 0 && stablecoinMilestones > 0 ? stablecoinMilestones / remainder : null,
-  }
+  return { approved, adaMilestones, custody, returned, idle, stablecoinMilestones, difference: approved - adaMilestones - custody - returned - idle }
 }

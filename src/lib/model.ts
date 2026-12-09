@@ -27,6 +27,7 @@ export interface Project {
 export interface Reporting { how: string; links: { label: string; url: string }[]; /** Ada still at the destination contract. */ remaining?: number; ledger?: Ledger }
 /** Payment record of a contract that pays without milestones, read from the chain. */
 export interface Ledger {
+  returns: { date: number; tx: string; amount: number }[]
   received: number; returned: number; swappedAda: number; boughtUsd: number
   paid: { ADA: number; USD: number }; left: { ADA: number; USD: number }
   payments: { date: number; tx: string; amount: Amount; to: string; what: string }[]
@@ -36,7 +37,7 @@ export interface Arrival { instance: string; date: number; tx: string; amount: A
 /** A budget approved in ada that Intersect exchanged for stablecoins before funding the milestones. */
 export interface Conversion { approvedAda: number; usd: number; date: number; tx: string }
 /** Ada that left a contract other than as a milestone payment. */
-export interface Movement { instance: string; kind: 'custody' | 'transfer' | 'returned'; amount: number; date: number; tx: string; label: string; to: string }
+export interface Movement { instance: string; kind: 'custody' | 'transfer' | 'returned'; amount: number; date: number; tx: string; label: string; to: string; /** For returns: the project the money came from and the recorded reason. */ project?: string; reason?: string }
 export interface NetChangeLimit { label: string; fromEpoch: number; toEpoch: number; from: number; to: number; limit: number; used: number; count: number; note: string; actions: string[] }
 export type ProposalStatus = 'enacted' | 'ratified' | 'voting' | 'not_approved'
 export interface Proposal {
@@ -271,4 +272,29 @@ export function reconcile(s: Snapshot): Reconciliation {
   const returned = of('returned')
   const idle = s.instances.reduce((a, i) => a + (i.unallocated.ADA ?? 0), 0)
   return { approved, adaMilestones, custodyOut, backAda, backUsd, exchangedAda, exchangedCount: exchanged.length, rate: [Math.min(...rates), Math.max(...rates)], noMilestones, custody, returned, idle, stablecoinMilestones, difference: approved - adaMilestones - custody - returned - idle }
+}
+
+// ---------------------------------------------------------------- money returned to the treasury
+
+export interface TreasuryReturn { date: number; tx: string; amount: number; from: string; project?: Project; reason: string }
+
+export function treasuryReturns(s: Snapshot): { rows: TreasuryReturn[]; total: number; cancelledNotReturned: { project: Project; amount: number }[] } {
+  const rows: TreasuryReturn[] = s.movements.filter((m) => m.kind === 'returned').map((m) => {
+    const project = s.projects.find((p) => p.id === m.project)
+    return { date: m.date, tx: m.tx, amount: m.amount, project, from: project ? `${project.vendor}: ${project.label}` : 'Not named', reason: m.reason ?? '' }
+  })
+  // Recipient-run contracts hand unspent ada back in several transactions on the same day; show them as one row.
+  for (const p of s.proposals) {
+    const r = p.reporting?.ledger?.returns ?? []
+    if (!r.length) continue
+    rows.push({ date: r[0].date, tx: r[0].tx, amount: r.reduce((a, x) => a + x.amount, 0), from: p.title, reason: 'Unspent at the end of the budget period. No reason is recorded on chain.' })
+  }
+  rows.sort((a, b) => b.date - a.date)
+  const back = new Map<string, number>()
+  for (const r of rows) if (r.project) back.set(r.project.id, (back.get(r.project.id) ?? 0) + r.amount)
+  const cancelledNotReturned = realProjects(s)
+    .map((project) => ({ project, amount: project.milestones.filter((m) => m.status === 'cancelled').reduce((a, m) => a + inUnit(m.amount, 'ADA'), 0) - (back.get(project.id) ?? 0) }))
+    .filter((x) => x.amount > 1000)
+    .sort((a, b) => b.amount - a.amount)
+  return { rows, total: rows.reduce((a, r) => a + r.amount, 0), cancelledNotReturned }
 }

@@ -192,6 +192,7 @@ async function readMovements(instance, allScripts) {
     out.push({
       instance: instance.id, kind, amount, date, tx: t.tx_hash,
       label: kind === 'returned' ? 'Returned to the treasury' : text(body.label) || 'Payment out of the contract',
+      ...(kind === 'returned' ? { reason: text(body.comment), projectId: text(body.projectIdentifier), sources: [...new Set(t.inputs.filter(own).map((o) => o.tx_hash))] } : {}),
       to: kind === 'returned' ? 'Cardano treasury' : toContract ? allScripts[toContract.payment_addr.cred] : /^addr1/.test(destLabel) ? (KNOWN_ADDRESSES[destLabel] ?? 'Recipient address') : destLabel || 'Not named',
     })
   }
@@ -204,7 +205,7 @@ async function readMovements(instance, allScripts) {
  * Several scripts (budget "scopes") are read as one pot.
  */
 async function readLedger(scripts) {
-  const l = { received: 0, returned: 0, swappedAda: 0, boughtUsd: 0, paid: { ADA: 0, USD: 0 }, left: { ADA: 0, USD: 0 }, payments: [] }
+  const l = { returns: [], received: 0, returned: 0, swappedAda: 0, boughtUsd: 0, paid: { ADA: 0, USD: 0 }, left: { ADA: 0, USD: 0 }, payments: [] }
   for (const { t, delta, body, fromTreasury } of await scriptTxs(scripts)) {
     const ada = delta.ADA ?? 0
     const usd = (delta.USDM ?? 0) + (delta.USDCx ?? 0)
@@ -212,7 +213,10 @@ async function readLedger(scripts) {
     l.left.USD += usd
     const donated = Number(t.treasury_donation ?? 0) / 1e6
     const isSwap = body?.event === 'disburse' && /swap/i.test(text(body.label) + text(body.description))
-    if (donated > 0 && ada < 0) l.returned += donated
+    if (donated > 0 && ada < 0) {
+      l.returned += donated
+      l.returns.push({ date: t.tx_timestamp * 1000, tx: t.tx_hash, amount: donated })
+    }
     else if (isSwap || (!body && usd > 0)) {
       if (ada < 0) l.swappedAda -= ada
       if (usd > 0) l.boughtUsd += usd
@@ -383,6 +387,16 @@ async function main() {
   }
   movements.sort((a, b) => a.date - b.date)
   arrivals.sort((a, b) => a.date - b.date)
+
+  // Which project each return to the treasury came from: the cancellation that
+  // freed the money, or failing that the project named in the return record.
+  for (const m of movements) {
+    if (m.kind !== 'returned') continue
+    const from = projects.find((pr) => pr.milestones.some((x) => x.cancelTx && m.sources.includes(x.cancelTx))) ?? projects.find((pr) => pr.id === m.projectId)
+    if (from) m.project = from.id
+    delete m.sources
+    delete m.projectId
+  }
 
   // Each arrival is one budget coming back from custody. Tie it to the project
   // (or projects sharing a request) whose milestones add up to the same amount.

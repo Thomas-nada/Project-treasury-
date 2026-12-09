@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bucketOf, inUnit, medianPayoutLagDays, projectSlug, projectState, reconcile, scheduleSeries, snapshot, summarize, treasuryFlow, type Milestone, type Project } from '../src/lib/model'
+import { bucketOf, inUnit, medianPayoutLagDays, projectSlug, projectState, reconcile, treasuryReturns, scheduleSeries, snapshot, summarize, treasuryFlow, type Milestone, type Project } from '../src/lib/model'
 import { fmtAmount, safeUrl } from '../src/lib/format'
 import { cleanTitle, matchProposals, similarity, vendorNames } from '../scripts/lib/normalize.mjs'
 
@@ -128,5 +128,11 @@ describe('traced money outside milestones', () => {
       expect(Math.abs(l.boughtUsd - l.paid.USD - l.left.USD)).toBeLessThan(1)
       expect(l.payments.every((x) => /^[0-9a-f]{64}$/.test(x.tx))).toBe(true)
     }
+  })
+  it('names the project behind every return from the milestone contracts', () => {
+    const r = treasuryReturns(snapshot)
+    expect(r.rows.length).toBeGreaterThan(0)
+    expect(r.rows.every((x) => x.from !== 'Not named' && x.amount > 0)).toBe(true)
+    expect(r.total).toBeCloseTo(r.rows.reduce((a, x) => a + x.amount, 0), 3)
   })
 })

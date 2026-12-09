@@ -4,7 +4,7 @@ import { Ext, Legend, SegBar, Tile, UnitToggle } from '../components/ui'
 import { fmtAda, fmtAmount, fmtDate, fmtUnit, pct, txUrl } from '../lib/format'
 import type { Ledger } from '../lib/model'
 import {
-  BUCKETS, BUCKET_LABEL, addAmount, inUnit, medianPayoutLagDays, projectSlug, realProjects, recipients, reconcile, scheduleSeries, snapshot, summarize, treasuryFlow,
+  BUCKETS, BUCKET_LABEL, addAmount, inUnit, medianPayoutLagDays, projectSlug, realProjects, recipients, reconcile, treasuryReturns, scheduleSeries, snapshot, summarize, treasuryFlow,
   type Amount, type Milestone, type Project, type Unit,
 } from '../lib/model'
 
@@ -42,6 +42,7 @@ export function Overview({ unit, setUnit, onRecipient }: { unit: Unit; setUnit: 
   const milestones = useMemo(() => projects.flatMap((p) => p.milestones), [projects])
   const flow = useMemo(() => treasuryFlow(snapshot.proposals), [])
   const rec = useMemo(() => reconcile(snapshot), [])
+  const ret = useMemo(() => treasuryReturns(snapshot), [])
   const moves = useMemo(() => [...snapshot.movements].sort((a, b) => b.amount - a.amount), [])
   const untracked = useMemo(() => snapshot.proposals.filter((p) => p.status === 'enacted' && !p.projects.length).sort((a, b) => b.amount - a.amount), [])
   const untrackedTotal = untracked.reduce((a, p) => a + p.amount, 0)
@@ -263,6 +264,36 @@ export function Overview({ unit, setUnit, onRecipient }: { unit: Unit; setUnit: 
               </div>
             ))}
           </div>
+        </div>
+        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <h3>Money handed back to the treasury: {fmtAda(ret.total)}</h3>
+          <p className="small muted prose">
+            When work is cancelled or finishes under budget, the unspent ada can be sent back. Each return is recorded on chain with the project it came from and the reason given.
+          </p>
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Came from</th><th>Reason on record</th><th className="r">Returned</th></tr></thead>
+              <tbody>
+                {ret.rows.map((r) => (
+                  <tr key={r.tx}>
+                    <td style={{ whiteSpace: 'nowrap' }}><Ext href={txUrl(r.tx)}>{fmtDate(r.date)}</Ext></td>
+                    <td>{r.project ? <a href={'#' + projectSlug(r.project)}>{r.from}</a> : r.from}</td>
+                    <td className="small muted">{r.reason}</td>
+                    <td className="r" style={{ whiteSpace: 'nowrap' }}>{fmtAda(r.amount)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {ret.cancelledNotReturned.length > 0 && (
+            <p className="small">
+              <b>{fmtAda(ret.cancelledNotReturned.reduce((a, x) => a + x.amount, 0))} from cancelled milestones has not been returned.</b>{' '}
+              <span className="muted">
+                It is still in the contracts or was put to other use:{' '}
+                {ret.cancelledNotReturned.map((x, i) => <span key={x.project.id}>{i > 0 && ', '}<a href={'#' + projectSlug(x.project)}>{x.project.vendor} ({x.project.id})</a> {fmtAda(x.amount)}</span>)}.
+              </span>
+            </p>
+          )}
         </div>
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <h3>Approved money this site cannot follow milestone by milestone: {fmtAda(untrackedTotal)}</h3>

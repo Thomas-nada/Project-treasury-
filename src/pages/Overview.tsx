@@ -269,7 +269,7 @@ export function Overview({ unit, setUnit, onRecipient }: { unit: Unit; setUnit: 
           <h3>Money handed back to the treasury: {fmtAda(ret.total)}</h3>
           <p className="small muted prose">
             Every transfer of ada back into the treasury since on-chain governance began, from any sender. {fmtAda(ret.identified)} can be tied to a sender.
-            The last column says how: from the contract's own record, by following the ada back through earlier transactions, or only from a note the sender attached.
+            The last column says how: from the contract's own record, by following the ada back through earlier transactions, from a public statement, or only from a note the sender attached. Not every row is a refund: anyone can give ada to the treasury.
           </p>
           <div className="table-wrap">
             <table>
@@ -432,7 +432,7 @@ export function Overview({ unit, setUnit, onRecipient }: { unit: Unit; setUnit: 
   )
 }
 
-const BASIS = { record: 'Contract record', traced: 'Traced on chain', label: 'Sender\'s note', unknown: 'Not known' } as const
+const BASIS = { record: 'Contract record', traced: 'Traced on chain', reported: 'Public statement', label: 'Sender\'s note', unknown: 'Not known' } as const
 
 function LedgerView({ l }: { l: Ledger }) {
   const usd = l.boughtUsd > 0

@@ -143,4 +143,19 @@ export const TRACED_RETURNS = {
     from: 'Rainfire DAO', project: 'EMI-0004-25',
     reason: 'Not labelled. Sent from the wallet that receives the Cardano Builder DAO milestone payouts, six weeks after its last payout.',
   },
+  // Wallet received the Eternl v2 withdrawal on 24 July 2026 (note: "Eternl treasury funds. Move to public account")
+  d7b5074fe5670a701e58392b77d51569fca8d32163d211553a2bd00829344e11: {
+    from: 'Tastenkunst GmbH (Eternl)',
+    reason: 'Sent from the wallet that received the ₳2.35M Eternl v2 withdrawal. That wallet moved the ₳2.35M to Kraken on 2 August 2026; ₳70,346 came back from Kraken the same day and was passed on to the treasury with the note “Eternl Treasury 2026 to Cardano Treasury”.',
+  },
+  // Funded by stake1uy7ucfwsxtv3…, the return address of governance action 73e171a4c073… (nine requests, seven of them Input Output's)
+  '639a142106dbb4fd0527b7014077d17ea5a768790c662b8a0ed67ae1391530e2': {
+    from: 'Input Output',
+    reason: 'Funded by the wallet that submitted Input Output’s 2026 treasury requests on chain. The note says “Return of catalyst funds from IO for Projects 1000095, 100009, 1200249 and 1200250”. Which earlier payment the ada came from cannot be told apart in that wallet.',
+  },
+  // Reported on 7 April 2025 by The Crypto Basic, The Coin Republic and others. The wallet delegates to his stake pool and DRep.
+  a857cf39607fbf29199336410ac411a65d57443798a24465a435053d53f6b139: {
+    from: 'Sebastien Guillemot and dcSpark', basis: 'reported',
+    reason: 'A voluntary donation, not a refund. Announced publicly and covered by the crypto press on 7 April 2025, before any treasury withdrawal had been paid out. The sending wallet delegates to his stake pool and DRep.',
+  },
 }

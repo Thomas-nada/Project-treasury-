@@ -278,7 +278,7 @@ export function reconcile(s: Snapshot): Reconciliation {
 // ---------------------------------------------------------------- money returned to the treasury
 
 /** One return of ada to the treasury. basis says how the sender is known. */
-export interface ReturnRow { date: number; tx: string; amount: number; count: number; basis: 'record' | 'traced' | 'label' | 'unknown'; from?: string; project?: string; reason: string }
+export interface ReturnRow { date: number; tx: string; amount: number; count: number; basis: 'record' | 'traced' | 'reported' | 'label' | 'unknown'; from?: string; project?: string; reason: string }
 export interface TreasuryReturn extends ReturnRow { from: string; projectRef?: Project }
 
 export function treasuryReturns(s: Snapshot) {

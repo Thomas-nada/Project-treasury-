@@ -55,6 +55,7 @@ export interface Snapshot {
   movements: Movement[]
   arrivals: Arrival[]
   returns: ReturnRow[]
+  cancellations: Cancellation[]
   instances: Instance[]; projects: Project[]; proposals: Proposal[]
 }
 
@@ -277,6 +278,9 @@ export function reconcile(s: Snapshot): Reconciliation {
 
 // ---------------------------------------------------------------- money returned to the treasury
 
+/** A cancellation of milestones, the reason recorded for it, and where the freed ada is now. */
+export interface Cancellation { project: string; date: number; tx: string; amount: number; milestones: number; reason: string; state: 'returned' | 'idle' | 'moved'; returnedTx?: string; returnedAt?: number }
+
 /** One return of ada to the treasury. basis says how the sender is known. */
 export interface ReturnRow { date: number; tx: string; amount: number; count: number; basis: 'record' | 'traced' | 'reported' | 'label' | 'unknown'; from?: string; project?: string; reason: string }
 export interface TreasuryReturn extends ReturnRow { from: string; projectRef?: Project }
@@ -288,12 +292,6 @@ export function treasuryReturns(s: Snapshot) {
   })
   const total = rows.reduce((a, r) => a + r.amount, 0)
   const identified = rows.filter((r) => r.basis !== 'unknown').reduce((a, r) => a + r.amount, 0)
-  // Cancelled milestones are compared with returns made by the contract itself.
-  const back = new Map<string, number>()
-  for (const r of rows) if (r.project && r.basis === 'record') back.set(r.project, (back.get(r.project) ?? 0) + r.amount)
-  const cancelledNotReturned = realProjects(s)
-    .map((project) => ({ project, amount: project.milestones.filter((m) => m.status === 'cancelled').reduce((a, m) => a + inUnit(m.amount, 'ADA'), 0) - (back.get(project.id) ?? 0) }))
-    .filter((x) => x.amount > 1000)
-    .sort((a, b) => b.amount - a.amount)
-  return { rows, total, identified, cancelledNotReturned }
+  const pending = s.cancellations.filter((c) => c.state !== 'returned').map((c) => ({ ...c, projectRef: s.projects.find((p) => p.id === c.project)! }))
+  return { rows, total, identified, pending, pendingTotal: pending.reduce((a, c) => a + c.amount, 0) }
 }

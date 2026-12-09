@@ -409,6 +409,38 @@ async function main() {
   movements.sort((a, b) => a.date - b.date)
   arrivals.sort((a, b) => a.date - b.date)
 
+  // ---- what actually sits in each contract (the contracts API can lag behind the chain)
+  const idleUtxos = {}
+  for (const inst of instances) {
+    const utxos = await koiosPost('credential_utxos', { _payment_credentials: [inst.treasuryScript] }).catch(() => null)
+    if (!utxos) continue
+    idleUtxos[inst.id] = new Set(utxos.map((u) => `${u.tx_hash}#${u.tx_index}`))
+    inst.unallocated.ADA = utxos.reduce((a, u) => a + Number(u.value), 0) / 1e6
+  }
+
+  // ---- cancelled milestones: why, and where the freed ada is now
+  const cancellations = []
+  const cancelTxs = [...new Set(projects.flatMap((pr) => pr.milestones.map((m) => m.cancelTx).filter(Boolean)))]
+  for (let i = 0; i < cancelTxs.length; i += 20) {
+    for (const t of await koiosPost('tx_info', { _tx_hashes: cancelTxs.slice(i, i + 20), _inputs: false, _metadata: true, _assets: false, _scripts: false })) {
+      const pr = projects.find((x) => x.milestones.some((m) => m.cancelTx === t.tx_hash))
+      const script = instances.find((x) => x.id === pr.instance).treasuryScript
+      const freed = t.outputs.map((o) => ({ o, index: o.tx_index })).filter(({ o }) => o.payment_addr.cred === script && Number(o.value) > 1e9)
+      const amount = freed.reduce((a, { o }) => a + Number(o.value), 0) / 1e6
+      if (!amount) continue
+      const sweep = movements.find((m) => m.kind === 'returned' && m.sources.includes(t.tx_hash))
+      const unspent = idleUtxos[pr.instance] && freed.every(({ index }) => idleUtxos[pr.instance].has(`${t.tx_hash}#${index}`))
+      cancellations.push({
+        project: pr.id, date: t.tx_timestamp * 1000, tx: t.tx_hash, amount,
+        milestones: pr.milestones.filter((m) => m.cancelTx === t.tx_hash).length,
+        reason: text(t.metadata?.['1694']?.body?.reason),
+        state: sweep ? 'returned' : unspent ? 'idle' : 'moved',
+        ...(sweep ? { returnedTx: sweep.tx, returnedAt: sweep.date } : {}),
+      })
+    }
+  }
+  cancellations.sort((a, b) => b.date - a.date)
+
   // Which project each return to the treasury came from: the cancellation that
   // freed the money, or failing that the project named in the return record.
   for (const m of movements) {
@@ -522,6 +554,7 @@ async function main() {
     arrivals,
     donations,
     returns,
+    cancellations,
     instances,
     projects,
     proposals,

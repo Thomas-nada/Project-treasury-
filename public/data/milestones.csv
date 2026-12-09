@@ -443,7 +443,7 @@ CTW-26-0018,"Technical Coordination, Protocol Governance and Technical Review",I
 CTW-26-0018,"Technical Coordination, Protocol Governance and Technical Review",Intersect,m-6,Milestone 7,scheduled,2027-06-29,,152000,0,0,0,,
 CTW-26-0018,"Technical Coordination, Protocol Governance and Technical Review",Intersect,m-7,Milestone 8,scheduled,2027-10-29,,8000,0,0,0,,
 CTW-26-0018,"Technical Coordination, Protocol Governance and Technical Review",Intersect,m-8,Milestone 9,paused,2026-10-30,,31500,0,0,0,,No MAFs submitted
-CTW-26-0018,"Technical Coordination, Protocol Governance and Technical Review",Intersect,m-9,Milestone 10,scheduled,2026-12-30,,63000,0,0,0,,
+CTW-26-0018,"Technical Coordination, Protocol Governance and Technical Review",Intersect,m-9,Milestone 10,paused,2026-12-30,,63000,0,0,0,,MAF pending
 CTW-26-0018,"Technical Coordination, Protocol Governance and Technical Review",Intersect,m-10,Milestone 11,scheduled,2027-04-27,,9500,0,0,0,,
 CTW-26-0018,"Technical Coordination, Protocol Governance and Technical Review",Intersect,m-11,Milestone 12,scheduled,2027-07-29,,1000,0,0,0,,
 CTW-26-0017,Hardware Wallet Maintenance 2026,Vacuumlabs,m-0,M1.1 Baseline & First Maintenance Cycle,paid,2026-10-30,2026-11-23,212129.5,0,0,1,76b99115e2d94f85a8b63c4dcd7481e3d8d874f6faf6033070234da76dbb25aa,No MAFs submitted
@@ -501,7 +501,7 @@ CTW-26-0008,"Pallas by TxPipe: Maintaining Cardano's Core Rust Libraries, Year 2
 CTW-26-0008,"Pallas by TxPipe: Maintaining Cardano's Core Rust Libraries, Year 2",TxPipe,m-2,M1.3 - Pallas maintenance and enhancement Q3,scheduled,2027-05-29,,131250,0,0,0,,
 CTW-26-0008,"Pallas by TxPipe: Maintaining Cardano's Core Rust Libraries, Year 2",TxPipe,m-3,M1.4 - Pallas maintenance and enhancement Q4,scheduled,2027-08-29,,131250,0,0,0,,
 CTW-26-0007,Cardano at TOKEN2049 Singapore 2026: Baseline ‘Platinum' Sponsorship Proposal,Cardano Foundation,m-0,Milestone 1.1 - Kickoff,paid,2026-07-29,2026-09-14,2886773,0,0,0,25275496f51bf22e5277f89df44f7881cdd50ac7e16a6ddda0016b808e0e964b,
-CTW-26-0007,Cardano at TOKEN2049 Singapore 2026: Baseline ‘Platinum' Sponsorship Proposal,Cardano Foundation,m-1,Milestone 1.2 - Delivery,scheduled,2026-12-30,,320762,0,0,0,,
+CTW-26-0007,Cardano at TOKEN2049 Singapore 2026: Baseline ‘Platinum' Sponsorship Proposal,Cardano Foundation,m-1,Milestone 1.2 - Delivery,paused,2026-12-30,,320762,0,0,0,,MAF WIP.
 CTW-26-0006,"IO & Partners: Enhancing Plutus - Performance, Correctness, and Usability",Input Output,m-0,M1.1 MS 0 - Project kickoff & resource mobilisation,paid,2026-06-30,2026-08-06,2613066.5,0,0,0,e922925be389a683d84c1d644946c5c680d72aaa1a5d82195532a0aae000f76c,
 CTW-26-0006,"IO & Partners: Enhancing Plutus - Performance, Correctness, and Usability",Input Output,m-1,M2.1 MS 1 - Poseidon Builtin,paid,2026-11-30,2026-11-30,997716.3,0,0,1,8a6a765f406316dddd7e5a878b816dfc324e7798470649eeb11c7365cb993ad0,
 CTW-26-0006,"IO & Partners: Enhancing Plutus - Performance, Correctness, and Usability",Input Output,m-2,M2.2 MS 2 - UPLC Casing on Builtin Data,scheduled,2027-01-30,,403837.55,0,0,0,,

@@ -117,7 +117,7 @@ describe('added sources', () => {
 describe('traced money outside milestones', () => {
   it('explains the approved ada to within 2%', () => {
     const r = reconcile(snapshot)
-    expect(Math.abs(r.difference) / r.approved).toBeLessThan(0.02)
+    expect(Math.abs(r.difference) / r.approved).toBeLessThan(0.005)
     expect(r.custody).toBeCloseTo(r.custodyOut - r.backAda, 3)
   })
   it('keeps each payment ledger in balance', () => {
@@ -134,6 +134,7 @@ describe('traced money outside milestones', () => {
     expect(r.rows.length).toBeGreaterThan(0)
     expect(r.rows.filter((x) => x.basis === 'record').every((x) => x.from !== 'Sender not identified' && x.amount > 0)).toBe(true)
     expect(r.identified).toBeLessThanOrEqual(r.total)
+    expect(r.pending.every((c) => c.projectRef && c.amount > 0)).toBe(true)
     expect(r.total).toBeCloseTo(r.rows.reduce((a, x) => a + x.amount, 0), 3)
   })
 })

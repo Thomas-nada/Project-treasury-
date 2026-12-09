@@ -287,14 +287,30 @@ export function Overview({ unit, setUnit, onRecipient }: { unit: Unit; setUnit: 
               </tbody>
             </table>
           </div>
-          {ret.cancelledNotReturned.length > 0 && (
-            <p className="small">
-              <b>{fmtAda(ret.cancelledNotReturned.reduce((a, x) => a + x.amount, 0))} from cancelled milestones has not been returned.</b>{' '}
-              <span className="muted">
-                It is still in the contracts or was put to other use:{' '}
-                {ret.cancelledNotReturned.map((x, i) => <span key={x.project.id}>{i > 0 && ', '}<a href={'#' + projectSlug(x.project)}>{x.project.vendor} ({x.project.id})</a> {fmtAda(x.amount)}</span>)}.
-              </span>
-            </p>
+          {ret.pending.length > 0 && (
+            <>
+              <h3 style={{ marginTop: 10 }}>Cancelled, but not returned yet: {fmtAda(ret.pendingTotal)}</h3>
+              <p className="small muted prose">
+                When milestones are cancelled, their ada goes back into the contract Intersect administers. It stays there until Intersect sends it on to the treasury.
+                None of this ada has been reassigned to other work.
+              </p>
+              <div className="table-wrap">
+                <table>
+                  <thead><tr><th>Cancelled</th><th>Project</th><th>Reason on record</th><th>Where the ada is now</th><th className="r">Amount</th></tr></thead>
+                  <tbody>
+                    {ret.pending.map((c) => (
+                      <tr key={c.tx}>
+                        <td style={{ whiteSpace: 'nowrap' }}><Ext href={txUrl(c.tx)}>{fmtDate(c.date)}</Ext></td>
+                        <td><a href={'#' + projectSlug(c.projectRef)}>{c.projectRef.vendor}: {c.projectRef.label}</a><div className="cell-sub">{c.milestones} milestone{c.milestones === 1 ? '' : 's'}</div></td>
+                        <td className="small muted"><Clamp text={c.reason} /></td>
+                        <td className="small">{c.state === 'idle' ? `In the contract, untouched for ${Math.round((snapshot.generatedAt - c.date) / 864e5)} days` : 'Moved inside the contract'}</td>
+                        <td className="r" style={{ whiteSpace: 'nowrap' }}>{fmtAda(c.amount)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -430,6 +446,13 @@ export function Overview({ unit, setUnit, onRecipient }: { unit: Unit; setUnit: 
       </section>
     </div>
   )
+}
+
+/** Long contract text, shortened to its first sentences with the rest one click away. */
+function Clamp({ text }: { text: string }) {
+  if (text.length <= 260) return <>{text}</>
+  const cut = text.slice(0, 240).replace(/\s+\S*$/, '')
+  return <details className="clamp"><summary>{cut}… <span className="more">more</span></summary>{text.slice(cut.length)}</details>
 }
 
 const BASIS = { record: 'Contract record', traced: 'Traced on chain', reported: 'Public statement', label: 'Sender\'s note', unknown: 'Not known' } as const

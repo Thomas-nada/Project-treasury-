@@ -6,7 +6,9 @@ export interface Report {
   status: 'ok' | 'view-only' | 'private' | 'folder' | 'unreachable' | 'unreadable' | 'no-text' | 'not-text' | 'too-large'
   kind?: string
   /** 'viewer' when the file cannot be downloaded and was read from the public on-screen view. */
-  via?: 'viewer'
+  via?: 'viewer' | 'hand'
+  /** Label for a hand-read extract. */
+  heading?: string
   pages?: number
   words?: number
   /** The opening of the report, for reports that are not the standard form. */
@@ -61,12 +63,13 @@ export function ReportView({ report }: { report: Report | undefined }) {
         <span className="report-lead">{lead}</span>
         <span className="more">Read the report extract</span>
       </summary>
-      <p><i>{f ? (f.summary ? 'What the recipient reported' : 'How the criteria were met') : 'The report opens with'}</i>{lead}</p>
+      <p><i>{f ? (f.summary ? 'What the recipient reported' : 'How the criteria were met') : report.heading ?? 'The report opens with'}</i>{lead}</p>
       {rest.map(([label, text]) => <p key={label}><i>{label}</i>{text}</p>)}
       <p className="report-foot">
         {f ? 'Taken from the recipient’s Milestone Acceptance Form' : 'Taken from the linked file'}{size(report) && ` (${size(report)})`}.
         {f?.signed && ` Signed by the recipient ${fmtDate(f.signed)}.`}
         {f?.assured && ` Signed off by Intersect delivery assurance ${fmtDate(f.assured)}.`}
+        {report.via === 'hand' && ' This file has no readable text, so it was read by eye and summarised.'}
         {report.via === 'viewer' && ' The owner has switched off downloads for this file, so it was read from the public on-screen view.'}
         {' '}Long answers are shortened. The linked file is the full record.
       </p>

@@ -175,3 +175,19 @@ export const TRACED_RETURNS = {
  * Submission window: 16 April to 8 May 2026 (Intersect budget process docs).
  */
 export const BUDGET_ENTRY_FEE = { amount: 1000, from: Date.UTC(2026, 3, 16), to: Date.UTC(2026, 4, 9) }
+
+/**
+ * Delivery report files that hold no machine-readable text (a scan, a screenshot).
+ * These were read by eye and written down here. `excerpt` is what the file says or shows.
+ */
+export const HAND_READ_REPORTS = {
+  'ipfs://bafybeiffaf53cg4h3veqmhzbwktvm45mtcaj2vpds6pbp6revq2l62hdgu': {
+    kind: 'pdf', pages: 117, heading: 'Independent assurance report',
+    excerpt: 'Milestone Assurance Report by Dquadrant, submitted 13 October 2026. Status: accepted with observations (non-blocking). The audits were performed on the mithril repository and the build of the testing-preview aggregator. The markers on testing-preview and dev-preview were decoded, and each is signed with its network’s key and holds the values served by its aggregator. The repository’s tests passed: 3,059 on Linux and 2,063 on macOS, the 16 end-to-end modes, and the backward-compatibility test in 9 of 9 runs. Six observations were recorded, mostly gaps in the runbook and setup guide, none of them a blocker. Conclusion: “On this evidence the acceptance criterion is met with observations, and M1.1 is accepted with non blocking observations.”',
+  },
+  'ipfs://bafybeidmlyesiszdfnv7buzxinbjv57zcmdgzcmlol57yg2yeuqflf2yge': {
+    kind: 'image', heading: 'What the image shows',
+    excerpt: 'A screenshot of a block explorer page for the governance action “Withdraw 120,000,000 ada for AlphaGrowth’s Cardano PRIME”, marked as enacted. It shows approval by the constitutional committee (6 of 7 members voted yes) and by DReps (71.34% yes against a 67% threshold). It documents that the funding was approved. It is not a report on work done.',
+  },
+}
+

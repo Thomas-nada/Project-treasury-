@@ -15,6 +15,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { HAND_READ_REPORTS } from './lib/sources.mjs'
 
 const OUT = new URL('../src/data/reports.json', import.meta.url)
 const SNAPSHOT = new URL('../src/data/snapshot.json', import.meta.url)
@@ -130,8 +131,8 @@ const usDate = (t) => {
   const m = t?.match(/\b(\d{1,2})\/(\d{1,2})\/(20\d{2})\b/)
   if (!m) return undefined
   // Forms are dated the American way. A date that is not in the past was read wrongly: leave it out.
-  const t = Date.UTC(+m[3], +m[1] - 1, +m[2])
-  return +m[1] <= 12 && t > Date.UTC(2025, 0, 1) && t < Date.now() ? t : undefined
+  const at = Date.UTC(+m[3], +m[1] - 1, +m[2])
+  return +m[1] <= 12 && at > Date.UTC(2025, 0, 1) && at < Date.now() ? at : undefined
 }
 
 const trimTo = (t, max) => {
@@ -271,6 +272,8 @@ await Promise.all(Array.from({ length: 3 }, async () => {
   }
 }))
 
+// Files without readable text that were read by eye instead.
+for (const [url, r] of Object.entries(HAND_READ_REPORTS)) if (cache[url]) cache[url] = { status: 'ok', via: 'hand', ...r }
 const kept = Object.fromEntries(links.sort().map((u) => [u, cache[u]]))
 await (await browser?.catch(() => null))?.close()
 writeFileSync(OUT, JSON.stringify(kept, null, 1) + '\n')

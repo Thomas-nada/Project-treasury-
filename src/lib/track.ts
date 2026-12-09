@@ -4,7 +4,7 @@
 import { fmtAda, fmtAmount, fmtDate, fmtUnit } from './format'
 import {
   addAmount, inUnit, projectSlug, realProjects, snapshot,
-  type Amount, type Project, type Proposal, type Snapshot,
+  type Amount, type Milestone, type Project, type Proposal, type Snapshot,
 } from './model'
 
 export type Entity =
@@ -41,8 +41,28 @@ export function resolveEntity(route: string, s: Snapshot = snapshot): Entity | n
 // ---------------------------------------------------------------- the trail
 
 export type EventKind = 'approved' | 'requested' | 'exchanged' | 'paid' | 'cancelled' | 'returned'
-export interface TrailEvent { date: number; kind: EventKind; title: string; detail?: string; amount?: Amount; tx?: string; govAction?: string; project?: Project }
-export interface Upcoming { date: number; state: 'claimable' | 'scheduled' | 'paused'; title: string; amount: Amount; project: Project }
+/** Funding requests are written in markdown. Keep the words, drop the markup. */
+export const plain = (md: string) =>
+  md.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`#>]+/g, '').replace(/\s+/g, ' ').trim()
+
+/** The promise behind a milestone, without repeating its title. */
+export function promise(m: Milestone): { promised: string; judged: string } {
+  const strip = (t: string) => {
+    let out = t.trim()
+    if (out.toLowerCase().startsWith(m.title.toLowerCase())) out = out.slice(m.title.length)
+    return out.replace(/^[\s:.\-]+/, '').replace(/^Deliverables:\s*/i, '').trim()
+  }
+  const promised = strip(m.description)
+  const judged = strip(m.acceptance)
+  return { promised, judged: judged === promised ? '' : judged }
+}
+
+export interface TrailEvent { date: number; kind: EventKind; title: string; detail?: string; amount?: Amount; tx?: string; govAction?: string; project?: Project
+  /** The milestone this payment was for: what was promised and what was handed in. */
+  milestone?: Milestone
+  /** What the request said the money was for. */
+  summary?: string }
+export interface Upcoming { date: number; state: 'claimable' | 'scheduled' | 'paused'; title: string; amount: Amount; project: Project; milestone: Milestone }
 export interface Trail {
   entity: Entity
   projects: Project[]
@@ -81,9 +101,9 @@ export function trailFor(entity: Entity, s: Snapshot = snapshot): Trail {
 
   for (const r of requests) {
     if (r.status === 'enacted' && r.decided)
-      events.push({ date: r.decided, kind: 'approved', title: `Approved by on-chain vote: ${r.title.replace(/\.+$/, '')}`, amount: { ADA: r.amount }, govAction: r.id })
+      events.push({ date: r.decided, kind: 'approved', title: `Approved by on-chain vote: ${r.title.replace(/\.+$/, '')}`, amount: { ADA: r.amount }, govAction: r.id, summary: plain(r.abstract) })
     else
-      events.push({ date: r.submitted, kind: 'requested', title: `Requested: ${r.title.replace(/\.+$/, '')}`, detail: STATUS_NOTE[r.status], amount: { ADA: r.amount }, govAction: r.id })
+      events.push({ date: r.submitted, kind: 'requested', title: `Requested: ${r.title.replace(/\.+$/, '')}`, detail: STATUS_NOTE[r.status], amount: { ADA: r.amount }, govAction: r.id, summary: plain(r.abstract) })
     if (!r.projects.length && r.status === 'enacted') {
       notes.push(r.reporting?.how ?? (r.instance ? 'Held in a milestone contract, but no milestone schedule is published.' : 'Paid straight to the recipient. No public delivery record was found.'))
       const l = r.reporting?.ledger
@@ -113,12 +133,12 @@ export function trailFor(entity: Entity, s: Snapshot = snapshot): Trail {
     for (const m of p.milestones) {
       if (m.status === 'paid') {
         events.push({
-          date: m.paidAt ?? m.due, kind: 'paid', title: `Paid: ${m.title}`, amount: m.amount, tx: m.paidTx ?? undefined, project: many ? p : undefined,
-          detail: m.evidence.length ? 'Delivery report linked' : p.recordsEvidence === false ? undefined : 'No delivery report linked',
+          date: m.paidAt ?? m.due, kind: 'paid', title: `Paid: ${m.title}`, amount: m.amount, tx: m.paidTx ?? undefined, project: many ? p : undefined, milestone: m,
+          detail: m.evidence.length || p.recordsEvidence === false ? undefined : 'No delivery report on record for this payment.',
         })
         addAmount(paid, m.amount)
       } else if (m.status === 'claimable' || m.status === 'scheduled' || m.status === 'paused') {
-        upcoming.push({ date: m.due, state: m.status, title: m.title, amount: m.amount, project: p })
+        upcoming.push({ date: m.due, state: m.status, title: m.title, amount: m.amount, project: p, milestone: m })
         addAmount(toCome, m.amount)
       }
     }

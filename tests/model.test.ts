@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { bucketOf, inUnit, medianPayoutLagDays, projectSlug, projectState, reconcile, treasuryReturns, scheduleSeries, snapshot, summarize, treasuryFlow, type Milestone, type Project } from '../src/lib/model'
 import { fmtAmount, safeUrl } from '../src/lib/format'
-import { entityRoute, lookup, resolveEntity, trailFor } from '../src/lib/track'
+import { entityRoute, lookup, promise, resolveEntity, trailFor } from '../src/lib/track'
 import { cleanTitle, matchProposals, similarity, vendorNames } from '../scripts/lib/normalize.mjs'
 
 const m = (over: Partial<Milestone>): Milestone => ({
@@ -165,5 +165,12 @@ describe('tracking one thing', () => {
       expect(t.paid.ADA ?? 0).toBeCloseTo(paid, 3)
     }
     for (const r of snapshot.proposals) expect(resolveEntity(entityRoute({ kind: 'request', proposal: r }))).toEqual({ kind: 'request', proposal: r })
+  })
+  it('carries the delivery details behind every milestone payment', () => {
+    for (const p of snapshot.projects.filter((x) => !x.isTest)) {
+      const paid = trailFor({ kind: 'project', project: p }).events.filter((e) => e.kind === 'paid')
+      expect(paid.every((e) => e.milestone)).toBe(true)
+      for (const e of paid) expect(promise(e.milestone!).promised.startsWith(e.milestone!.title)).toBe(false)
+    }
   })
 })

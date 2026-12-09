@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import { Ext, Tile, statusColor } from '../components/ui'
-import { fmtAda, fmtAmount, fmtDate, govActionUrl, txUrl } from '../lib/format'
-import { projectSlug, type Amount } from '../lib/model'
-import { entityRoute, entityTitle, lookup, trailFor, type Entity, type EventKind, type Hit } from '../lib/track'
+import { fmtAda, fmtAmount, fmtDate, govActionUrl, safeUrl, txUrl } from '../lib/format'
+import { projectSlug, type Amount, type Milestone } from '../lib/model'
+import { entityRoute, entityTitle, lookup, promise, trailFor, type Entity, type EventKind, type Hit } from '../lib/track'
 
 const EXAMPLES = ['Input Output', 'Catalyst', 'Amaru', 'Hydra', 'TxPipe']
 
@@ -13,6 +13,39 @@ const MODE_NOTE = {
   text: 'Nothing found by that name. Try a shorter word, or a recipient, project or request title.',
   empty: '',
 } as const
+
+/** The reasons behind a milestone: what was promised, how it is judged, what was handed in. */
+function Why({ m, paid }: { m: Milestone; paid: boolean }) {
+  const { promised, judged } = promise(m)
+  const reports = m.evidence.map((e) => ({ ...e, href: safeUrl(e.url) }))
+  if (!promised && !judged && !reports.length) return null
+  return (
+    <div className="why">
+      {promised && <p><b>Promised</b>{promised}</p>}
+      {judged && <p><b>Accepted when</b>{judged}</p>}
+      {reports.map((e, i) => (
+        <p key={i}>
+          <b>{i === 0 ? 'Handed in' : ''}</b>
+          <span>
+            {e.href ? <Ext href={e.href}>{e.label || 'Delivery report'}</Ext> : e.label || 'Delivery report'}
+            <span className="muted"> · filed {fmtDate(e.date)}{paid && m.paidAt && e.date > m.paidAt ? ', after the payment' : ''}</span>
+          </span>
+        </p>
+      ))}
+      {paid && m.paidAt && <p><b>Dates</b>Payable from {fmtDate(m.due)}, paid {fmtDate(m.paidAt)}</p>}
+    </div>
+  )
+}
+
+function Summary({ text }: { text: string }) {
+  if (text.length < 260) return <span className="cell-sub">{text}</span>
+  return (
+    <details className="clamp cell-sub">
+      <summary>{text.slice(0, 240).replace(/\s\S*$/, '')}… <span className="more">Read more</span></summary>
+      {text}
+    </details>
+  )
+}
 
 export function Track({ query, setQuery }: { query: string; setQuery: (q: string) => void }) {
   const result = useMemo(() => lookup(query), [query])
@@ -86,6 +119,9 @@ const has = (a: Amount) => Object.values(a).some((v) => (v ?? 0) > 0)
 
 export function TrailPage({ entity }: { entity: Entity }) {
   const t = useMemo(() => trailFor(entity), [entity])
+  const payments = t.events.filter((e) => e.kind === 'paid')
+  const reported = payments.filter((e) => e.milestone?.evidence.length).length
+  const paidNote = `${payments.length} payment${payments.length === 1 ? '' : 's'}${payments.some((e) => e.milestone) ? `, ${reported} with a delivery report` : ''}`
   const kindLabel = entity.kind === 'recipient' ? 'Recipient' : entity.kind === 'project' ? 'Project' : 'Funding request'
   return (
     <div className="page">
@@ -102,7 +138,7 @@ export function TrailPage({ entity }: { entity: Entity }) {
 
       <div className="grid g-4">
         <Tile label="Approved" value={fmtAda(t.approved)} note={`${t.requests.length} funding request${t.requests.length === 1 ? '' : 's'}`} />
-        <Tile label="Paid out so far" value={has(t.paid) ? fmtAmount(t.paid) : '₳0'} note={`${t.events.filter((e) => e.kind === 'paid').length} payments`} />
+        <Tile label="Paid out so far" value={has(t.paid) ? fmtAmount(t.paid) : '₳0'} note={paidNote}  />
         <Tile
           label={t.left ? 'Still in the contract' : 'Still to come'}
           value={t.left ? fmtAmount(t.left) : has(t.toCome) ? fmtAmount(t.toCome) : '₳0'}
@@ -141,7 +177,7 @@ export function TrailPage({ entity }: { entity: Entity }) {
               <div className="trail-row" key={i}>
                 <span className="trail-date">{fmtDate(u.date)}</span>
                 <span className="trail-kind"><i style={{ background: statusColor(u.state) }} />{UPCOMING[u.state]}</span>
-                <span className="trail-what">{u.title}{t.projects.length > 1 && <span className="cell-sub">{u.project.label}</span>}</span>
+                <span className="trail-what">{u.title}{t.projects.length > 1 && <span className="cell-sub">{u.project.label}</span>}<Why m={u.milestone} paid={false} /></span>
                 <span className="trail-amt">{fmtAmount(u.amount)}</span>
               </div>
             ))}
@@ -161,6 +197,8 @@ export function TrailPage({ entity }: { entity: Entity }) {
                 {e.title}
                 {e.project && <span className="cell-sub">{e.project.label}</span>}
                 {e.detail && <span className="cell-sub">{e.detail}</span>}
+                {e.summary && <Summary text={e.summary} />}
+                {e.milestone && <Why m={e.milestone} paid />}
                 {(e.tx || e.govAction) && <span className="cell-sub">{e.tx ? <Ext href={txUrl(e.tx)}>Transaction</Ext> : <Ext href={govActionUrl(e.govAction!)}>Vote record</Ext>}</span>}
               </span>
               <span className="trail-amt">{e.amount ? fmtAmount(e.amount) : ''}</span>

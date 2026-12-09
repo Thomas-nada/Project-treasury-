@@ -255,3 +255,8 @@ a.hit-main:hover .hit-title { text-decoration: underline; }
   .trail-date { grid-column: 1; } .trail-kind { grid-column: 2; text-align: right; }
   .trail-what { grid-column: 1 / -1; } .trail-amt { grid-column: 1 / -1; text-align: left; }
 }
+
+.why { margin: 6px 0 4px; padding: 8px 12px; border-left: 3px solid var(--line); display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--ink-2); }
+.why p { margin: 0; display: grid; grid-template-columns: 104px 1fr; gap: 10px; overflow-wrap: anywhere; }
+.why b { font-weight: 500; color: var(--ink); }
+@media (max-width: 640px) { .why p { grid-template-columns: 1fr; gap: 1px; } }

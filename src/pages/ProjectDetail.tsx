@@ -57,6 +57,7 @@ export function ProjectDetail({ project: p }: { project: Project }) {
   const withEvidence = paid.filter((m) => m.evidence.length).length
   const actions = p.proposals.map((id) => snapshot.proposals.find((x) => x.id === id)!).filter(Boolean)
   const instance = snapshot.instances.find((i) => i.id === p.instance)
+  const siblings = snapshot.projects.filter((x) => x.conversion?.tx === p.conversion?.tx && p.conversion).length
   const ordered = [...p.milestones].sort((a, b) => a.due - b.due || a.n - b.n)
 
   return (
@@ -99,6 +100,17 @@ export function ProjectDetail({ project: p }: { project: Project }) {
             <dd>{instance?.label ?? 'Unknown contract'}</dd>
             <dt>Released by</dt>
             <dd>{p.administrator ?? 'Intersect, with an independent oversight committee'}</dd>
+            {p.conversion && (
+              <>
+                <dt>Exchanged</dt>
+                <dd>
+                  Approved as {fmtAda(p.conversion.approvedAda)}, paid in dollars. Intersect exchanged the ada through its custody account and{' '}
+                  <Ext href={txUrl(p.conversion.tx)}>{fmtUnit(p.conversion.usd, 'USD')} arrived in the contract</Ext> on {fmtDate(p.conversion.date)}.
+                  That is ${(p.conversion.usd / p.conversion.approvedAda).toFixed(3)} for each ada approved, after Intersect's fee.
+                  {siblings > 1 && ' The figures cover all projects under this request.'}
+                </dd>
+              </>
+            )}
             {p.reporting && (
               <>
                 <dt>Also reported</dt>

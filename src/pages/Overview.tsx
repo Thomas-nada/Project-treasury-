@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { LineChart } from '../components/LineChart'
 import { Ext, Legend, SegBar, Tile, UnitToggle } from '../components/ui'
 import { fmtAda, fmtAmount, fmtDate, fmtUnit, pct, txUrl } from '../lib/format'
+import type { Ledger } from '../lib/model'
 import {
   BUCKETS, BUCKET_LABEL, addAmount, inUnit, medianPayoutLagDays, projectSlug, realProjects, recipients, reconcile, scheduleSeries, snapshot, summarize, treasuryFlow,
   type Amount, type Milestone, type Project, type Unit,
@@ -186,9 +187,11 @@ export function Overview({ unit, setUnit, onRecipient }: { unit: Unit; setUnit: 
                 <tbody>
                   <tr><td>Scheduled as ada milestones<div className="cell-sub">Paid, waiting or on hold. Cancelled ones left out.</div></td><td className="r">{fmtAda(rec.adaMilestones)}</td></tr>
                   <tr>
-                    <td>Moved to custody accounts
+                    <td>Moved to custody accounts and not returned as ada
                       <div className="cell-sub">
-                        Used to buy the {fmtUnit(rec.stablecoinMilestones, 'USD')} of stablecoins that pay milestones, and to pay contracts that have no milestones. Net of ada that came back.
+                        {fmtAda(rec.exchangedAda)} was exchanged into {fmtUnit(rec.backUsd, 'USD')} of stablecoins for {rec.exchangedCount} budgets with dollar milestones.
+                        {' '}{fmtAda(rec.noMilestones)} belongs to requests that never had milestones (Critical Integrations, the 2025 Tweag budget and the DeFi liquidity budget).
+                        {' '}The rest is fees and small direct payments. A further {fmtAda(rec.backAda)} went out and came back as ada.
                       </div>
                     </td>
                     <td className="r">{fmtAda(rec.custody)}</td>
@@ -217,6 +220,30 @@ export function Overview({ unit, setUnit, onRecipient }: { unit: Unit; setUnit: 
                 </table>
               </div>
             </details>
+            <details className="moves">
+              <summary>Everything that came back into the contracts from custody ({snapshot.arrivals.length})</summary>
+              <div className="table-wrap">
+                <table>
+                  <thead><tr><th>Date</th><th>Budget it funds</th><th className="r">Amount</th><th className="r">Approved</th></tr></thead>
+                  <tbody>
+                    {snapshot.arrivals.map((x) => (
+                      <tr key={x.tx}>
+                        <td style={{ whiteSpace: 'nowrap' }}><Ext href={txUrl(x.tx)}>{fmtDate(x.date)}</Ext></td>
+                        <td>{x.projects ? <a href={'#' + projectSlug(realProjects(snapshot).find((p) => p.id === x.projects![0])!)}>{x.label}</a> : <span className="muted">Not matched to a budget</span>}</td>
+                        <td className="r" style={{ whiteSpace: 'nowrap' }}>{fmtAmount(x.amount)}</td>
+                        <td className="r" style={{ whiteSpace: 'nowrap' }}>{x.approvedAda ? fmtAda(x.approvedAda) : ''}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+            <p className="small muted">
+              Each amount that came back matches one budget, so the exchange can be checked per project: vendors received between
+              ${rec.rate[0].toFixed(3)} and ${rec.rate[1].toFixed(3)} for each ada approved, after Intersect's fee. The exchange itself is not visible.
+              Intersect's custody address passes everything on the same day to a wallet with thousands of other transactions since 2023,
+              which looks like a shared account at a custody or exchange provider.
+            </p>
           </div>
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div>
@@ -241,7 +268,7 @@ export function Overview({ unit, setUnit, onRecipient }: { unit: Unit; setUnit: 
           <h3>Approved money this site cannot follow milestone by milestone: {fmtAda(untrackedTotal)}</h3>
           <p className="small muted prose">
             These {untracked.length} requests are not in the shared milestone record. Some were paid straight to the recipient, others sit in a contract
-            without a published schedule. This is what their own requests and public reports say about oversight.
+            without a published schedule. This is what their own requests and public reports say about oversight, plus the payments that can be read from the chain.
           </p>
           <div className="untracked">
             {untracked.map((a) => (
@@ -251,6 +278,7 @@ export function Overview({ unit, setUnit, onRecipient }: { unit: Unit; setUnit: 
                   <span className="num" style={{ fontWeight: 600 }}>{fmtAda(a.amount)}</span>
                 </div>
                 <p className="small muted">{a.reporting?.how ?? 'Nothing found beyond the request itself.'}</p>
+                {a.reporting?.ledger && <LedgerView l={a.reporting.ledger} />}
                 {a.reporting?.remaining !== undefined && (
                   <p className="small"><b>{fmtAda(a.amount - a.reporting.remaining)} paid out so far</b>, {fmtAda(a.reporting.remaining)} still in the contract.</p>
                 )}
@@ -368,5 +396,37 @@ export function Overview({ unit, setUnit, onRecipient }: { unit: Unit; setUnit: 
         </div>
       </section>
     </div>
+  )
+}
+
+function LedgerView({ l }: { l: Ledger }) {
+  const usd = l.boughtUsd > 0
+  return (
+    <>
+      <p className="small">
+        <b>{fmtAda(l.paid.ADA)}{usd && <> and {fmtUnit(l.paid.USD, 'USD')}</>} paid out</b> in {l.payments.length} payments.
+        {usd && <> {fmtAda(l.swappedAda)} was exchanged for {fmtUnit(l.boughtUsd, 'USD')} of stablecoins.</>}
+        {l.returned > 0 && <> {fmtAda(l.returned)} was returned to the treasury unspent.</>}
+        {' '}{fmtAda(l.left.ADA)}{usd && <> and {fmtUnit(l.left.USD, 'USD')}</>} is still in the contract.
+      </p>
+      <details className="moves">
+        <summary>All {l.payments.length} payments</summary>
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Paid to</th><th>For</th><th className="r">Amount</th></tr></thead>
+            <tbody>
+              {[...l.payments].reverse().map((x) => (
+                <tr key={x.tx}>
+                  <td style={{ whiteSpace: 'nowrap' }}><Ext href={txUrl(x.tx)}>{fmtDate(x.date)}</Ext></td>
+                  <td>{x.to || 'Not named'}</td>
+                  <td>{x.what}</td>
+                  <td className="r" style={{ whiteSpace: 'nowrap' }}>{fmtAmount(x.amount)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </>
   )
 }

@@ -21,9 +21,20 @@ export interface Project {
   /** False when the contract itself keeps no delivery reports. */
   recordsEvidence?: boolean
   reporting?: Reporting
+  conversion?: Conversion
 }
 /** What is publicly known about oversight and reporting, with its sources. */
-export interface Reporting { how: string; links: { label: string; url: string }[]; /** Ada still at the destination contract. */ remaining?: number }
+export interface Reporting { how: string; links: { label: string; url: string }[]; /** Ada still at the destination contract. */ remaining?: number; ledger?: Ledger }
+/** Payment record of a contract that pays without milestones, read from the chain. */
+export interface Ledger {
+  received: number; returned: number; swappedAda: number; boughtUsd: number
+  paid: { ADA: number; USD: number }; left: { ADA: number; USD: number }
+  payments: { date: number; tx: string; amount: Amount; to: string; what: string }[]
+}
+/** Money sent back into a contract, mostly from custody after an exchange. */
+export interface Arrival { instance: string; date: number; tx: string; amount: Amount; /** The budget this arrival funds, where the amounts match. */ projects?: string[]; label?: string; approvedAda?: number }
+/** A budget approved in ada that Intersect exchanged for stablecoins before funding the milestones. */
+export interface Conversion { approvedAda: number; usd: number; date: number; tx: string }
 /** Ada that left a contract other than as a milestone payment. */
 export interface Movement { instance: string; kind: 'custody' | 'transfer' | 'returned'; amount: number; date: number; tx: string; label: string; to: string }
 export interface NetChangeLimit { label: string; fromEpoch: number; toEpoch: number; from: number; to: number; limit: number; used: number; count: number; note: string; actions: string[] }
@@ -41,6 +52,7 @@ export interface Snapshot {
   treasury: { balance: number; history: { epoch: number; t: number; balance: number }[] }
   ncl: NetChangeLimit[]
   movements: Movement[]
+  arrivals: Arrival[]
   instances: Instance[]; projects: Project[]; proposals: Proposal[]
 }
 
@@ -219,7 +231,19 @@ export interface Reconciliation {
   approved: number
   /** Ada milestones that are not cancelled. */
   adaMilestones: number
-  /** Sent to custody accounts, minus what came back into the contracts as ada. */
+  /** Everything sent to custody accounts and other addresses outside the milestone schedule. */
+  custodyOut: number
+  /** Ada and stablecoins that came back into the contracts. */
+  backAda: number
+  backUsd: number
+  /** Ada approved for the budgets that came back as stablecoins, and how many budgets. */
+  exchangedAda: number
+  exchangedCount: number
+  /** Dollars received per ada approved, lowest and highest budget. */
+  rate: [number, number]
+  /** Approved requests in the contracts that never had milestones. */
+  noMilestones: number
+  /** custodyOut minus backAda. */
   custody: number
   returned: number
   idle: number
@@ -235,15 +259,16 @@ export function reconcile(s: Snapshot): Reconciliation {
   const adaMilestones = ms.filter((m) => m.status !== 'cancelled').reduce((a, m) => a + inUnit(m.amount, 'ADA'), 0)
   const stablecoinMilestones = ms.reduce((a, m) => a + inUnit(m.amount, 'USD'), 0)
   const of = (kind: Movement['kind']) => s.movements.filter((m) => m.kind === kind).reduce((a, m) => a + m.amount, 0)
-  // Ada that came back from custody: what a contract received beyond its governance money and transfers in.
-  const cameBack = s.instances.reduce((a, i) => {
-    if (i.received.ADA === undefined) return a
-    const fromVotes = enacted.filter((p) => p.instance === i.id).reduce((x, p) => x + p.amount, 0)
-    const transfersIn = s.movements.filter((m) => m.kind === 'transfer' && m.to === i.label).reduce((x, m) => x + m.amount, 0)
-    return a + Math.max(i.received.ADA - fromVotes - transfersIn, 0)
-  }, 0)
-  const custody = of('custody') - cameBack
+  const custodyOut = of('custody')
+  const backAda = s.arrivals.reduce((a, x) => a + inUnit(x.amount, 'ADA'), 0)
+  const backUsd = s.arrivals.reduce((a, x) => a + inUnit(x.amount, 'USD'), 0)
+  const custody = custodyOut - backAda
+  const exchanged = s.arrivals.filter((x) => x.approvedAda && inUnit(x.amount, 'USD') > 0)
+  const independent = new Set(s.instances.filter((i) => i.independent).map((i) => i.id))
+  const rates = exchanged.filter((x) => !independent.has(x.instance)).map((x) => inUnit(x.amount, 'USD') / x.approvedAda!)
+  const exchangedAda = exchanged.reduce((a, x) => a + (independent.has(x.instance) ? 0 : x.approvedAda!), 0) + s.movements.filter((m) => m.kind === 'custody' && independent.has(m.instance)).reduce((a, m) => a + m.amount, 0)
+  const noMilestones = enacted.filter((p) => !p.projects.length).reduce((a, p) => a + p.amount, 0)
   const returned = of('returned')
   const idle = s.instances.reduce((a, i) => a + (i.unallocated.ADA ?? 0), 0)
-  return { approved, adaMilestones, custody, returned, idle, stablecoinMilestones, difference: approved - adaMilestones - custody - returned - idle }
+  return { approved, adaMilestones, custodyOut, backAda, backUsd, exchangedAda, exchangedCount: exchanged.length, rate: [Math.min(...rates), Math.max(...rates)], noMilestones, custody, returned, idle, stablecoinMilestones, difference: approved - adaMilestones - custody - returned - idle }
 }

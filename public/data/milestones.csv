@@ -446,12 +446,12 @@ CTW-26-0018,"Technical Coordination, Protocol Governance and Technical Review",I
 CTW-26-0018,"Technical Coordination, Protocol Governance and Technical Review",Intersect,m-9,Milestone 10,scheduled,2026-12-30,,63000,0,0,0,,
 CTW-26-0018,"Technical Coordination, Protocol Governance and Technical Review",Intersect,m-10,Milestone 11,scheduled,2027-04-27,,9500,0,0,0,,
 CTW-26-0018,"Technical Coordination, Protocol Governance and Technical Review",Intersect,m-11,Milestone 12,scheduled,2027-07-29,,1000,0,0,0,,
-CTW-26-0017,Hardware Wallet Maintenance 2026,Hardware Wallet Maintenance 2026,m-0,M1.1 Baseline & First Maintenance Cycle,paid,2026-10-30,2026-11-23,212129.5,0,0,1,76b99115e2d94f85a8b63c4dcd7481e3d8d874f6faf6033070234da76dbb25aa,No MAFs submitted
-CTW-26-0017,Hardware Wallet Maintenance 2026,Hardware Wallet Maintenance 2026,m-1,M1.2 Compatibility & Release Cycle,scheduled,2027-01-15,,212129.5,0,0,1,,
-CTW-26-0017,Hardware Wallet Maintenance 2026,Hardware Wallet Maintenance 2026,m-2,M1.3 Integration Support & Audit-Triggered Changes,scheduled,2027-02-28,,212129.5,0,0,0,,
-CTW-26-0017,Hardware Wallet Maintenance 2026,Hardware Wallet Maintenance 2026,m-3,M1.4 Mid-Year Maintenance Cycle,scheduled,2027-04-29,,212129.5,0,0,0,,
-CTW-26-0017,Hardware Wallet Maintenance 2026,Hardware Wallet Maintenance 2026,m-4,M1.5 Compatibility Refresh & Release Stabilization,scheduled,2027-06-29,,212129.5,0,0,0,,
-CTW-26-0017,Hardware Wallet Maintenance 2026,Hardware Wallet Maintenance 2026,m-5,M1.6 Final Maintenance Cycle & Reconciliation,scheduled,2027-08-29,,212129.5,0,0,0,,
+CTW-26-0017,Hardware Wallet Maintenance 2026,Vacuumlabs,m-0,M1.1 Baseline & First Maintenance Cycle,paid,2026-10-30,2026-11-23,212129.5,0,0,1,76b99115e2d94f85a8b63c4dcd7481e3d8d874f6faf6033070234da76dbb25aa,No MAFs submitted
+CTW-26-0017,Hardware Wallet Maintenance 2026,Vacuumlabs,m-1,M1.2 Compatibility & Release Cycle,scheduled,2027-01-15,,212129.5,0,0,1,,
+CTW-26-0017,Hardware Wallet Maintenance 2026,Vacuumlabs,m-2,M1.3 Integration Support & Audit-Triggered Changes,scheduled,2027-02-28,,212129.5,0,0,0,,
+CTW-26-0017,Hardware Wallet Maintenance 2026,Vacuumlabs,m-3,M1.4 Mid-Year Maintenance Cycle,scheduled,2027-04-29,,212129.5,0,0,0,,
+CTW-26-0017,Hardware Wallet Maintenance 2026,Vacuumlabs,m-4,M1.5 Compatibility Refresh & Release Stabilization,scheduled,2027-06-29,,212129.5,0,0,0,,
+CTW-26-0017,Hardware Wallet Maintenance 2026,Vacuumlabs,m-5,M1.6 Final Maintenance Cycle & Reconciliation,scheduled,2027-08-29,,212129.5,0,0,0,,
 CTW-26-0016,MLabs Core Tool Maintenance & Enhancement: Plutarch and Ply,MLabs,m-0,M1.1 First Quarter Plutarch/Ply Maintenance Cycle,paid,2026-11-30,2026-12-08,0,0,49593.0924,1,4983a4b64ae3a8d69e8d823028aa6c670f6f013fbd68fbdf204674681ea1d1f1,
 CTW-26-0016,MLabs Core Tool Maintenance & Enhancement: Plutarch and Ply,MLabs,m-1,M1.2 Second Quarter Plutarch/Ply Maintenance Cycle,scheduled,2027-02-27,,0,0,49593.0924,0,,
 CTW-26-0016,MLabs Core Tool Maintenance & Enhancement: Plutarch and Ply,MLabs,m-2,M1.3 Third Quarter Plutarch/Ply Maintenance Cycle,scheduled,2027-05-29,,0,0,49593.0924,0,,
@@ -468,18 +468,18 @@ CTW-26-0014,Intersect: Governance coordination and technical stewardship for the
 CTW-26-0014,Intersect: Governance coordination and technical stewardship for the Cardano  ecosystem,Intersect,m-9,M3.2,scheduled,2027-01-30,,0,21288,0,0,,
 CTW-26-0014,Intersect: Governance coordination and technical stewardship for the Cardano  ecosystem,Intersect,m-10,M3.3,scheduled,2027-04-29,,0,21288,0,0,,
 CTW-26-0014,Intersect: Governance coordination and technical stewardship for the Cardano  ecosystem,Intersect,m-11,M3.4,scheduled,2027-07-29,,0,21283,0,0,,
-CTW-26-0013,Mithril Protocol,Mithril Protocol,m-0,M1.1 Decentralize configuration parameters of Mithril networks,paid,2026-10-31,2026-11-02,329359,0,0,1,21514454f99a3268ddd1d508f4ce75e91aec99ce7b975e4986ff2ec26a7c7088,
-CTW-26-0013,Mithril Protocol,Mithril Protocol,m-1,M1.2 Cardano database artifacts on IPFS - PoC,paid,2026-10-31,2026-11-02,329359,0,0,1,21514454f99a3268ddd1d508f4ce75e91aec99ce7b975e4986ff2ec26a7c7088,
-CTW-26-0013,Mithril Protocol,Mithril Protocol,m-2,M1.3 Production-candidate Recursive SNARK proofs,paid,2026-10-31,2026-11-19,732676,0,0,1,08c02781e850d3efb15dc5fc9fbd425db1b806280d2edeb1d96ae3fd89086ed2,No MAFs submitted
-CTW-26-0013,Mithril Protocol,Mithril Protocol,m-3,M1.4 Certificate chain caching,paid,2026-10-31,2026-11-19,241279,0,0,1,08c02781e850d3efb15dc5fc9fbd425db1b806280d2edeb1d96ae3fd89086ed2,No MAFs submitted
-CTW-26-0013,Mithril Protocol,Mithril Protocol,m-4,M1.5 Debt reduction and maintenance,paid,2026-10-31,2026-11-19,241279,0,0,1,08c02781e850d3efb15dc5fc9fbd425db1b806280d2edeb1d96ae3fd89086ed2,No MAFs submitted
-CTW-26-0013,Mithril Protocol,Mithril Protocol,m-5,M1.6 Infrastructure for production and testing of Mithril,paid,2026-10-31,2026-11-27,219802,0,0,1,2780bf3da62dc2c74342ad06428551437af4b591160b6ff9ab83059c6d587e13,No MAFs submitted
-CTW-26-0013,Mithril Protocol,Mithril Protocol,m-6,M1.7 Cardano database artifacts on IPFS - MVP,scheduled,2027-01-30,,417440,0,0,0,,
-CTW-26-0013,Mithril Protocol,Mithril Protocol,m-7,M1.8 Certificate chain optimization,scheduled,2027-01-30,,241279,0,0,0,,
-CTW-26-0013,Mithril Protocol,Mithril Protocol,m-8,M1.9 Prepare Mithril for Cardano hard fork,scheduled,2027-01-30,,241279,0,0,0,,
-CTW-26-0013,Mithril Protocol,Mithril Protocol,m-9,M1.10 One command SPO onboarding,scheduled,2027-01-30,,241278,0,0,0,,
-CTW-26-0013,Mithril Protocol,Mithril Protocol,m-10,M1.11 Debt reduction and maintenance,scheduled,2027-01-30,,241278,0,0,0,,
-CTW-26-0013,Mithril Protocol,Mithril Protocol,m-11,M1.12 Infrastructure for production and testing of Mithril,scheduled,2027-01-30,,219802,0,0,0,,
+CTW-26-0013,Mithril Protocol,Teragone,m-0,M1.1 Decentralize configuration parameters of Mithril networks,paid,2026-10-31,2026-11-02,329359,0,0,1,21514454f99a3268ddd1d508f4ce75e91aec99ce7b975e4986ff2ec26a7c7088,
+CTW-26-0013,Mithril Protocol,Teragone,m-1,M1.2 Cardano database artifacts on IPFS - PoC,paid,2026-10-31,2026-11-02,329359,0,0,1,21514454f99a3268ddd1d508f4ce75e91aec99ce7b975e4986ff2ec26a7c7088,
+CTW-26-0013,Mithril Protocol,Teragone,m-2,M1.3 Production-candidate Recursive SNARK proofs,paid,2026-10-31,2026-11-19,732676,0,0,1,08c02781e850d3efb15dc5fc9fbd425db1b806280d2edeb1d96ae3fd89086ed2,No MAFs submitted
+CTW-26-0013,Mithril Protocol,Teragone,m-3,M1.4 Certificate chain caching,paid,2026-10-31,2026-11-19,241279,0,0,1,08c02781e850d3efb15dc5fc9fbd425db1b806280d2edeb1d96ae3fd89086ed2,No MAFs submitted
+CTW-26-0013,Mithril Protocol,Teragone,m-4,M1.5 Debt reduction and maintenance,paid,2026-10-31,2026-11-19,241279,0,0,1,08c02781e850d3efb15dc5fc9fbd425db1b806280d2edeb1d96ae3fd89086ed2,No MAFs submitted
+CTW-26-0013,Mithril Protocol,Teragone,m-5,M1.6 Infrastructure for production and testing of Mithril,paid,2026-10-31,2026-11-27,219802,0,0,1,2780bf3da62dc2c74342ad06428551437af4b591160b6ff9ab83059c6d587e13,No MAFs submitted
+CTW-26-0013,Mithril Protocol,Teragone,m-6,M1.7 Cardano database artifacts on IPFS - MVP,scheduled,2027-01-30,,417440,0,0,0,,
+CTW-26-0013,Mithril Protocol,Teragone,m-7,M1.8 Certificate chain optimization,scheduled,2027-01-30,,241279,0,0,0,,
+CTW-26-0013,Mithril Protocol,Teragone,m-8,M1.9 Prepare Mithril for Cardano hard fork,scheduled,2027-01-30,,241279,0,0,0,,
+CTW-26-0013,Mithril Protocol,Teragone,m-9,M1.10 One command SPO onboarding,scheduled,2027-01-30,,241278,0,0,0,,
+CTW-26-0013,Mithril Protocol,Teragone,m-10,M1.11 Debt reduction and maintenance,scheduled,2027-01-30,,241278,0,0,0,,
+CTW-26-0013,Mithril Protocol,Teragone,m-11,M1.12 Infrastructure for production and testing of Mithril,scheduled,2027-01-30,,219802,0,0,0,,
 CTW-26-0012,Oura by TxPipe: Maintaining Cardano's Event Pipeline,TxPipe,m-0,M1.1 - Oura maintenance and enhancement Q1,paid,2026-11-30,2026-11-30,131250,0,0,1,02c343dc7f11ddb5dab23b322b5327e1abcc0c48dd59c871e9ca242776fdfc59,Awaiting MAF Signatures & Submission
 CTW-26-0012,Oura by TxPipe: Maintaining Cardano's Event Pipeline,TxPipe,m-1,M1.2 - Oura maintenance and enhancement Q2,scheduled,2027-02-28,,131250,0,0,0,,
 CTW-26-0012,Oura by TxPipe: Maintaining Cardano's Event Pipeline,TxPipe,m-2,M1.3 - Oura maintenance and enhancement Q3,scheduled,2027-05-29,,131250,0,0,0,,

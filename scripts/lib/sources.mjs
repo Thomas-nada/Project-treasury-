@@ -54,7 +54,8 @@ export const INDEPENDENT_CONTRACTS = [
 export const REPORTING = [
   {
     match: /^Amaru Treasury Withdrawal/,
-    how: 'Managed by the Amaru maintainers through their own on-chain contract, split into scopes (consensus, ledger, marketing and others). Each payment needs two scope owners to sign. The project lists every scope’s balance and payments on a public page and has commissioned an external audit of its 2025 finances.',
+    how: 'Managed by the Amaru maintainers through their own on-chain contract, split into scopes (consensus, ledger, marketing and others). Each payment needs two scope owners to sign. Every payment is logged on chain with the recipient, the contract and the invoice it settles, and is listed below. The project also has a public page with each scope’s balance and commissioned an external audit of its 2025 finances.',
+    ledger: true,
     links: [
       { label: 'Amaru treasury page', url: 'https://amaru.global/treasury' },
       { label: 'Contract source', url: 'https://github.com/pragma-org/amaru-treasury' },
@@ -75,18 +76,18 @@ export const REPORTING = [
   },
   {
     match: /^Pebble & Ecosystem maintenance/,
-    how: 'Held in a treasury contract set up by Harmonic Laboratories. The request describes a kickoff milestone, four quarterly milestones and an independent financial audit. The contract pays out in instalments but does not label them as milestones.',
-    trackBalance: true,
+    how: 'Held in a treasury contract set up by Harmonic Laboratories. The request describes a kickoff milestone, four quarterly milestones and an independent financial audit. The contract pays out in instalments but does not label them, so the payments below cannot be tied to milestones.',
+    ledger: true,
     links: [{ label: 'Pebble repository', url: 'https://github.com/HarmonicLabs/pebble' }],
   },
   {
     match: /^Cardano Critical Integrations Budget/,
-    how: 'Administered by Intersect and steered by Input Output, the Cardano Foundation, EMURGO and the Midnight Foundation. The money pays commercial contracts (Circle USDCx, LayerZero, Pyth, Dune), so there are no public milestones. Intersect published a status report in May 2026 with spending by category: 93% commercial terms, 5% legal and administration, 2% contingency. Custody through Fireblocks was not completed. On chain, the full ₳70M left the contract for Intersect’s custody account on 15 February 2026.',
+    how: 'Administered by Intersect and steered by Input Output, the Cardano Foundation, EMURGO and the Midnight Foundation. The money pays commercial contracts (Circle USDCx, LayerZero, Pyth, Dune), so there are no public milestones. Intersect published a status report in May 2026 with spending by category: 93% commercial terms, 5% legal and administration, 2% contingency. Custody through Fireblocks was not completed. On chain, the full ₳70M left the contract for an Intersect custody wallet on 15 February 2026. Within two weeks ₳58.5M of it was passed on to the pooled custody wallet Intersect uses to exchange ada, and ₳11.5M went to three other addresses. None of those transfers is labelled.',
     links: [{ label: 'Intersect status report', url: 'https://www.intersectmbo.org/news/cardano-critical-integrations-program-status-update-report' }],
   },
   {
     match: /^Cardano Critical Integrations V2/,
-    how: 'Second-year costs and maintenance for the integrations above, plus Fireblocks. Same administration by Intersect. The request promises reporting every six months. None has been found yet.',
+    how: 'Second-year costs and maintenance for the integrations above, plus Fireblocks. Same administration by Intersect. The request promises reporting every six months. None has been found yet. On chain, a ₳23M holding matching this request left the contract for Intersect’s custody account on 9 July 2026, to be exchanged for the currencies the vendors are paid in.',
     links: [{ label: 'Status report on the first round', url: 'https://www.intersectmbo.org/news/cardano-critical-integrations-program-status-update-report' }],
   },
   {
@@ -110,3 +111,20 @@ export const PROJECT_REPORTING = [
     links: [{ label: 'Cardano Foundation record', url: 'https://treasurywithdrawals.cardanofoundation.org/' }],
   },
 ]
+
+/**
+ * Recipients that the contract record does not name. Both requests were
+ * submitted by Intersect "on behalf of the vendor", so the name is taken from
+ * the request text (read from the governance action metadata, Dec 2026).
+ */
+export const RECIPIENT_NAMES = {
+  // "Teragone has not previously received direct funding from Cardano treasury" (prior funding disclosure)
+  'CTW-26-0013': 'Teragone',
+  // The vendor's prior funding disclosure lists the 2025 Hardware Wallets Maintenance and Ledger App Rewrite grants, both Vacuumlabs
+  'CTW-26-0017': 'Vacuumlabs',
+}
+
+/** Addresses that contract records give without a name. */
+export const KNOWN_ADDRESSES = {
+  addr1qyfh38u252w8s54g0tjp8urhgl26f34rklwndsy3skf5gvavqjhqvzuudts2lgytfzdd4x9rtxszvclawvadmtxtuqss5rasc0: 'Intersect custody account',
+}

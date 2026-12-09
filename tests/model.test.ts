@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bucketOf, inUnit, medianPayoutLagDays, projectSlug, projectState, scheduleSeries, snapshot, summarize, treasuryFlow, type Milestone, type Project } from '../src/lib/model'
+import { bucketOf, inUnit, medianPayoutLagDays, projectSlug, projectState, reconcile, scheduleSeries, snapshot, summarize, treasuryFlow, type Milestone, type Project } from '../src/lib/model'
 import { fmtAmount, safeUrl } from '../src/lib/format'
 import { cleanTitle, matchProposals, similarity, vendorNames } from '../scripts/lib/normalize.mjs'
 
@@ -111,5 +111,22 @@ describe('added sources', () => {
   })
   it('keeps approved spending within each net change limit', () => {
     for (const n of snapshot.ncl) expect(n.used).toBeLessThanOrEqual(n.limit)
+  })
+})
+
+describe('traced money outside milestones', () => {
+  it('explains the approved ada to within 2%', () => {
+    const r = reconcile(snapshot)
+    expect(Math.abs(r.difference) / r.approved).toBeLessThan(0.02)
+    expect(r.custody).toBeCloseTo(r.custodyOut - r.backAda, 3)
+  })
+  it('keeps each payment ledger in balance', () => {
+    const ledgers = snapshot.proposals.flatMap((p) => (p.reporting?.ledger ? [p.reporting.ledger] : []))
+    expect(ledgers.length).toBeGreaterThan(0)
+    for (const l of ledgers) {
+      expect(l.received - l.returned - l.swappedAda - l.paid.ADA - l.left.ADA).toBeLessThan(1000)
+      expect(Math.abs(l.boughtUsd - l.paid.USD - l.left.USD)).toBeLessThan(1)
+      expect(l.payments.every((x) => /^[0-9a-f]{64}$/.test(x.tx))).toBe(true)
+    }
   })
 })

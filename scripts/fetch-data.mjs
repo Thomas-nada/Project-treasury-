@@ -8,7 +8,7 @@ import { writeFile, mkdir } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { matchProposals, vendorNames, milestoneTitle, cleanTitle } from './lib/normalize.mjs'
-import { INDEPENDENT_CONTRACTS, NET_CHANGE_LIMITS, PROJECT_REPORTING, REPORTING } from './lib/sources.mjs'
+import { INDEPENDENT_CONTRACTS, KNOWN_ADDRESSES, NET_CHANGE_LIMITS, PROJECT_REPORTING, RECIPIENT_NAMES, REPORTING } from './lib/sources.mjs'
 
 const KOIOS = 'https://api.koios.rest/api/v1'
 const CONTRACTS = 'https://api.treasury.sundae.fi/graphql'
@@ -130,39 +130,112 @@ async function readIndependentContract(cfg, now) {
   }
 }
 
+const text = (v) => (Array.isArray(v) ? v.join('') : (v ?? '')).replace(/\s+/g, ' ').trim()
+
+/** Every transaction touching the given script credentials, with what it added or removed there. */
+async function scriptTxs(scripts) {
+  const own = (o) => scripts.includes(o.payment_addr.cred)
+  const txs = await koiosPost('credential_txs', { _payment_credentials: scripts })
+  const hashes = [...new Set(txs.map((t) => t.tx_hash))]
+  const out = []
+  for (let i = 0; i < hashes.length; i += 20) {
+    const infos = await koiosPost('tx_info', { _tx_hashes: hashes.slice(i, i + 20), _inputs: true, _metadata: true, _assets: true, _withdrawals: true, _scripts: false })
+    for (const t of infos) {
+      const total = (list) => {
+        const m = { ADA: 0 }
+        for (const o of list) {
+          m.ADA += Number(o.value) / 1e6
+          for (const a of o.asset_list ?? []) {
+            const sym = ASSETS[`${a.policy_id}.${a.asset_name}`]
+            if (sym) m[sym] = (m[sym] ?? 0) + Number(a.quantity) / 1e6
+          }
+        }
+        return m
+      }
+      const before = total(t.inputs.filter(own))
+      const after = total(t.outputs.filter(own))
+      const delta = {}
+      for (const k of new Set([...Object.keys(before), ...Object.keys(after)])) delta[k] = (after[k] ?? 0) - (before[k] ?? 0)
+      const fromTreasury = (t.withdrawals ?? []).some((w) => Number(w.amount) > 0)
+      out.push({ t, own, delta, fromTreasury, body: t.metadata?.['1694']?.body ?? null })
+    }
+  }
+  return out.sort((a, b) => a.t.tx_timestamp - b.t.tx_timestamp)
+}
+
 /**
- * Money that left a treasury contract other than as a milestone payment:
- * transfers to a custody account, moves between contracts, and ada returned
- * to the treasury. Read from the contract's own on-chain event log.
+ * Money that moved in or out of a treasury contract other than as a milestone
+ * payment: transfers to a custody account, moves between contracts, ada
+ * returned to the treasury, and money that came back from custody.
  */
 async function readMovements(instance, allScripts) {
-  const txs = await koiosPost('credential_txs', { _payment_credentials: [instance.treasuryScript] })
-  const hashes = txs.map((t) => t.tx_hash)
-  const meta = []
-  for (let i = 0; i < hashes.length; i += 40) meta.push(...(await koiosPost('tx_metadata', { _tx_hashes: hashes.slice(i, i + 40) })))
-  const events = meta.filter((t) => ['disburse', 'sweep'].includes(t.metadata?.['1694']?.body?.event))
-  const text = (v) => (Array.isArray(v) ? v.join('') : (v ?? '')).replace(/\s+/g, ' ').trim()
   const out = []
-  for (let i = 0; i < events.length; i += 10) {
-    const infos = await koiosPost('tx_info', { _tx_hashes: events.slice(i, i + 10).map((e) => e.tx_hash), _inputs: true, _metadata: false, _assets: false, _scripts: false })
-    for (const t of infos) {
-      const body = events.find((e) => e.tx_hash === t.tx_hash).metadata['1694'].body
-      const own = (o) => o.payment_addr.cred === instance.treasuryScript
-      const sum = (list) => list.reduce((a, o) => a + Number(o.value), 0) / 1e6
-      const amount = sum(t.inputs.filter(own)) - sum(t.outputs.filter(own))
-      if (amount < 1000) continue // test transactions and the receiving side of a transfer
-      const toContract = t.outputs.find((o) => !own(o) && allScripts[o.payment_addr.cred])
-      const kind = body.event === 'sweep' ? 'returned' : toContract ? 'transfer' : 'custody'
-      const dest = Array.isArray(body.destination) ? body.destination[0] : body.destination
-      const destLabel = text(dest?.label)
-      out.push({
-        instance: instance.id, kind, amount, date: t.tx_timestamp * 1000, tx: t.tx_hash,
-        label: kind === 'returned' ? 'Returned to the treasury' : text(body.label) || 'Payment out of the contract',
-        to: kind === 'returned' ? 'Cardano treasury' : toContract ? allScripts[toContract.payment_addr.cred] : /^addr1/.test(destLabel) ? 'Custody or recipient address' : destLabel || 'Not named',
+  const arrivals = []
+  for (const { t, own, delta, body, fromTreasury } of await scriptTxs([instance.treasuryScript])) {
+    const date = t.tx_timestamp * 1000
+    const fromContract = t.inputs.some((o) => !own(o) && allScripts[o.payment_addr.cred])
+    if (!body && !fromTreasury && !fromContract) {
+      // Not governance money and not a contract event: money sent back to the contract.
+      const amount = {}
+      if (delta.ADA > 1000) amount.ADA = delta.ADA
+      for (const k of ['USDM', 'USDCx']) if (delta[k] > 100) amount[k] = delta[k]
+      if (Object.keys(amount).length) arrivals.push({ instance: instance.id, date, tx: t.tx_hash, amount })
+      continue
+    }
+    if (!['disburse', 'sweep'].includes(body?.event)) continue
+    const amount = -delta.ADA
+    if (amount < 1000) continue // test transactions and the receiving side of a transfer
+    const toContract = t.outputs.find((o) => !own(o) && allScripts[o.payment_addr.cred])
+    const kind = body.event === 'sweep' ? 'returned' : toContract ? 'transfer' : 'custody'
+    const dest = Array.isArray(body.destination) ? body.destination[0] : body.destination
+    const destLabel = text(dest?.label)
+    out.push({
+      instance: instance.id, kind, amount, date, tx: t.tx_hash,
+      label: kind === 'returned' ? 'Returned to the treasury' : text(body.label) || 'Payment out of the contract',
+      to: kind === 'returned' ? 'Cardano treasury' : toContract ? allScripts[toContract.payment_addr.cred] : /^addr1/.test(destLabel) ? (KNOWN_ADDRESSES[destLabel] ?? 'Recipient address') : destLabel || 'Not named',
+    })
+  }
+  return { movements: out, arrivals }
+}
+
+/**
+ * Payment record of a recipient-run contract that has no milestones. The
+ * contracts log each payment as an event with the recipient and the invoice.
+ * Several scripts (budget "scopes") are read as one pot.
+ */
+async function readLedger(scripts) {
+  const l = { received: 0, returned: 0, swappedAda: 0, boughtUsd: 0, paid: { ADA: 0, USD: 0 }, left: { ADA: 0, USD: 0 }, payments: [] }
+  for (const { t, delta, body, fromTreasury } of await scriptTxs(scripts)) {
+    const ada = delta.ADA ?? 0
+    const usd = (delta.USDM ?? 0) + (delta.USDCx ?? 0)
+    l.left.ADA += ada
+    l.left.USD += usd
+    const donated = Number(t.treasury_donation ?? 0) / 1e6
+    const isSwap = body?.event === 'disburse' && /swap/i.test(text(body.label) + text(body.description))
+    if (donated > 0 && ada < 0) l.returned += donated
+    else if (isSwap || (!body && usd > 0)) {
+      if (ada < 0) l.swappedAda -= ada
+      if (usd > 0) l.boughtUsd += usd
+    } else if (ada > 1000 && fromTreasury) l.received += ada
+    else if (ada > 1000) l.swappedAda -= ada // a cancelled exchange order handing the ada back
+    else if (ada < -5 || usd < -1) {
+      const amount = {}
+      if (ada < -5) amount.ADA = -ada
+      if (usd < -1) amount.USDM = -usd
+      l.paid.ADA += amount.ADA ?? 0
+      l.paid.USD += amount.USDM ?? 0
+      const dest = Array.isArray(body?.destination) ? body.destination[0] : body?.destination
+      const to = text(dest?.label)
+      const refs = (body?.references ?? []).map((r) => text(r.label).replace(/\s*\(redacted\)/i, '')).filter((r) => r && !/address-of-record/i.test(r))
+      const what = (refs.length ? refs.slice(0, 3).join('; ') : text(body?.label)) || 'Not labelled'
+      l.payments.push({
+        date: t.tx_timestamp * 1000, tx: t.tx_hash, amount,
+        to: !to || /_|treasury|scope|^addr1/i.test(to) ? '' : to,
+        what: what.length > 150 ? what.slice(0, 147) + '…' : what,
       })
     }
   }
-  return out
+  return l
 }
 
 const STATUS = { Withdrawn: 'paid', Active: 'scheduled', Matured: 'claimable', Paused: 'paused', Cancelled: 'cancelled' }
@@ -222,7 +295,7 @@ async function main() {
         id: p.identifier,
         instance: inst.identifier,
         label: p.label.trim(),
-        vendor: names.get(p),
+        vendor: RECIPIENT_NAMES[p.identifier] ?? names.get(p),
         description: p.description.trim(),
         isTest,
         proposals: [],
@@ -301,8 +374,43 @@ async function main() {
   // ---- money that left the contracts other than as milestone payments
   const scriptLabels = Object.fromEntries(instances.map((i) => [i.treasuryScript, i.label]))
   const movements = []
-  for (const inst of instances) movements.push(...(await readMovements(inst, scriptLabels).catch((err) => (console.warn(`No movements for ${inst.label}: ${err.message}`), []))))
+  const arrivals = []
+  for (const inst of instances) {
+    const found = await readMovements(inst, scriptLabels).catch((err) => (console.warn(`No movements for ${inst.label}: ${err.message}`), null))
+    if (!found) continue
+    movements.push(...found.movements)
+    arrivals.push(...found.arrivals)
+  }
   movements.sort((a, b) => a.date - b.date)
+  arrivals.sort((a, b) => a.date - b.date)
+
+  // Each arrival is one budget coming back from custody. Tie it to the project
+  // (or projects sharing a request) whose milestones add up to the same amount.
+  const groups = new Map()
+  for (const pr of projects) {
+    if (!pr.proposals.length || pr.isTest) continue
+    const key = pr.instance + '|' + [...pr.proposals].sort().join(',')
+    if (!groups.has(key)) groups.set(key, [])
+    groups.get(key).push(pr)
+  }
+  const usdOf = (a) => (a.USDM ?? 0) + (a.USDCx ?? 0)
+  for (const a of arrivals) {
+    const usd = usdOf(a.amount)
+    const want = usd || a.amount.ADA
+    for (const group of groups.values()) {
+      if (group[0].instance !== a.instance) continue
+      const total = group.flatMap((g) => g.milestones).reduce((x, m) => x + (usd ? usdOf(m.amount) : (m.amount.ADA ?? 0)), 0)
+      if (!total || Math.abs(total - want) / want > 0.005) continue
+      const asked = proposals.filter((q) => group[0].proposals.includes(q.id))
+      a.projects = group.map((g) => g.id)
+      a.label = group.length > 1 ? asked[0].title : group[0].label
+      a.approvedAda = asked.reduce((x, q) => x + q.amount, 0)
+      // Only where the whole approved budget went through the exchange.
+      if (usd && !instances.find((i) => i.id === a.instance).independent)
+        for (const g of group) g.conversion = { approvedAda: a.approvedAda, usd, date: a.date, tx: a.tx }
+      break
+    }
+  }
 
   // ---- what is known about approved money without a shared milestone record
   for (const p of proposals) {
@@ -310,6 +418,11 @@ async function main() {
     const known = REPORTING.find((r) => r.match.test(p.title))
     if (!known) continue
     p.reporting = { how: known.how, links: known.links }
+    if (known.ledger) {
+      const creds = rawProposals.find((r) => r.proposal_id === p.id).proposal_description.contents[0].map((d) => d[0].credential.scriptHash).filter(Boolean)
+      const ledger = await readLedger(creds).catch((err) => (console.warn(`No ledger for ${p.title}: ${err.message}`), null))
+      if (ledger) p.reporting.ledger = ledger
+    }
     if (known.trackBalance) {
       const dest = rawProposals.find((r) => r.proposal_id === p.id).proposal_description.contents[0][0][0].credential
       const utxos = await koiosPost('credential_utxos', { _payment_credentials: [dest.scriptHash ?? dest.keyHash] }).catch(() => null)
@@ -333,6 +446,7 @@ async function main() {
     },
     ncl,
     movements,
+    arrivals,
     instances,
     projects,
     proposals,

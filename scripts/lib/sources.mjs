@@ -205,6 +205,8 @@ export const FOLDER_REPORTS = {
     { file: 'anzens_-_milestone_3_acceptance_form_-_2026-01-30_Signed', url: 'https://drive.google.com/file/d/1s5fT8Q_hxneyL0eCJii6_UftstavVAg3/view', of: 20 },
   'https://drive.google.com/drive/folders/1UunPuJr2H2QgHFosXS-SgK9KvMObi3vP':
     { file: 'Grumplestiltskin - Milestone 5 - Complete MAF', url: 'https://drive.google.com/file/d/1_K_uvwXU44uE4HEFmtPTFOEftinhe_YE/view', of: 8 },
+  // Maestro's contract numbers milestones from 0 and its forms from 1, so contract "Milestone 1" is form
+  // "Milestone 2 - Blockchain Indexer API". The same milestone also links this file directly.
   'https://drive.google.com/drive/folders/1T8w-MGLd7koVrRx0UMifB3mLpyR8lZNZ?usp=sharing':
     { file: 'Milestone 2 Acceptance Form - DA signed off.pdf', url: 'https://drive.google.com/file/d/1vFxJ0h9rMXyTYc3UM0srqsDoHN2qGpqN/view', of: 6 },
 }

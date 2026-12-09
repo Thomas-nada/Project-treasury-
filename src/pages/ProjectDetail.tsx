@@ -1,3 +1,4 @@
+import { ReportView, useReports } from '../components/Report'
 import { Ext, Legend, Pill, SegBar, Tile, statusColor } from '../components/ui'
 import { fmtAda, fmtAmount, fmtDate, fmtUnit, govActionUrl, pct, safeUrl, txUrl } from '../lib/format'
 import { adaEquivalent, projectCycle, projectState, projectTotal, snapshot, summarize, type Milestone, type Project } from '../lib/model'
@@ -6,6 +7,7 @@ import { StatePill } from './Projects'
 const STATUS_LABEL: Record<string, string> = { paid: 'Paid', claimable: 'Ready to collect', scheduled: 'Not due yet', paused: 'On hold', cancelled: 'Cancelled', unknown: 'Unknown' }
 
 function MilestoneRow({ m, last, recordsEvidence }: { m: Milestone; last: boolean; recordsEvidence: boolean }) {
+  const extracts = useReports()
   const evidence = m.evidence.map((e) => ({ ...e, href: safeUrl(e.url) }))
   return (
     <div className="ms">
@@ -31,6 +33,7 @@ function MilestoneRow({ m, last, recordsEvidence }: { m: Milestone; last: boolea
             {evidence.map((e, i) => (
               <span key={i}>{e.href ? <Ext href={e.href}>{e.label || 'document'}</Ext> : e.label} <span className="muted">({fmtDate(e.date)})</span></span>
             ))}
+            {evidence.map((e, i) => <div className="ms-report" key={i}><ReportView report={extracts?.[e.url]} /></div>)}
           </div>
         ) : m.status === 'paid' ? (
           <div className="ms-meta"><span>{!recordsEvidence ? 'This contract does not keep delivery reports. Payments are signed off by its oversight board.' : m.requiresEvidence ? 'No delivery report is linked in the public record.' : 'This milestone does not require a report.'}</span></div>

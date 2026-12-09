@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { ReportView, useReports } from '../components/Report'
 import { Ext, Tile, statusColor } from '../components/ui'
 import { fmtAda, fmtAmount, fmtDate, govActionUrl, safeUrl, txUrl } from '../lib/format'
 import { projectSlug, type Amount, type Milestone } from '../lib/model'
@@ -17,6 +18,7 @@ const MODE_NOTE = {
 /** The reasons behind a milestone: what was promised, how it is judged, what was handed in. */
 function Why({ m, paid }: { m: Milestone; paid: boolean }) {
   const { promised, judged } = promise(m)
+  const extracts = useReports()
   const reports = m.evidence.map((e) => ({ ...e, href: safeUrl(e.url) }))
   if (!promised && !judged && !reports.length) return null
   return (
@@ -29,6 +31,7 @@ function Why({ m, paid }: { m: Milestone; paid: boolean }) {
           <span>
             {e.href ? <Ext href={e.href}>{e.label || 'Delivery report'}</Ext> : e.label || 'Delivery report'}
             <span className="muted"> · filed {fmtDate(e.date)}{paid && m.paidAt && e.date > m.paidAt ? ', after the payment' : ''}</span>
+            <ReportView report={extracts?.[e.url]} />
           </span>
         </p>
       ))}

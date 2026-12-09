@@ -260,3 +260,16 @@ a.hit-main:hover .hit-title { text-decoration: underline; }
 .why p { margin: 0; display: grid; grid-template-columns: 104px 1fr; gap: 10px; overflow-wrap: anywhere; }
 .why b { font-weight: 500; color: var(--ink); }
 @media (max-width: 640px) { .why p { grid-template-columns: 1fr; gap: 1px; } }
+
+.report { margin-top: 5px; color: var(--ink-2); }
+.report summary { cursor: pointer; list-style: none; color: var(--ink-2); font-weight: 400; }
+.report summary::-webkit-details-marker { display: none; }
+.report-lead { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.report .more { color: var(--accent); }
+.report[open] summary .report-lead { display: none; }
+.report[open] summary .more::after { content: ' (hide)'; }
+.why .report p, .report p { display: block; margin: 8px 0 0; overflow-wrap: anywhere; }
+.report p i { display: block; font-style: normal; font-weight: 500; color: var(--ink); }
+.report .report-foot, .report-note { font-size: 12px; color: var(--ink-3, var(--ink-2)); margin: 8px 0 0; display: block; }
+.ms-report { flex-basis: 100%; }
+.ms-report:empty { display: none; }

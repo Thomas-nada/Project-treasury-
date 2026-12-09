@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { bucketOf, inUnit, medianPayoutLagDays, projectSlug, projectState, reconcile, treasuryReturns, scheduleSeries, snapshot, summarize, treasuryFlow, type Milestone, type Project } from '../src/lib/model'
 import { fmtAmount, safeUrl } from '../src/lib/format'
+import reports from '../src/data/reports.json'
 import { entityRoute, lookup, promise, resolveEntity, trailFor } from '../src/lib/track'
 import { cleanTitle, matchProposals, similarity, vendorNames } from '../scripts/lib/normalize.mjs'
 
@@ -172,5 +173,18 @@ describe('tracking one thing', () => {
       expect(paid.every((e) => e.milestone)).toBe(true)
       for (const e of paid) expect(promise(e.milestone!).promised.startsWith(e.milestone!.title)).toBe(false)
     }
+  })
+})
+
+describe('delivery report extracts', () => {
+  const all = reports as Record<string, { status: string; excerpt?: string; form?: Record<string, unknown> }>
+  it('covers the reports that milestones link to', () => {
+    const links = new Set(snapshot.projects.flatMap((p) => p.milestones.flatMap((m) => m.evidence.map((e) => e.url))))
+    const read = [...links].filter((u) => all[u]?.status === 'ok')
+    expect(read.length / links.size).toBeGreaterThan(0.8)
+    for (const u of read) expect(all[u].excerpt || all[u].form).toBeTruthy()
+  })
+  it('keeps no signature blocks', () => {
+    expect(JSON.stringify(reports)).not.toMatch(/Assurer Signature|Docusign Envelope/)
   })
 })

@@ -35,6 +35,13 @@ Run `npm run data -- --debug-links` to print every link for review.
 
 Ada and USD stablecoin amounts are never added together in a figure.
 
+### Delivery report extracts
+
+`npm run reports` downloads the report files that milestones link to (Google Drive and
+IPFS), reads their text and saves shortened extracts to `src/data/reports.json`. It needs
+`pdftotext` (poppler-utils). Links already read are skipped, so it is cheap to rerun after
+`npm run data`. It is not part of the deploy workflow: commit the refreshed file.
+
 ## Develop
 
 ```sh

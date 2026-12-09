@@ -188,6 +188,8 @@ async function read(raw) {
         const google = /google\.com/.test(url)
         if (kind === 'html' && google) {
           const page = r.buf.toString()
+          // The owner lets anyone view the file but has switched off downloads. That is their call: record it and move on.
+          if (/Can(&#39;|')t download file|permission to download/i.test(page)) return { status: 'view-only' }
           if (/accounts\.google\.com|ServiceLogin|You need access|Sign in/i.test(page)) { denied = true; break }
           break // an interstitial, not the file: try the next address
         }

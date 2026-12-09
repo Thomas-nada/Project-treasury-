@@ -3,7 +3,7 @@ import { fmtDate } from '../lib/format'
 
 /** What was read out of one delivery report file. */
 export interface Report {
-  status: 'ok' | 'private' | 'folder' | 'unreachable' | 'unreadable' | 'no-text' | 'not-text' | 'too-large'
+  status: 'ok' | 'view-only' | 'private' | 'folder' | 'unreachable' | 'unreadable' | 'no-text' | 'not-text' | 'too-large'
   kind?: string
   pages?: number
   words?: number
@@ -31,6 +31,7 @@ export function useReports(): Reports | undefined {
 }
 
 const UNREAD: Partial<Record<Report['status'], string>> = {
+  'view-only': 'The owner of this file allows viewing but not downloading, so no extract is shown here. Open the link to read it.',
   private: 'This file is not open to the public, so its contents could not be read.',
   folder: 'This link is a folder of files, not a single report.',
   'no-text': 'This file is a scan or image, so its text could not be read.',

@@ -401,7 +401,7 @@ CTW-26-0025,"AlphaGrowth - Cardano PRIME - Treasury Funding, Custody and Program
 CTW-26-0024,Se7en Labs - Daedalus Wallet Maintenance and Improvements 2026-2027,Se7en Labs,m-0,M1.1 Initial Payment,paid,2026-10-06,2026-10-12,0,63188.312,0,0,19c67005faa88f3d3239a57a9e13825c823a0662ccb38ab47c6f3feeb239b109,
 CTW-26-0024,Se7en Labs - Daedalus Wallet Maintenance and Improvements 2026-2027,Se7en Labs,m-1,M1.2 Hard Fork Integration,paused,2026-11-30,,0,5228.5998,0,0,,Pending hard fork dependencies
 CTW-26-0024,Se7en Labs - Daedalus Wallet Maintenance and Improvements 2026-2027,Se7en Labs,m-2,M1.3 Leios/Peras Readiness,scheduled,2027-03-29,,0,5228.5998,0,0,,
-CTW-26-0024,Se7en Labs - Daedalus Wallet Maintenance and Improvements 2026-2027,Se7en Labs,m-3,M1.4 Hardware Wallet Support,scheduled,2026-12-30,,0,5228.5998,0,0,,
+CTW-26-0024,Se7en Labs - Daedalus Wallet Maintenance and Improvements 2026-2027,Se7en Labs,m-3,M1.4 Hardware Wallet Support,paused,2026-12-30,,0,5228.5998,0,0,,MAF pending
 CTW-26-0024,Se7en Labs - Daedalus Wallet Maintenance and Improvements 2026-2027,Se7en Labs,m-4,M1.5 CIP-30 dApp Connector,scheduled,2027-02-28,,0,5228.5998,0,0,,
 CTW-26-0024,Se7en Labs - Daedalus Wallet Maintenance and Improvements 2026-2027,Se7en Labs,m-5,M1.6 User Support,paused,2026-10-30,,0,5228.5998,0,0,,No MAF submitted for M1.6. Changes required for M2.1. 
 CTW-26-0024,Se7en Labs - Daedalus Wallet Maintenance and Improvements 2026-2027,Se7en Labs,m-6,M1.7 Architecture Assessment,scheduled,2027-04-29,,0,5228.5998,0,0,,

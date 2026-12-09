@@ -8,7 +8,7 @@ import { writeFile, mkdir, readFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { matchProposals, vendorNames, milestoneTitle, cleanTitle } from './lib/normalize.mjs'
-import { INDEPENDENT_CONTRACTS, KNOWN_ADDRESSES, NET_CHANGE_LIMITS, PROJECT_REPORTING, RECIPIENT_NAMES, REPORTING, TRACED_RETURNS } from './lib/sources.mjs'
+import { BUDGET_ENTRY_FEE, INDEPENDENT_CONTRACTS, KNOWN_ADDRESSES, NET_CHANGE_LIMITS, PROJECT_REPORTING, RECIPIENT_NAMES, REPORTING, TRACED_RETURNS } from './lib/sources.mjs'
 
 const KOIOS = 'https://api.koios.rest/api/v1'
 const CONTRACTS = 'https://api.treasury.sundae.fi/graphql'
@@ -486,13 +486,21 @@ async function main() {
       if (same) { same.amount += d.amount; same.count++; continue }
       Object.assign(row, { basis: 'record', from: owner.title, reason: 'Unspent ada sent back from the contract. No reason is recorded on chain.' })
     } else if (traced) Object.assign(row, { basis: 'traced', ...traced })
+    // (an entry in TRACED_RETURNS may set its own basis)
     else if (notes[d.tx]) Object.assign(row, { basis: 'label', from: 'Named in the note only', reason: `Note on the transaction: “${notes[d.tx]}”` })
     else Object.assign(row, { basis: 'unknown', from: 'Sender not identified', reason: 'No label and no link to a treasury withdrawal found.' })
     returns.push(row)
   }
+  const isFee = (d) => Math.abs(d.amount - BUDGET_ENTRY_FEE.amount) <= 10 && d.date >= BUDGET_ENTRY_FEE.from && d.date < BUDGET_ENTRY_FEE.to
+  const group = (list, extra) => list.length && returns.push({ date: list.at(-1).date, tx: list.at(-1).tx, amount: list.reduce((a, d) => a + d.amount, 0), count: list.length, ...extra })
   const small = donations.list.filter((d) => d.amount < 5000)
-  if (small.length)
-    returns.push({ date: small.at(-1).date, tx: small.at(-1).tx, amount: small.reduce((a, d) => a + d.amount, 0), count: small.length, basis: 'unknown', from: `${small.length} small transfers`, reason: 'Transfers under ₳5,000 each, most of them exactly ₳1,000 in April and May 2026. Senders not identified.' })
+  const fees = small.filter(isFee)
+  group(fees, {
+    basis: 'reported', from: `${fees.length} budget proposal entry fees`,
+    reason: 'Entry fees for Intersect’s 2026 budget process. Each proposal had to give a non-refundable ₳1,000 to the treasury to keep out spam. All were paid inside the submission window, 16 April to 8 May 2026.',
+  })
+  const rest = small.filter((d) => !isFee(d))
+  group(rest, { basis: 'unknown', from: `${rest.length} very small transfers`, reason: 'Tests and small gifts, almost all under ₳100. Not traced.' })
   returns.sort((a, b) => b.date - a.date)
 
   // ---- spending against the agreed caps

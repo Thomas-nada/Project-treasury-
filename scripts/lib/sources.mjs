@@ -158,4 +158,20 @@ export const TRACED_RETURNS = {
     from: 'Sebastien Guillemot and dcSpark', basis: 'reported',
     reason: 'A voluntary donation, not a refund. Announced publicly and covered by the crypto press on 7 April 2025, before any treasury withdrawal had been paid out. The sending wallet delegates to his stake pool and DRep.',
   },
+  // Both went through the same pass-through address, funded by two linked personal wallets active since 2022.
+  '130a710b28efbdcc773156d2bf70206bf9910236a1f51127c59db0e4fc086970': {
+    from: 'A private wallet', basis: 'unknown',
+    reason: 'Followed back to a personal wallet that has been active since 2022. It never received a treasury withdrawal or a milestone payout, so this looks like a gift, not a refund. No public statement found.',
+  },
+  bbefe6ce8e96407662727611e4d6995c65b016ec040748e44eb6feef310d0fb6: {
+    from: 'A private wallet', basis: 'unknown',
+    reason: 'Same sender as the ₳35K transfer of 21 May 2025: both passed through the same address. No link to a treasury withdrawal.',
+  },
 }
+
+/**
+ * Intersect's 2026 budget process required a non-refundable 1,000 ada
+ * donation to the treasury for each proposal, as an anti-spam measure.
+ * Submission window: 16 April to 8 May 2026 (Intersect budget process docs).
+ */
+export const BUDGET_ENTRY_FEE = { amount: 1000, from: Date.UTC(2026, 3, 16), to: Date.UTC(2026, 4, 9) }

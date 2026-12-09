@@ -145,3 +145,23 @@ export function matchProposals(proposals, projects, threshold = 0.6) {
   }
   return out
 }
+
+/** A contract title that is only a number, such as "Milestone 3", "MS-19" or "M3.1". */
+export const isBareTitle = (t) => /^(milestone|ms|m)[\s-]*\d+(\.\d+)?$/i.test(t.trim())
+
+/**
+ * The name a milestone was given on its acceptance form, for milestones the contract
+ * only numbers. Returns null when the forms give no usable name.
+ */
+export function formTitle(milestone, reports) {
+  if (!isBareTitle(milestone.title)) return null
+  const names = [...new Set(milestone.evidence.map((e) => reports[e.url]?.form?.name).filter((n) => n && !isBareTitle(n)))]
+  if (!names.length || names.length > 2) return null
+  // Keep the contract's number in front, so a project's milestones still count in order,
+  // and drop the form's own whole number, which often counts from a different start.
+  const rest = names
+    .map((n) => n.replace(/^milestone\s*#?\d+(?![.\d])\s*[-–:./]?\s*/i, '').replace(/^milestone\s+(?=\d)/i, '').trim())
+    .filter(Boolean)
+  return rest.length ? `${milestone.title.trim()}: ${rest.join(' / ')}` : null
+}
+

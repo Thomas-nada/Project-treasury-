@@ -117,6 +117,7 @@ function excerpt(text) {
 }
 
 const FORM_PARTS = [
+  ['name', 'Milestone Name(s)'],
   ['description', 'Milestone Description'],
   ['criteriaMet', 'Acceptance Criteria Met'],
   ['quality', 'Quality & Testing'],
@@ -172,6 +173,9 @@ function acceptanceForm(text) {
     const t = trimTo(part(key).split(/Third Party Assurer Signature|Signed on behalf of/)[0], max)
     if (t.length > 3 && !/^(n\/?a|none|-)$/i.test(t)) form[key] = t
   }
+  // The milestone's name as the recipient wrote it. Contracts often hold only "Milestone 3".
+  const name = part('name').replace(/Number\(s\)/i, '').split(/Deliverables?:/)[0].replace(/\s+/g, ' ').replace(/^[&\s]+|[&\s]+$/g, '').trim()
+  if (name.length > 3 && name.length <= 160) form.name = name
   const signed = usDate(part('signatures'))
   const assured = usDate(part('assurance'))
   if (signed) form.signed = signed

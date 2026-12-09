@@ -9,6 +9,8 @@ export type Unit = 'ADA' | 'USD'
 export interface Evidence { label: string; url: string; date: number }
 export interface Milestone {
   id: string; n: number; title: string; description: string; acceptance: string
+  /** The contract's own label, when the title was taken from the acceptance form instead. */
+  contractTitle?: string
   requiresEvidence: boolean; due: number; status: MilestoneStatus; amount: Amount
   paidTx: string | null; paidAt: number | null; cancelTx: string | null
   pauseReason: string | null; evidence: Evidence[]

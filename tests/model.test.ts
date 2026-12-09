@@ -1,0 +1,101 @@
+import { describe, expect, it } from 'vitest'
+import { bucketOf, inUnit, medianPayoutLagDays, projectSlug, projectState, scheduleSeries, snapshot, summarize, treasuryFlow, type Milestone, type Project } from '../src/lib/model'
+import { fmtAmount, safeUrl } from '../src/lib/format'
+import { cleanTitle, matchProposals, similarity, vendorNames } from '../scripts/lib/normalize.mjs'
+
+const m = (over: Partial<Milestone>): Milestone => ({
+  id: 'MS', n: 1, title: 't', description: '', acceptance: '', requiresEvidence: true, due: 1000, status: 'scheduled',
+  amount: { ADA: 100 }, paidTx: null, paidAt: null, cancelTx: null, pauseReason: null, evidence: [], ...over,
+})
+const ev = [{ label: 'report', url: 'https://example.org', date: 1 }]
+const ada = (a: { ADA?: number }) => a.ADA ?? 0
+
+describe('milestone buckets', () => {
+  it('splits paid milestones by whether evidence is on record', () => {
+    expect(bucketOf(m({ status: 'paid', evidence: ev }))).toBe('paidEvidence')
+    expect(bucketOf(m({ status: 'paid' }))).toBe('paidNoEvidence')
+    expect(bucketOf(m({ status: 'paused', evidence: ev }))).toBe('paused')
+  })
+  it('excludes cancelled value from the paid share', () => {
+    const s = summarize([m({ status: 'paid' }), m({}), m({ status: 'cancelled', amount: { ADA: 800 } })], ada)
+    expect(s.total).toBe(1000)
+    expect(s.paid).toBe(100)
+    expect(s.paidShare).toBe(0.5)
+  })
+  it('keeps ADA and stablecoins apart', () => {
+    const amount = { ADA: 5, USDM: 2, USDCx: 3 }
+    expect(inUnit(amount, 'ADA')).toBe(5)
+    expect(inUnit(amount, 'USD')).toBe(5)
+    expect(fmtAmount(amount)).toBe('₳5 + $5')
+  })
+})
+
+describe('projects', () => {
+  const p = (milestones: Milestone[]): Project => ({ id: 'EC-0013(1,2,7)-25', instance: 'i', label: 'l', vendor: 'v', description: '', isTest: false, proposals: [], milestones })
+  it('derives state from milestones', () => {
+    expect(projectState(p([m({ status: 'paid' }), m({ status: 'cancelled' })]))).toBe('complete')
+    expect(projectState(p([m({ status: 'paid' }), m({ status: 'paused' })]))).toBe('paused')
+    expect(projectState(p([m({ status: 'cancelled' })]))).toBe('cancelled')
+    expect(projectState(p([m({})]))).toBe('in_progress')
+  })
+  it('makes URL-safe slugs', () => expect(projectSlug(p([]))).toBe('p-EC-0013-1-2-7-25'))
+})
+
+describe('schedule', () => {
+  const day = 86_400_000
+  it('accumulates unlocked and paid value, and stops the paid line at today', () => {
+    const now = Date.UTC(2026, 2, 15)
+    const series = scheduleSeries([
+      m({ due: Date.UTC(2026, 0, 10), status: 'paid', paidAt: Date.UTC(2026, 1, 5) }),
+      m({ due: Date.UTC(2026, 4, 10) }),
+    ], ada, now)
+    expect(series.at(-1)).toMatchObject({ unlocked: 200, paid: null })
+    expect(series.find((p) => p.t === now)).toMatchObject({ unlocked: 100, paid: 100 })
+  })
+  it('computes the median payout lag in days', () => {
+    expect(medianPayoutLagDays([m({ due: 0, paidAt: 10 * day }), m({ due: 0, paidAt: 30 * day }), m({})])).toBe(20)
+  })
+})
+
+describe('pipeline helpers', () => {
+  it('cleans governance action titles', () => {
+    expect(cleanTitle('Withdraw ₳424,800 for Hardware Wallets Maintenance administered by Intersect')).toBe('Hardware Wallets Maintenance')
+  })
+  it('scores related titles above unrelated ones', () => {
+    expect(similarity('IO: Hydra', 'IO: Hydra')).toBe(1)
+    expect(similarity('Mithril Protocol', 'Eternl Maintenance')).toBe(0)
+  })
+  it('shares a recipient name between projects paid to the same address', () => {
+    const a = { label: 'Cardano Foundation - Summit', vendor: { label: 'addr1xyz' } }
+    const b = { label: 'Cardano at TOKEN2049', vendor: { label: 'addr1xyz' } }
+    const names = vendorNames([a, b])
+    expect(names.get(b)).toBe('Cardano Foundation')
+  })
+  it('links only enacted actions', () => {
+    const projects = [{ id: 'CTW-26-0023', label: 'IO: Hydra' }]
+    const proposals = [
+      { id: 'a', title: 'IO: Hydra', status: 'not_approved', proposedEpoch: 630 },
+      { id: 'b', title: 'IO: Hydra', status: 'enacted', proposedEpoch: 635 },
+    ]
+    expect(matchProposals(proposals, projects).get('CTW-26-0023')).toEqual(['b'])
+  })
+  it('refuses unsafe evidence links', () => {
+    expect(safeUrl('javascript:alert(1)')).toBeNull()
+    expect(safeUrl('ipfs://abc')).toBe('https://ipfs.io/ipfs/abc')
+  })
+})
+
+describe('snapshot integrity', () => {
+  it('has consistent links between actions and projects', () => {
+    const ids = new Set(snapshot.proposals.map((p) => p.id))
+    for (const p of snapshot.projects) for (const id of p.proposals) expect(ids.has(id)).toBe(true)
+  })
+  it('has unique project slugs', () => {
+    const slugs = snapshot.projects.map(projectSlug)
+    expect(new Set(slugs).size).toBe(slugs.length)
+  })
+  it('splits enacted withdrawals into contract and direct without loss', () => {
+    const f = treasuryFlow(snapshot.proposals)
+    expect(f.toContracts.amount + f.direct.amount).toBeCloseTo(f.enacted.amount, 3)
+  })
+})

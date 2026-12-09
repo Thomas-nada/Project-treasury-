@@ -1,0 +1,201 @@
+import raw from '../data/snapshot.json'
+
+export type Asset = 'ADA' | 'USDM' | 'USDCx'
+export type Amount = Partial<Record<Asset, number>>
+export type MilestoneStatus = 'paid' | 'claimable' | 'scheduled' | 'paused' | 'cancelled' | 'unknown'
+/** ADA, or the two USD stablecoins counted together. Never mixed in one figure. */
+export type Unit = 'ADA' | 'USD'
+
+export interface Evidence { label: string; url: string; date: number }
+export interface Milestone {
+  id: string; n: number; title: string; description: string; acceptance: string
+  requiresEvidence: boolean; due: number; status: MilestoneStatus; amount: Amount
+  paidTx: string | null; paidAt: number | null; cancelTx: string | null
+  pauseReason: string | null; evidence: Evidence[]
+}
+export interface Project {
+  id: string; instance: string; label: string; vendor: string; description: string
+  isTest: boolean; proposals: string[]; milestones: Milestone[]
+}
+export type ProposalStatus = 'enacted' | 'ratified' | 'voting' | 'not_approved'
+export interface Proposal {
+  id: string; txHash: string; index: number; title: string; abstract: string
+  submitted: number; proposedEpoch: number; status: ProposalStatus
+  decidedEpoch: number | null; decided: number | null; expiresEpoch: number
+  amount: number; instance: string | null; projects: string[]
+}
+export interface Instance { id: string; label: string; treasuryScript: string; received: Amount; unallocated: Amount }
+export interface Snapshot {
+  generatedAt: number; epoch: number; adaUsd: number | null
+  treasury: { balance: number; history: { epoch: number; t: number; balance: number }[] }
+  instances: Instance[]; projects: Project[]; proposals: Proposal[]
+}
+
+export const snapshot = raw as unknown as Snapshot
+
+// ---------------------------------------------------------------- amounts
+
+export const inUnit = (a: Amount, unit: Unit) => (unit === 'ADA' ? (a.ADA ?? 0) : (a.USDM ?? 0) + (a.USDCx ?? 0))
+
+/** One comparable size for sorting and bar proportions only. Never shown as a figure. */
+export const adaEquivalent = (a: Amount, adaUsd: number | null) =>
+  (a.ADA ?? 0) + (adaUsd ? ((a.USDM ?? 0) + (a.USDCx ?? 0)) / adaUsd : 0)
+
+export function addAmount(into: Amount, a: Amount): Amount {
+  for (const k of Object.keys(a) as Asset[]) into[k] = (into[k] ?? 0) + (a[k] ?? 0)
+  return into
+}
+
+// ---------------------------------------------------------------- milestone buckets
+
+/** Where a milestone's money is right now. Paid is split by whether evidence is on record. */
+export type Bucket = 'paidEvidence' | 'paidNoEvidence' | 'claimable' | 'scheduled' | 'paused' | 'cancelled'
+export const BUCKETS: Bucket[] = ['paidEvidence', 'paidNoEvidence', 'claimable', 'scheduled', 'paused', 'cancelled']
+
+export const BUCKET_LABEL: Record<Bucket, string> = {
+  paidEvidence: 'Paid, evidence on record',
+  paidNoEvidence: 'Paid, no evidence linked',
+  claimable: 'Unlocked, not yet claimed',
+  scheduled: 'Scheduled',
+  paused: 'Paused',
+  cancelled: 'Cancelled',
+}
+export const BUCKET_HELP: Record<Bucket, string> = {
+  paidEvidence: 'Paid out to the recipient, with a delivery document linked in the contract record.',
+  paidNoEvidence: 'Paid out to the recipient. The contract record links no delivery document.',
+  claimable: 'The unlock date has passed and nothing blocks payout. The recipient has not withdrawn yet.',
+  scheduled: 'The unlock date is still in the future.',
+  paused: 'Payout is held by the oversight committee, usually pending an acceptance form.',
+  cancelled: 'Removed from the schedule. The money does not go to the recipient.',
+}
+
+export function bucketOf(m: Milestone): Bucket {
+  switch (m.status) {
+    case 'paid': return m.evidence.length ? 'paidEvidence' : 'paidNoEvidence'
+    case 'claimable': return 'claimable'
+    case 'paused': return 'paused'
+    case 'cancelled': return 'cancelled'
+    default: return 'scheduled'
+  }
+}
+
+export interface Summary {
+  count: number
+  total: number
+  buckets: Record<Bucket, { count: number; value: number }>
+  paid: number
+  /** Paid as a share of everything still due to be paid (cancelled excluded). */
+  paidShare: number
+}
+
+export function summarize(milestones: Milestone[], value: (a: Amount) => number): Summary {
+  const buckets = Object.fromEntries(BUCKETS.map((b) => [b, { count: 0, value: 0 }])) as Summary['buckets']
+  let total = 0
+  for (const m of milestones) {
+    const v = value(m.amount)
+    const b = buckets[bucketOf(m)]
+    b.count++
+    b.value += v
+    total += v
+  }
+  const paid = buckets.paidEvidence.value + buckets.paidNoEvidence.value
+  const live = total - buckets.cancelled.value
+  return { count: milestones.length, total, buckets, paid, paidShare: live > 0 ? paid / live : 0 }
+}
+
+// ---------------------------------------------------------------- projects
+
+export type ProjectState = 'complete' | 'paused' | 'in_progress' | 'cancelled'
+export const PROJECT_STATE_LABEL: Record<ProjectState, string> = {
+  complete: 'Fully paid', paused: 'Has paused milestones', in_progress: 'In progress', cancelled: 'Cancelled',
+}
+
+export function projectState(p: Project): ProjectState {
+  const live = p.milestones.filter((m) => m.status !== 'cancelled')
+  if (!live.length) return 'cancelled'
+  if (live.every((m) => m.status === 'paid')) return 'complete'
+  if (live.some((m) => m.status === 'paused')) return 'paused'
+  return 'in_progress'
+}
+
+export const projectTotal = (p: Project): Amount => p.milestones.reduce((a, m) => addAmount(a, m.amount), {} as Amount)
+export const projectCycle = (p: Project) => (/-25/.test(p.id) ? 2025 : 2026)
+export const nextUnlock = (p: Project) =>
+  p.milestones.filter((m) => m.status === 'scheduled').reduce<number | null>((min, m) => (min === null || m.due < min ? m.due : min), null)
+
+/** Stable, URL-safe handle for a project (letters, digits and hyphens only). */
+export const projectSlug = (p: Project) => 'p-' + p.id.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
+export const realProjects = (s: Snapshot) => s.projects.filter((p) => !p.isTest)
+
+// ---------------------------------------------------------------- treasury flow
+
+export interface Flow {
+  enacted: { count: number; amount: number }
+  toContracts: { count: number; amount: number }
+  direct: { count: number; amount: number }
+  notApproved: { count: number; amount: number }
+  voting: { count: number; amount: number }
+}
+
+export function treasuryFlow(proposals: Proposal[]): Flow {
+  const sum = (list: Proposal[]) => ({ count: list.length, amount: list.reduce((a, p) => a + p.amount, 0) })
+  const enacted = proposals.filter((p) => p.status === 'enacted')
+  return {
+    enacted: sum(enacted),
+    toContracts: sum(enacted.filter((p) => p.instance)),
+    direct: sum(enacted.filter((p) => !p.instance)),
+    notApproved: sum(proposals.filter((p) => p.status === 'not_approved')),
+    voting: sum(proposals.filter((p) => p.status === 'voting' || p.status === 'ratified')),
+  }
+}
+
+// ---------------------------------------------------------------- schedule vs paid over time
+
+export interface SchedulePoint { t: number; unlocked: number; paid: number | null }
+
+/** Month-end cumulative totals: value whose unlock date has passed, and value actually paid. */
+export function scheduleSeries(milestones: Milestone[], value: (a: Amount) => number, now: number): SchedulePoint[] {
+  const live = milestones.filter((m) => m.status !== 'cancelled' && value(m.amount) > 0)
+  if (!live.length) return []
+  const first = Math.min(...live.map((m) => m.due))
+  const last = Math.max(...live.map((m) => m.due), now)
+  const points: SchedulePoint[] = []
+  const d = new Date(first)
+  let cursor = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)
+  const push = (t: number) =>
+    points.push({
+      t,
+      unlocked: live.reduce((a, m) => a + (m.due <= t ? value(m.amount) : 0), 0),
+      paid: t <= now ? live.reduce((a, m) => a + (m.paidAt !== null && m.paidAt <= t ? value(m.amount) : 0), 0) : null,
+    })
+  push(cursor)
+  while (cursor < last) {
+    const c = new Date(cursor)
+    const next = Date.UTC(c.getUTCFullYear(), c.getUTCMonth() + 1, 1)
+    if (cursor < now && now < next) push(now)
+    cursor = next
+    push(cursor)
+  }
+  return points
+}
+
+export function medianPayoutLagDays(milestones: Milestone[]): number | null {
+  const lags = milestones.filter((m) => m.paidAt !== null).map((m) => (m.paidAt! - m.due) / 86_400_000).sort((a, b) => a - b)
+  if (!lags.length) return null
+  const mid = lags.length >> 1
+  return lags.length % 2 ? lags[mid] : (lags[mid - 1] + lags[mid]) / 2
+}
+
+// ---------------------------------------------------------------- recipients
+
+export interface Recipient { name: string; projects: Project[]; summary: Summary }
+
+export function recipients(projects: Project[], value: (a: Amount) => number): Recipient[] {
+  const groups = new Map<string, Project[]>()
+  for (const p of projects) groups.set(p.vendor, [...(groups.get(p.vendor) ?? []), p])
+  return [...groups]
+    .map(([name, list]) => ({ name, projects: list, summary: summarize(list.flatMap((p) => p.milestones), value) }))
+    .filter((r) => r.summary.total > 0)
+    .sort((a, b) => b.summary.total - a.summary.total)
+}

@@ -35,7 +35,7 @@ function WatchList({ title, blurb, items, why }: { title: string; blurb: string;
   )
 }
 
-export function Overview({ unit, setUnit, onRecipient }: { unit: Unit; setUnit: (u: Unit) => void; onRecipient: (name: string) => void }) {
+export function Overview({ unit, setUnit, onRecipient, onTrack }: { unit: Unit; setUnit: (u: Unit) => void; onRecipient: (name: string) => void; onTrack: (query: string) => void }) {
   const now = snapshot.generatedAt
   const price = snapshot.adaUsd
   const projects = useMemo(() => realProjects(snapshot), [])
@@ -93,6 +93,10 @@ export function Overview({ unit, setUnit, onRecipient }: { unit: Unit; setUnit: 
           each request. This site follows the approved money: how much was promised, how much has been paid, and whether there is a
           public report of what was delivered.
         </p>
+        <form className="track-entry" onSubmit={(e) => { e.preventDefault(); onTrack(String(new FormData(e.currentTarget).get('q') ?? '')) }}>
+          <input name="q" type="search" placeholder="Track one thing: a name, an address or a transaction id" aria-label="Track one thing" />
+          <button type="submit">Track</button>
+        </form>
       </header>
 
       <section className="section" aria-label="The short version">

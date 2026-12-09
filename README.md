@@ -9,6 +9,9 @@ has public evidence of delivery.
 - **Overview**: approved withdrawals against the treasury balance, milestone money by
   state, schedule against actual payouts, milestones that need a closer look, and the
   largest recipients.
+- **Track**: type a recipient, project or funding request to see its whole money trail
+  (approved, exchanged, paid, cancelled, returned), or paste an address or transaction id
+  to find out what it is in treasury terms.
 - **Projects**: every project under a milestone contract, with search and filters. Each
   project page lists its milestones, payout transactions, pause reasons and evidence links.
 - **Withdrawal requests**: every on-chain treasury withdrawal action, its outcome, where

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { bucketOf, inUnit, medianPayoutLagDays, projectSlug, projectState, reconcile, treasuryReturns, scheduleSeries, snapshot, summarize, treasuryFlow, type Milestone, type Project } from '../src/lib/model'
 import { fmtAmount, safeUrl } from '../src/lib/format'
+import { entityRoute, lookup, resolveEntity, trailFor } from '../src/lib/track'
 import { cleanTitle, matchProposals, similarity, vendorNames } from '../scripts/lib/normalize.mjs'
 
 const m = (over: Partial<Milestone>): Milestone => ({
@@ -136,5 +137,33 @@ describe('traced money outside milestones', () => {
     expect(r.identified).toBeLessThanOrEqual(r.total)
     expect(r.pending.every((c) => c.projectRef && c.amount > 0)).toBe(true)
     expect(r.total).toBeCloseTo(r.rows.reduce((a, x) => a + x.amount, 0), 3)
+  })
+})
+
+describe('tracking one thing', () => {
+  const project = snapshot.projects.find((p) => !p.isTest && p.milestones.some((m) => m.paidTx))!
+  it('finds a recipient, project and request by name', () => {
+    const hits = lookup(project.vendor).hits
+    expect(hits[0].entity?.kind).toBe('recipient')
+    expect(lookup('zzz no such thing').hits).toHaveLength(0)
+  })
+  it('explains a pasted payout transaction and payout address', () => {
+    const tx = project.milestones.find((m) => m.paidTx)!.paidTx!
+    const r = lookup(`  ${tx}  `)
+    expect(r.mode).toBe('tx')
+    expect(r.hits[0].title).toContain('Milestone payout')
+    const withAddress = snapshot.projects.find((p) => p.payTo && !p.isTest)!
+    expect(lookup(withAddress.payTo!).hits.some((h) => h.entity?.kind === 'project')).toBe(true)
+    expect(lookup('a'.repeat(64)).hits).toHaveLength(0)
+  })
+  it('gives every trail a working link and totals that add up', () => {
+    for (const p of snapshot.projects.filter((x) => !x.isTest)) {
+      const e = { kind: 'project' as const, project: p }
+      expect(resolveEntity(entityRoute(e))).toEqual(e)
+      const t = trailFor(e)
+      const paid = p.milestones.filter((m) => m.status === 'paid').reduce((a, m) => a + (m.amount.ADA ?? 0), 0)
+      expect(t.paid.ADA ?? 0).toBeCloseTo(paid, 3)
+    }
+    for (const r of snapshot.proposals) expect(resolveEntity(entityRoute({ kind: 'request', proposal: r }))).toEqual({ kind: 'request', proposal: r })
   })
 })

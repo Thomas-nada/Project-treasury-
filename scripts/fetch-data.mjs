@@ -189,7 +189,9 @@ async function readMovements(instance, allScripts) {
     const kind = body.event === 'sweep' ? 'returned' : toContract ? 'transfer' : 'custody'
     const dest = Array.isArray(body.destination) ? body.destination[0] : body.destination
     const destLabel = text(dest?.label)
+    const biggest = t.outputs.filter((o) => !own(o)).sort((a, b) => Number(b.value) - Number(a.value))[0]
     out.push({
+      ...(kind !== 'returned' && biggest ? { toAddress: biggest.payment_addr.bech32 } : {}),
       instance: instance.id, kind, amount, date, tx: t.tx_hash,
       label: kind === 'returned' ? 'Returned to the treasury' : text(body.label) || 'Payment out of the contract',
       ...(kind === 'returned' ? { reason: text(body.comment), projectId: text(body.projectIdentifier), sources: [...new Set(t.inputs.filter(own).map((o) => o.tx_hash))] } : {}),
@@ -321,6 +323,7 @@ async function main() {
         instance: inst.identifier,
         label: p.label.trim(),
         vendor: RECIPIENT_NAMES[p.identifier] ?? names.get(p),
+        payTo: /^addr1/.test(text(p.vendor?.label)) ? text(p.vendor.label) : undefined,
         description: p.description.trim(),
         isTest,
         proposals: [],
@@ -385,6 +388,7 @@ async function main() {
       amount: dests.reduce((a, d) => a + d.amount, 0),
       instance: dests.find((d) => d.instance)?.instance ?? null,
       projects: [],
+      withdrawTo: [...new Set((p.withdrawal ?? []).map((w) => w.stake_address))],
     })
   }
 
@@ -415,6 +419,7 @@ async function main() {
     const utxos = await koiosPost('credential_utxos', { _payment_credentials: [inst.treasuryScript] }).catch(() => null)
     if (!utxos) continue
     idleUtxos[inst.id] = new Set(utxos.map((u) => `${u.tx_hash}#${u.tx_index}`))
+    if (utxos[0]?.address) inst.address = utxos[0].address
     inst.unallocated.ADA = utxos.reduce((a, u) => a + Number(u.value), 0) / 1e6
   }
 

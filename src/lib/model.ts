@@ -22,6 +22,8 @@ export interface Project {
   recordsEvidence?: boolean
   reporting?: Reporting
   conversion?: Conversion
+  /** Address milestone payments go to, when the contract records one. */
+  payTo?: string
 }
 /** What is publicly known about oversight and reporting, with its sources. */
 export interface Reporting { how: string; links: { label: string; url: string }[]; /** Ada still at the destination contract. */ remaining?: number; ledger?: Ledger }
@@ -37,7 +39,7 @@ export interface Arrival { instance: string; date: number; tx: string; amount: A
 /** A budget approved in ada that Intersect exchanged for stablecoins before funding the milestones. */
 export interface Conversion { approvedAda: number; usd: number; date: number; tx: string }
 /** Ada that left a contract other than as a milestone payment. */
-export interface Movement { instance: string; kind: 'custody' | 'transfer' | 'returned'; amount: number; date: number; tx: string; label: string; to: string; /** For returns: the project the money came from and the recorded reason. */ project?: string; reason?: string }
+export interface Movement { instance: string; kind: 'custody' | 'transfer' | 'returned'; amount: number; date: number; tx: string; label: string; to: string; toAddress?: string; /** For returns: the project the money came from and the recorded reason. */ project?: string; reason?: string }
 export interface NetChangeLimit { label: string; fromEpoch: number; toEpoch: number; from: number; to: number; limit: number; used: number; count: number; note: string; actions: string[] }
 export type ProposalStatus = 'enacted' | 'ratified' | 'voting' | 'not_approved'
 export interface Proposal {
@@ -45,9 +47,11 @@ export interface Proposal {
   submitted: number; proposedEpoch: number; status: ProposalStatus
   decidedEpoch: number | null; decided: number | null; expiresEpoch: number
   amount: number; instance: string | null; projects: string[]
+  /** Stake addresses the request withdraws to. */
+  withdrawTo?: string[]
   reporting?: Reporting
 }
-export interface Instance { id: string; label: string; treasuryScript: string; received: Amount; unallocated: Amount; independent?: boolean }
+export interface Instance { id: string; label: string; treasuryScript: string; received: Amount; unallocated: Amount; independent?: boolean; address?: string }
 export interface Snapshot {
   generatedAt: number; epoch: number; adaUsd: number | null
   treasury: { balance: number; history: { epoch: number; t: number; balance: number }[] }
@@ -55,6 +59,7 @@ export interface Snapshot {
   movements: Movement[]
   arrivals: Arrival[]
   returns: ReturnRow[]
+  donations: { throughEpoch: number; list: { epoch: number; tx: string; date: number; amount: number }[] }
   cancellations: Cancellation[]
   instances: Instance[]; projects: Project[]; proposals: Proposal[]
 }

@@ -8,6 +8,7 @@ import { diffSnapshots, mergeChanges } from '../scripts/lib/changes.mjs'
 import { atomFeed } from '../scripts/lib/activity.mjs'
 import { GROUPS, activityOf } from '../src/lib/activity'
 import { buildHash, parseHash } from '../src/lib/url'
+import { flowGraph, outcomeAt, pieces } from '../src/lib/flow'
 
 const m = (over: Partial<Milestone>): Milestone => ({
   id: 'MS', n: 1, title: 't', description: '', acceptance: '', requiresEvidence: true, due: 1000, status: 'scheduled',
@@ -264,5 +265,60 @@ describe('shareable addresses', () => {
     expect(parseHash(hash)).toEqual({ route: 'projects', params: { vendor: 'Input Output', state: 'paused' } })
     expect(parseHash('')).toEqual({ route: 'overview', params: {} })
     expect(parseHash('#p-EC-0013-25')).toEqual({ route: 'p-EC-0013-25', params: {} })
+  })
+})
+
+describe('the money map', () => {
+  const all = pieces()
+  const now = snapshot.generatedAt
+  const approved = snapshot.proposals.filter((p) => p.status === 'enacted').reduce((a, p) => a + p.amount, 0)
+  it('accounts for every approved ada, no more and no less', () => {
+    expect(all.reduce((a, p) => a + p.ada, 0)).toBeCloseTo(approved, 0)
+    expect(all.every((p) => p.ada > 0)).toBe(true)
+    const g = flowGraph(all, {}, now, now)
+    expect(g.total).toBeCloseTo(approved, 0)
+    expect(g.outs.reduce((a, o) => a + o.value, 0)).toBeCloseTo(approved, 0)
+  })
+  it('counts ada milestones at face value and dollar milestones at the rate the exchange gave', () => {
+    const adaOnly = all.filter((p) => p.milestone && !p.milestone.amount.USDM && !p.milestone.amount.USDCx)
+    const ratio = (p: (typeof all)[number]) => p.ada / (p.milestone!.amount.ADA ?? 0)
+    // Never more than face value. Less only where a request's milestones add up to more than was approved.
+    for (const p of adaOnly) expect(ratio(p)).toBeLessThanOrEqual(1.000001)
+    expect(adaOnly.filter((p) => ratio(p) > 0.999).length / adaOnly.length).toBeGreaterThan(0.9)
+    // Ada per dollar implied by each exchange stays in a believable range.
+    for (const p of all.filter((x) => x.milestone?.amount.USDCx || x.milestone?.amount.USDM)) {
+      const dollars = (p.milestone!.amount.USDM ?? 0) + (p.milestone!.amount.USDCx ?? 0)
+      const rate = dollars / (p.ada - (p.milestone!.amount.ADA ?? 0))
+      expect(rate, p.project!.label).toBeGreaterThan(0.05)
+      expect(rate, p.project!.label).toBeLessThan(2)
+    }
+  })
+  it('replays history: nothing before the first vote, and approvals only ever grow', () => {
+    const first = Math.min(...all.map((p) => p.approvedAt))
+    expect(flowGraph(all, {}, first - 86_400_000, now).total).toBe(0)
+    let last = 0
+    for (let t = first; t <= now; t += 30 * 86_400_000) {
+      const g = flowGraph(all, {}, t, now)
+      expect(g.total).toBeGreaterThanOrEqual(last)
+      last = g.total
+    }
+    // A payment only counts once its date has passed.
+    const paid = all.find((p) => p.milestone?.paidAt)!
+    expect(outcomeAt(paid, paid.milestone!.paidAt! - 1, now)).not.toMatch(/^paid/)
+    expect(outcomeAt(paid, paid.milestone!.paidAt!, now)).toMatch(/^paid/)
+  })
+  it('narrows to a recipient, then a project, and keeps the totals consistent', () => {
+    const top = flowGraph(all, {}, now, now)
+    const node = top.mids.find((m) => m.drill?.who && all.some((p) => p.who === m.drill!.who && p.project))!
+    const who = flowGraph(all, node.drill!, now, now)
+    expect(who.level).toBe('who')
+    expect(who.total).toBeCloseTo(node.value, 0)
+    const proj = who.mids.find((m) => m.drill?.project)!
+    const one = flowGraph(all, proj.drill!, now, now)
+    expect(one.level).toBe('project')
+    expect(one.total).toBeCloseTo(proj.value, 0)
+    expect(one.mids.every((m) => m.href)).toBe(true)
+    const held = flowGraph(all, { only: 'paused' }, now, now)
+    expect(held.outs.map((o) => o.id)).toEqual(['paused'])
   })
 })

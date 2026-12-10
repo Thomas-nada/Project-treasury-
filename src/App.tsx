@@ -76,7 +76,7 @@ export function App() {
             : section === 'requests' ? <Actions params={params} setParams={setParams} />
             : section === 'money' ? <Money />
             : section === 'method' ? <Method />
-            : <Overview unit={unit} setUnit={(u) => setParams({ unit: u === 'USD' ? 'usd' : undefined })} onTrack={(q) => go('track', { q })} onRecipient={(vendor) => go('projects', { vendor })} />}
+            : <Overview unit={unit} setUnit={(u) => setParams({ unit: u === 'USD' ? 'usd' : undefined })} onTrack={(q) => go('track', { q })} onRecipient={(vendor) => go('projects', { vendor })} params={params} setParams={setParams} />}
         </main>
         <footer className="foot">
           <span>Sources: Koios, treasury milestone contracts API. <a href="#method">How to read this, and its limits</a></span>

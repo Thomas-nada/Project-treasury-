@@ -1,8 +1,10 @@
 import { useMemo } from 'react'
 import { ActivityList } from '../components/ActivityList'
 import { LineChart } from '../components/LineChart'
+import { MoneyMap } from '../components/MoneyMap'
 import { Legend, SegBar, Tile, UnitToggle } from '../components/ui'
 import { allActivity } from '../lib/activity'
+import type { Patch } from '../lib/url'
 import { fmtAda, fmtAmount, fmtDate, fmtUnit, pct } from '../lib/format'
 import {
   BUCKETS, BUCKET_LABEL, addAmount, inUnit, medianPayoutLagDays, projectSlug, realProjects, recipients, reconcile, treasuryReturns, scheduleSeries, snapshot, summarize, treasuryFlow,
@@ -36,7 +38,7 @@ function WatchList({ title, blurb, items, why }: { title: string; blurb: string;
   )
 }
 
-export function Overview({ unit, setUnit, onRecipient, onTrack }: { unit: Unit; setUnit: (u: Unit) => void; onRecipient: (name: string) => void; onTrack: (query: string) => void }) {
+export function Overview({ unit, setUnit, onRecipient, onTrack, params, setParams }: { unit: Unit; setUnit: (u: Unit) => void; onRecipient: (name: string) => void; onTrack: (query: string) => void; params: Record<string, string>; setParams: (p: Patch) => void }) {
   const now = snapshot.generatedAt
   const price = snapshot.adaUsd
   const projects = useMemo(() => realProjects(snapshot), [])
@@ -99,6 +101,16 @@ export function Overview({ unit, setUnit, onRecipient, onTrack }: { unit: Unit; 
           <button type="submit">Track</button>
         </form>
       </header>
+
+      <section className="section" aria-label="Where every approved ada is">
+        <div className="section-head">
+          <div>
+            <h2>Follow the money</h2>
+            <p className="muted">Every ada the votes approved, from the treasury to who it was approved for and where it stands. Drag the date back to watch it happen.</p>
+          </div>
+        </div>
+        <MoneyMap params={params} setParams={setParams} />
+      </section>
 
       <section className="section" aria-label="The short version">
         <ol className="gist">

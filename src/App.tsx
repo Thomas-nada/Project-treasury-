@@ -68,7 +68,7 @@ export function App() {
               </a>
             ))}
           </nav>
-          <div className="stamp">Public records as of {fmtDate(snapshot.generatedAt)}. An independent view, not an official Intersect or Cardano Foundation product.</div>
+          <div className="stamp">Public records as of {fmtDate(snapshot.generatedAt)}.</div>
         </header>
         {age > STALE_AFTER_MS && (
           <div className="stale" role="status">

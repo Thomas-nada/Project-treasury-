@@ -3435,6 +3435,18 @@
    "assured": 1792022400000
   }
  },
+ "ipfs://bafybeianm3etkjsnextdfmo4jfohiasbxgyci6nf5wjjmqn3mbfec2d23i": {
+  "status": "ok",
+  "kind": "pdf",
+  "pages": 97,
+  "words": 6911,
+  "form": {
+   "criteriaMet": "1. The Observe script type is added to Plutus V4 ○ Completion Statement: i. “Observe script type” is now called the “Guarding” script purpose. It has been added to Plutus V4’s script context, in data ○ types “ScriptPurpose” and “ScriptInfo”. Evidence: i. plutus/plutus-ledger-api/src/PlutusLedgerApi/V4/Contexts.hs at master · IntersectMBO/plutus ii. plutus/plutus-ledger- api/src/PlutusLedgerApi/V4/Data/Contexts.hs at master · IntersectMBO/plutus 2. Plutus V4 is added in plutus-ledger-api as a new ledger language version, with associated ScriptContext, and APIs for creating evaluation contexts.",
+   "quality": "● ● Observe script type: the logic for constructing and running guarding scripts, as well as the corresponding tests, live in the cardano-ledger repo. Plutus V4: tests have been written for verifying the encoding of ScriptContexts as Data objects, as well as the correctness of the helper functions.",
+   "summary": "Why is this important? Each ledger era requires a new Plutus ledger language version. For Dijkstra era, the corresponding Plutus ledger language version is Plutus V4. Adding V4, along with the new Guarding script purpose, is the prerequisite for contracts interacting with the new Dijkstra-era capabilities such as nested transactions. What does this mean for the community? Developers get a new script version to target, with an updated script context, plus a script purpose that runs once per transaction as a general-purpose guard rather than being tied to a specific input or token. Existing V1–V3 scripts are unaffected. What have we delivered? The Guarding script purpose in Plutus V4's script context; Plutus V4 registered in plutus-ledger-api as a new ledger language version with its ScriptContext. What happens next? Plutus V4 will be integrated with cardano-ledger and the node.",
+   "name": "MS14.6 – CIP-0112: Observe script type MS14.9 – Introduce Plutus V4 as a new Plutus ledger language version"
+  }
+ },
  "ipfs://bafybeiarhbyqrgaojup4dwv577zxva25tpin5exdpxwmfwwvnwdajgwzpa": {
   "status": "ok",
   "kind": "pdf",

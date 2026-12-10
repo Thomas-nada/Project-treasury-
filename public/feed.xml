@@ -3,8 +3,22 @@
   <title>Cardano Treasury Tracker: latest</title>
   <subtitle>Payments, delivery reports, votes, holds and returns of Cardano treasury money.</subtitle>
   <id>urn:treasury-tracker:feed</id>
-  <updated>2026-12-10T10:30:25.162Z</updated>
+  <updated>2026-12-10T21:02:36.043Z</updated>
   <link href="https://thomas-nada.github.io/Project-treasury-/"/>
+  <entry>
+    <id>urn:treasury-tracker:reported:UTXO-EC-0002-25-05:MS-9:1796923342000</id>
+    <title>Report filed: Input Output Engineering Core Development Proposal (5of6)</title>
+    <updated>2026-12-10T17:22:22.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Delivery report filed: MS14.9 - Plutus Core: Introduce Plutus V4 as a new Plutus ledger language version · MS14.6 &amp; MS14.9_ MAF</summary>
+  </entry>
+  <entry>
+    <id>urn:treasury-tracker:reported:UTXO-EC-0002-25-05:MS-6:1796921019000</id>
+    <title>Report filed: Input Output Engineering Core Development Proposal (5of6)</title>
+    <updated>2026-12-10T16:43:39.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Delivery report filed: MS14.6 - Plutus Core: CIP-0112: Observe script type · MS14.6 &amp; MS14.9_ MAF</summary>
+  </entry>
   <entry>
     <id>urn:treasury-tracker:reported:CTW-26-0004:m-3:1796889092000</id>
     <title>Report filed: IO: Cardano Maintenance &amp; Support</title>
@@ -94,7 +108,7 @@
     <title>Report filed: OSC - Maintainer Retainer, Tooling Sustainability, Security Incident Management Programs</title>
     <updated>2026-12-04T08:56:07.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Delivery report filed: Milestone 14: 2.4 - 5 Tooling Sustainability Projects / 2.3 - Selection Process · EC-0013(2)-25_OSC_Tooling_Sustainability_MAF_2.4_Fully_Signed</summary>
+    <summary>Delivery report filed: Milestone 14: 2.3 - Selection Process / 2.4 - 5 Tooling Sustainability Projects · EC-0013(2)-25_OSC_Tooling_Sustainability_MAF_2.4_Fully_Signed</summary>
   </entry>
   <entry>
     <id>urn:treasury-tracker:reported:EC-0013(1,2,7)-25:m-2:1796374269000</id>
@@ -690,19 +704,5 @@
     <updated>2026-11-03T18:11:22.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
     <summary>Paid: Not labelled</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:paid:2c48c0304edf504ce2fd0806ff88c7fc45eaa360637ced8900120331eb2e1097:m-0:1793622986000</id>
-    <title>Paid ₳409K: Tx3 by TxPipe: Open API Layer for Cardano&apos;s dApp Protocols</title>
-    <updated>2026-11-02T12:36:26.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Paid: M1.1 - Foundations (Months 1 to 2)</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:reported:EG-0001-25:m-15:1793618170000</id>
-    <title>Report filed: AdaStat.net Cardano blockchain explorer (1 of 2)</title>
-    <updated>2026-11-02T11:16:10.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Delivery report filed: Milestone 15: October 2026 Maintenance · AdaStat – October 2026 MAF – EG-0001-25</summary>
   </entry>
 </feed>

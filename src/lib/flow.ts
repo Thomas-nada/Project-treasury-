@@ -10,7 +10,8 @@
 import { projectSlug, realProjects, snapshot, type Milestone, type Project, type Proposal, type Snapshot } from './model'
 import { entityRoute } from './track'
 
-export const OUTCOMES = ['paidEvidence', 'paidNoEvidence', 'claimable', 'paused', 'scheduled', 'cancelled', 'returned', 'none', 'other'] as const
+// In the order they are drawn, top to bottom.
+export const OUTCOMES = ['paidEvidence', 'paidNoEvidence', 'claimable', 'paused', 'scheduled', 'cancelled', 'returned', 'other', 'none'] as const
 export type Outcome = (typeof OUTCOMES)[number]
 
 export const OUTCOME_LABEL: Record<Outcome, string> = {
@@ -133,6 +134,8 @@ export interface View { who?: string; project?: string; only?: Outcome }
 export interface MidNode {
   key: string; label: string; value: number; finalValue: number
   byOutcome: Partial<Record<Outcome, number>>
+  /** The same split as it stands today, whatever date is shown. */
+  byFinal: Partial<Record<Outcome, number>>
   /** What selecting it does: narrow the map, or leave for a page. */
   drill?: View; href?: string
   /** For a folded node: how many things it stands for. */
@@ -170,8 +173,11 @@ export function flowGraph(all: Piece[], view: View, t: number, now: number): Flo
   const nodes = new Map<string, MidNode & { order: number }>()
   for (const p of scoped) {
     const key = keyOf(p)
-    const n = nodes.get(key) ?? nodes.set(key, { key, ...describe(p), value: 0, finalValue: 0, byOutcome: {}, order: p.milestone ? p.milestone.due : Infinity }).get(key)!
-    if (!view.only || p.final === view.only) n.finalValue += p.ada
+    const n = nodes.get(key) ?? nodes.set(key, { key, ...describe(p), value: 0, finalValue: 0, byOutcome: {}, byFinal: {}, order: p.milestone ? p.milestone.due : Infinity }).get(key)!
+    if (!view.only || p.final === view.only) {
+      n.finalValue += p.ada
+      n.byFinal[p.final] = (n.byFinal[p.final] ?? 0) + p.ada
+    }
     const o = outcomeAt(p, t, now)
     if (o && (!view.only || o === view.only)) {
       n.value += p.ada
@@ -183,7 +189,7 @@ export function flowGraph(all: Piece[], view: View, t: number, now: number): Flo
   const cap = CAP[level]
   if (list.length > cap) {
     const rest = list.slice(cap - 1)
-    const fold: MidNode & { order: number } = { key: '__rest', label: '', value: 0, finalValue: 0, byOutcome: {}, order: Infinity, folded: rest.length }
+    const fold: MidNode & { order: number } = { key: '__rest', label: '', value: 0, finalValue: 0, byOutcome: {}, byFinal: {}, order: Infinity, folded: rest.length }
     for (const n of rest) {
       fold.value += n.value
       fold.finalValue += n.finalValue
@@ -192,6 +198,12 @@ export function flowGraph(all: Piece[], view: View, t: number, now: number): Flo
     list = [...list.slice(0, cap - 1), fold]
   }
   if (level === 'project') list.sort((a, b) => a.order - b.order)
+  else {
+    // Money without milestones goes to the bottom, next to its own outcome, so its ribbons run
+    // straight across and do not cut through everyone else's. The folded node sits just above it.
+    const rank = (n: MidNode) => (n.finalValue > 0 && (n.byFinal.none ?? 0) >= n.finalValue * 0.999 ? 2 : n.folded ? 1 : 0)
+    list.sort((a, b) => rank(a) - rank(b))
+  }
   const noun = level === 'all' ? 'recipient' : level === 'who' ? 'project' : 'milestone'
   for (const n of list) if (n.folded) n.label = `${n.folded} smaller ${noun}s`
 

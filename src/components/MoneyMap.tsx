@@ -7,7 +7,7 @@ import { useTip, useWidth } from './ui'
 
 const DAY = 86_400_000
 const NODE = 12        // width of a node bar
-const GAP = 5          // space between nodes in a column
+const GAP = 7          // space between nodes in a column
 const LABEL = 17       // least height a node's slot gets, so its label fits
 const PLAY_MS = 16_000 // length of a full replay
 
@@ -120,12 +120,14 @@ export function MoneyMap({ params, setParams }: { params: Record<string, string>
       const v = m.byOutcome[o.id] ?? 0
       if (!v) return []
       const h = v * scale
+      // A strand thinner than a pixel is only noise among the others. It appears when its recipient or outcome is pointed at.
+      const faint = h < 1.2 && hot !== 'm:' + m.key && hot !== 'o:' + o.id
       const squeezeOut = out.slots[j].h / (o.value * scale)
       const a0 = from
       from += h * squeeze
       const a1 = out.slots[j].y + used[j]
       used[j] += h * squeezeOut
-      return [{ m, o: o.id, v, d: ribbon(x1 + NODE, a0, from, x2, a1, out.slots[j].y + used[j]) }]
+      return faint ? [] : [{ m, o: o.id, v, d: ribbon(x1 + NODE, a0, from, x2, a1, out.slots[j].y + used[j]) }]
     })
   })
 
@@ -207,7 +209,7 @@ export function MoneyMap({ params, setParams }: { params: Record<string, string>
               {!narrow && inbound.map(({ m, d }) => <path key={m.key} d={d} fill="var(--c-sched)" opacity={lit(m.key, null) ? 0.55 : 0.15} />)}
               {outbound.map(({ m, o, v, d }) => (
                 <path
-                  key={m.key + o} d={d} fill={COLOR[o]} opacity={lit(m.key, o) ? (hot ? 0.9 : 0.62) : 0.1}
+                  key={m.key + o} d={d} fill={COLOR[o]} opacity={lit(m.key, o) ? (hot ? 0.9 : 0.6) : 0.07}
                   onMouseEnter={() => setHot('m:' + m.key)} onMouseLeave={() => { setHot(null); hide() }}
                   onMouseMove={bind(<><b>{m.label}</b><div className="row"><span>{OUTCOME_LABEL[o]}</span><span>{fmtAda(v)}</span></div></>).onMouseMove}
                 />

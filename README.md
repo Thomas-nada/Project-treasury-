@@ -9,6 +9,12 @@ has public evidence of delivery.
 - **Overview**: approved withdrawals against the treasury balance, milestone money by
   state, schedule against actual payouts, milestones that need a closer look, and the
   largest recipients.
+The site has four sections: Overview, Latest, Explore and How this works. Explore holds
+Recipients, Projects, Funding requests, Other money and Search (the old Track page).
+
+- **Following**: a Follow button on every recipient, project and request. What you follow is
+  listed under Latest, with entries that are new since your last visit marked. It is kept in
+  the browser only.
 - **Latest**: every payment, delivery report, vote, hold, cancellation and return in date
   order, with filters. Also written to `feed.xml` for feed readers.
 - **Track**: type a recipient, project or funding request to see its whole money trail

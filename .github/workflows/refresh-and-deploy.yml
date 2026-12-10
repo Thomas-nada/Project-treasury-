@@ -19,6 +19,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      pages: ${{ steps.pages.outcome }}
     steps:
       # Always build main, whichever branch the schedule happens to run from.
       - uses: actions/checkout@v4
@@ -29,8 +31,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # While Pages is switched off for the repository this step fails. The data is still refreshed,
+      # tested and committed; only the deploy is skipped.
       - id: pages
+        continue-on-error: true
         uses: actions/configure-pages@v5
+      - if: steps.pages.outcome != 'success'
+        run: echo "::warning::GitHub Pages is not enabled for this repository, so nothing is deployed"
       # pdftotext, for reading the delivery reports.
       - run: sudo apt-get update && sudo apt-get install -y poppler-utils
       # Fall back to the committed snapshot if a public API is down.
@@ -57,12 +64,14 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/data public/data public/feed.xml
           git diff --cached --quiet || (git commit -m "Refresh data" && git push origin HEAD:main)
-      - uses: actions/upload-pages-artifact@v3
+      - if: steps.pages.outcome == 'success'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
     needs: build
+    if: needs.build.outputs.pages == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

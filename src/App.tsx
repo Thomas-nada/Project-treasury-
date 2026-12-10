@@ -1,28 +1,31 @@
 import { useEffect, useMemo } from 'react'
+import { EXPLORE, ExploreTabs } from './components/ExploreTabs'
 import { TipProvider } from './components/ui'
+import { allActivity } from './lib/activity'
+import { lastSeen } from './lib/follow'
 import { fmtDate } from './lib/format'
 import { projectSlug, snapshot, type Unit } from './lib/model'
 import { STALE_AFTER_MS, correctionsHref } from './lib/site'
-import { entityTitle, resolveEntity } from './lib/track'
+import { entityRoute, entityTitle, resolveEntity } from './lib/track'
 import { go, useLoc } from './lib/url'
 import { Actions } from './pages/Actions'
 import { Latest } from './pages/Latest'
 import { Method } from './pages/Method'
 import { Money } from './pages/Money'
 import { Overview } from './pages/Overview'
+import { Recipients } from './pages/Recipients'
 import { ProjectDetail } from './pages/ProjectDetail'
 import { Projects, defaultFilters, type ProjectFilters } from './pages/Projects'
 import { Track, TrailPage } from './pages/Track'
 
+// Four places. Everything you can look up (recipients, projects, requests, other money, search) is under Explore.
 const NAV = [
-  ['overview', 'Overview'],
-  ['latest', 'Latest'],
-  ['track', 'Track'],
-  ['projects', 'Projects'],
-  ['requests', 'Funding requests'],
-  ['money', 'Other money'],
-  ['method', 'Method'],
+  ['overview', 'Overview', 'overview'],
+  ['latest', 'Latest', 'latest'],
+  ['explore', 'Explore', 'recipients'],
+  ['method', 'How this works', 'method'],
 ] as const
+const PAGE_TITLE: Record<string, string> = { latest: 'Latest', method: 'How this works', recipients: 'Recipients', projects: 'Projects', requests: 'Funding requests', money: 'Other money', track: 'Search' }
 
 const SITE = 'Cardano Treasury Tracker'
 
@@ -32,9 +35,13 @@ export function App() {
 
   const project = bySlug.get(route)
   const tracked = useMemo(() => resolveEntity(route), [route])
-  const section = tracked ? 'track' : project ? 'projects' : NAV.some(([id]) => id === route) ? route : 'overview'
+  const page = tracked ? 'track' : project ? 'projects' : route === 'explore' ? 'recipients' : route in PAGE_TITLE ? route : 'overview'
+  const exploring = EXPLORE.some(([id]) => id === page)
+  const section = exploring ? 'explore' : page
+  // How many entries are newer than the records this browser saw last time.
+  const fresh = useMemo(() => (lastSeen ? allActivity().filter((e) => e.date > lastSeen! && e.date <= snapshot.generatedAt).length : 0), [])
 
-  const heading = tracked ? entityTitle(tracked) : project ? project.label : section === 'overview' ? '' : NAV.find(([id]) => id === section)![1]
+  const heading = tracked ? entityTitle(tracked) : project ? project.label : page === 'overview' ? '' : PAGE_TITLE[page]
   useEffect(() => { document.title = heading ? `${heading} · ${SITE}` : SITE }, [heading])
 
   // Filters are read from the address, so a filtered view can be shared as a link.
@@ -55,8 +62,10 @@ export function App() {
         <header className="topbar">
           <a className="brand" href="#overview"><b>₳</b> {SITE}</a>
           <nav className="nav" aria-label="Sections">
-            {NAV.map(([id, label]) => (
-              <a key={id} href={'#' + id} aria-current={section === id ? 'page' : undefined}>{label}</a>
+            {NAV.map(([id, label, to]) => (
+              <a key={id} href={'#' + to} aria-current={section === id ? 'page' : undefined}>
+                {label}{id === 'latest' && fresh > 0 && <span className="nav-new" title={`${fresh} new since your last visit`}>{fresh > 99 ? '99+' : fresh}</span>}
+              </a>
             ))}
           </nav>
           <div className="stamp">Public records as of {fmtDate(snapshot.generatedAt)}. An independent view, not an official Intersect or Cardano Foundation product.</div>
@@ -68,15 +77,17 @@ export function App() {
           </div>
         )}
         <main>
+          {exploring && !tracked && !project && <ExploreTabs current={page} />}
           {tracked ? <TrailPage entity={tracked} />
             : project ? <ProjectDetail project={project} />
-            : section === 'latest' ? <Latest params={params} setParams={setParams} />
-            : section === 'track' ? <Track query={params.q ?? ''} setQuery={(q) => setParams({ q })} />
-            : section === 'projects' ? <Projects filters={filters} setFilters={setFilters} />
-            : section === 'requests' ? <Actions params={params} setParams={setParams} />
-            : section === 'money' ? <Money />
-            : section === 'method' ? <Method />
-            : <Overview unit={unit} setUnit={(u) => setParams({ unit: u === 'USD' ? 'usd' : undefined })} onTrack={(q) => go('track', { q })} onRecipient={(vendor) => go('projects', { vendor })} params={params} setParams={setParams} />}
+            : page === 'latest' ? <Latest params={params} setParams={setParams} />
+            : page === 'recipients' ? <Recipients params={params} setParams={setParams} />
+            : page === 'track' ? <Track query={params.q ?? ''} setQuery={(q) => setParams({ q })} />
+            : page === 'projects' ? <Projects filters={filters} setFilters={setFilters} />
+            : page === 'requests' ? <Actions params={params} setParams={setParams} />
+            : page === 'money' ? <Money />
+            : page === 'method' ? <Method />
+            : <Overview unit={unit} setUnit={(u) => setParams({ unit: u === 'USD' ? 'usd' : undefined })} onTrack={(q) => go('track', { q })} onRecipient={(name) => go(entityRoute({ kind: 'recipient', name }))} params={params} setParams={setParams} />}
         </main>
         <footer className="foot">
           <span>Sources: Koios, treasury milestone contracts API. <a href="#method">How to read this, and its limits</a></span>

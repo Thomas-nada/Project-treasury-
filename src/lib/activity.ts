@@ -10,7 +10,7 @@ export type ActivityKind =
 
 export interface Activity {
   date: number; kind: ActivityKind; title: string; subject?: string; detail?: string; amount?: Amount
-  tx?: string; project?: string; proposal?: string; recipient?: string
+  tx?: string; project?: string; milestone?: string; proposal?: string; recipient?: string
   /** True when the date is the refresh that noticed the change, not the change itself. */
   seen?: boolean
 }

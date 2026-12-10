@@ -4,6 +4,8 @@ import { LineChart } from '../components/LineChart'
 import { MoneyMap } from '../components/MoneyMap'
 import { Legend, SegBar, Tile, UnitToggle } from '../components/ui'
 import { allActivity } from '../lib/activity'
+import { flowGraph, pieces } from '../lib/flow'
+import { lastSeen } from '../lib/follow'
 import type { Patch } from '../lib/url'
 import { fmtAda, fmtAmount, fmtDate, fmtUnit, pct } from '../lib/format'
 import {
@@ -81,6 +83,14 @@ export function Overview({ unit, setUnit, onRecipient, onTrack, params, setParam
     }
   }, [projects])
 
+  // Where all the approved ada stands, counted the way the map counts it.
+  const stand = useMemo(() => {
+    const o = Object.fromEntries(flowGraph(pieces(), {}, now, now).outs.map((x) => [x.id, x.value])) as Record<string, number>
+    const v = (k: string) => o[k] ?? 0
+    return { total: Object.values(o).reduce((a, x) => a + x, 0) || 1, paid: v('paidEvidence') + v('paidNoEvidence'), coming: v('claimable') + v('paused') + v('scheduled'), held: v('paused'), none: v('none') }
+  }, [now])
+  const seenBefore = lastSeen !== null
+
   const paidCount = sum.buckets.paidEvidence.count + sum.buckets.paidNoEvidence.count
   const liveCount = sum.count - sum.buckets.cancelled.count
   const unlockedNow = series.find((p) => p.t === now)
@@ -102,17 +112,13 @@ export function Overview({ unit, setUnit, onRecipient, onTrack, params, setParam
         </form>
       </header>
 
-      <section className="section" aria-label="Where every approved ada is">
-        <div className="section-head">
-          <div>
-            <h2>Follow the money</h2>
-            <p className="muted">Every ada the votes approved, from the treasury to who it was approved for and where it stands. Drag the date back to watch it happen.</p>
-          </div>
-        </div>
-        <MoneyMap params={params} setParams={setParams} />
-      </section>
-
       <section className="section" aria-label="The short version">
+        <p className="verdict">
+          <b>The short answer.</b> Of the {fmtAda(stand.total)} approved so far, {pct(stand.paid / stand.total)} has been paid out and {pct(stand.coming / stand.total)} is
+          still to come. {pct(gist.paid ? gist.reported / gist.paid : 0)} of the payments made link a public delivery report.
+          {stand.held > 0 && <> {fmtAda(stand.held)} is on hold.</>}
+          {stand.none > 0 && <> {fmtAda(stand.none)} was approved without milestones, so this site cannot follow it stage by stage.</>}
+        </p>
         <ol className="gist">
           <li className="card">
             <span className="gist-step">1 · The fund</span>
@@ -139,7 +145,7 @@ export function Overview({ unit, setUnit, onRecipient, onTrack, params, setParam
             <span className="gist-note">{gist.reported} of {gist.paid} payments link a public document</span>
           </li>
         </ol>
-        <details className="card terms">
+        <details className="card terms" open={!seenBefore}>
           <summary>New to this? Six terms that explain the rest of the page</summary>
           <dl>
             <div><dt>Ada (₳)</dt><dd>Cardano's currency.{price ? ` One ada is worth about $${price.toFixed(2)} today.` : ''}</dd></div>
@@ -150,6 +156,16 @@ export function Overview({ unit, setUnit, onRecipient, onTrack, params, setParam
             <div><dt>On hold</dt><dd>The reviewers have paused a payment, usually because a report or acceptance form is missing.</dd></div>
           </dl>
         </details>
+      </section>
+
+      <section className="section" aria-label="Where every approved ada is">
+        <div className="section-head">
+          <div>
+            <h2>Follow the money</h2>
+            <p className="muted">Every ada the votes approved, from the treasury to who it was approved for and where it stands. Select any name to look inside it, or drag the date back to watch it happen.</p>
+          </div>
+        </div>
+        <MoneyMap params={params} setParams={setParams} />
       </section>
 
       <section className="section">
@@ -349,7 +365,7 @@ export function Overview({ unit, setUnit, onRecipient, onTrack, params, setParam
           <div className="rank">
             {top.map((r) => (
               <div className="rank-row" key={r.name}>
-                <button type="button" className="name linkish" title={`See projects for ${r.name}`} onClick={() => onRecipient(r.name)}>{r.name}</button>
+                <button type="button" className="name linkish" title={`See everything about ${r.name}`} onClick={() => onRecipient(r.name)}>{r.name}</button>
                 <SegBar summary={r.summary} fmt={fmt} height={14} scale={r.summary.total / maxTotal} />
                 <span className="val">{fmt(r.summary.total)}</span>
               </div>

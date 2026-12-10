@@ -1,4 +1,7 @@
+import { FollowButton } from '../components/Follow'
 import { ReportView, useReports } from '../components/Report'
+import { followKey } from '../lib/follow'
+import { entityRoute } from '../lib/track'
 import { Ext, Legend, Pill, SegBar, Tile, statusColor } from '../components/ui'
 import { fmtAda, fmtAmount, fmtDate, fmtUnit, govActionUrl, pct, safeUrl, txUrl } from '../lib/format'
 import { adaEquivalent, projectCycle, projectState, projectTotal, snapshot, summarize, type Milestone, type Project } from '../lib/model'
@@ -69,8 +72,9 @@ export function ProjectDetail({ project: p }: { project: Project }) {
         <a className="crumbs" href="#projects">← All projects</a>
         <h1>{p.label}</h1>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+          <FollowButton what="project" id={followKey.project(p.id)} />
           <StatePill state={projectState(p)} />
-          <span className="muted">{p.vendor} · {projectCycle(p)} budget · <span className="mono">{p.id}</span></span>
+          <span className="muted"><a href={'#' + entityRoute({ kind: 'recipient', name: p.vendor })}>{p.vendor}</a> · {projectCycle(p)} budget · <span className="mono">{p.id}</span></span>
         </div>
         {p.description && <p className="prose muted">{p.description}</p>}
       </header>

@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
 import { ReportView, useReports } from '../components/Report'
+import { FollowButton } from '../components/Follow'
 import { VoteCard } from '../components/Votes'
+import { followKey } from '../lib/follow'
 import { Ext, Tile, statusColor } from '../components/ui'
 import { fmtAda, fmtAmount, fmtDate, govActionUrl, safeUrl, txUrl } from '../lib/format'
 import { projectSlug, type Amount, type Milestone } from '../lib/model'
@@ -130,9 +132,10 @@ export function TrailPage({ entity }: { entity: Entity }) {
   return (
     <div className="page">
       <div className="detail-head">
-        <div className="crumbs"><a href="#track">← Track something else</a></div>
+        <div className="crumbs"><a href={entity.kind === 'recipient' ? '#recipients' : entity.kind === 'project' ? '#projects' : '#requests'}>← {entity.kind === 'recipient' ? 'All recipients' : entity.kind === 'project' ? 'All projects' : 'All funding requests'}</a></div>
         <h1>{entityTitle(entity)}</h1>
         <p className="muted">
+          <FollowButton what={kindLabel.toLowerCase()} id={entity.kind === 'recipient' ? followKey.recipient(entity.name) : entity.kind === 'project' ? followKey.project(entity.project.id) : followKey.request(entity.proposal.id)} />{' '}
           {kindLabel}
           {entity.kind === 'project' && <> · {entity.project.vendor} · <a href={'#' + projectSlug(entity.project)}>Milestone details</a></>}
           {entity.kind === 'recipient' && <> · {t.projects.length} project{t.projects.length === 1 ? '' : 's'}</>}

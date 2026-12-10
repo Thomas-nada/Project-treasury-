@@ -4,6 +4,10 @@ import { fmtAmount, safeUrl } from '../src/lib/format'
 import reports from '../src/data/reports.json'
 import { entityRoute, lookup, promise, resolveEntity, trailFor } from '../src/lib/track'
 import { cleanTitle, matchProposals, similarity, vendorNames } from '../scripts/lib/normalize.mjs'
+import { diffSnapshots, mergeChanges } from '../scripts/lib/changes.mjs'
+import { atomFeed } from '../scripts/lib/activity.mjs'
+import { GROUPS, activityOf } from '../src/lib/activity'
+import { buildHash, parseHash } from '../src/lib/url'
 
 const m = (over: Partial<Milestone>): Milestone => ({
   id: 'MS', n: 1, title: 't', description: '', acceptance: '', requiresEvidence: true, due: 1000, status: 'scheduled',
@@ -186,5 +190,79 @@ describe('delivery report extracts', () => {
   })
   it('keeps no signature blocks', () => {
     expect(JSON.stringify(reports)).not.toMatch(/Assurer Signature|Docusign Envelope/)
+  })
+})
+
+describe('votes', () => {
+  it('has a tally for every request, in line with its outcome', () => {
+    for (const r of snapshot.proposals) expect(r.votes, r.title).toBeTruthy()
+    // An approved request reached the DRep threshold. Koios rounds to two decimals.
+    for (const r of snapshot.proposals.filter((x) => x.status === 'enacted')) expect(r.votes!.drep.yesPct, r.title).toBeGreaterThanOrEqual(66.9)
+  })
+})
+
+describe('what changed between two refreshes', () => {
+  const project = (ms: Milestone[]): Project => ({ id: 'P-1', instance: 'i', label: 'Project', vendor: 'V', description: '', isTest: false, proposals: [], milestones: ms })
+  const snap = (ms: Milestone[], t = 5000) => ({ generatedAt: t, projects: [project(ms)] })
+  const kinds = (a: Milestone[], b: Milestone[]) => diffSnapshots(snap(a), snap(b)).map((c: { kind: string }) => c.kind)
+  it('notices a hold, with its reason, and its lifting', () => {
+    const held = diffSnapshots(snap([m({})]), snap([m({ status: 'paused', pauseReason: 'Form missing' })]))
+    expect(held).toMatchObject([{ kind: 'paused', project: 'P-1', milestone: 'MS', reason: 'Form missing', date: 5000 }])
+    expect(kinds([m({ status: 'paused' })], [m({ status: 'claimable' })])).toEqual(['resumed'])
+    // A payment or cancellation has its own dated record, so it is not logged twice.
+    expect(kinds([m({ status: 'paused' })], [m({ status: 'paid' })])).toEqual([])
+  })
+  it('notices a moved date, a changed amount and a new project', () => {
+    expect(kinds([m({ due: 0 })], [m({ due: 10 * 86_400_000 })])).toEqual(['rescheduled'])
+    expect(kinds([m({ due: 0 })], [m({ due: 3_600_000 })])).toEqual([])
+    expect(kinds([m({})], [m({ amount: { ADA: 250 } })])).toEqual(['resized'])
+    expect(kinds([m({})], [m({})])).toEqual([])
+    const added = diffSnapshots({ generatedAt: 1, projects: [project([])] }, { generatedAt: 2, projects: [project([]), { ...project([m({})]), id: 'P-2' }] })
+    expect(added).toMatchObject([{ kind: 'project_added', project: 'P-2', milestones: 1 }])
+    // Without an earlier snapshot there is nothing to compare, so nothing is claimed.
+    expect(diffSnapshots(null, snap([m({})]))).toEqual([])
+  })
+  it('keeps the log newest first without repeats', () => {
+    const one = diffSnapshots(snap([m({})]), snap([m({ status: 'paused' })], 100))
+    const again = mergeChanges(mergeChanges([], one), one)
+    expect(again).toHaveLength(1)
+    const later = diffSnapshots(snap([m({})]), snap([m({ status: 'paused' })], 200))
+    expect(mergeChanges(again, later).map((c: { date: number }) => c.date)).toEqual([200, 100])
+  })
+})
+
+describe('the latest list', () => {
+  const list = activityOf()
+  it('lists every milestone payment and every approval, newest first', () => {
+    const paid = snapshot.projects.filter((p) => !p.isTest).flatMap((p) => p.milestones).filter((x) => x.status === 'paid' && x.paidAt).length
+    expect(list.filter((e) => e.kind === 'paid' && e.project).length).toBe(paid)
+    expect(list.filter((e) => e.kind === 'approved').length).toBe(snapshot.proposals.filter((p) => p.status === 'enacted').length)
+    for (let i = 1; i < list.length; i++) expect(list[i - 1].date).toBeGreaterThanOrEqual(list[i].date)
+  })
+  it('puts every entry in exactly one filter group', () => {
+    for (const e of list) expect(GROUPS.filter((g) => g.kinds.includes(e.kind)), e.kind).toHaveLength(1)
+  })
+  it('shows a logged hold with its reason', () => {
+    const p = snapshot.projects.find((x) => !x.isTest && x.milestones.length)!
+    const withHold = activityOf(snapshot, [{ date: snapshot.generatedAt, kind: 'paused', project: p.id, milestone: p.milestones[0].id, title: 'M1', reason: 'Form missing' }])
+    expect(withHold[0]).toMatchObject({ kind: 'paused', seen: true, detail: 'Reason given by reviewers: Form missing' })
+  })
+  it('writes a well-formed feed with unique entry ids', () => {
+    const xml = atomFeed(list, { site: 'https://example.org/t/' })
+    const ids = [...xml.matchAll(/<entry>\s*<id>([^<]+)<\/id>/g)].map((x) => x[1])
+    expect(ids).toHaveLength(100)
+    expect(new Set(ids).size).toBe(100)
+    expect(xml).toContain('<link href="https://example.org/t/#latest"/>')
+    expect(xml).not.toMatch(/&(?!amp;|lt;|gt;|quot;|apos;)/)
+  })
+})
+
+describe('shareable addresses', () => {
+  it('round-trips a page and its filters', () => {
+    const hash = buildHash('projects', { vendor: 'Input Output', state: 'paused', q: '' })
+    expect(hash).toBe('#projects?vendor=Input+Output&state=paused')
+    expect(parseHash(hash)).toEqual({ route: 'projects', params: { vendor: 'Input Output', state: 'paused' } })
+    expect(parseHash('')).toEqual({ route: 'overview', params: {} })
+    expect(parseHash('#p-EC-0013-25')).toEqual({ route: 'p-EC-0013-25', params: {} })
   })
 })

@@ -242,7 +242,7 @@ function addressHits(q: string, s: Snapshot): Hit[] {
   if (requests.length > 12) hits.push({ title: `…and ${requests.length - 12} more funding requests use this address` })
   const sent = s.movements.filter((m) => m.toAddress === q)
   if (sent.length)
-    hits.push({ title: `Receives transfers out of the treasury contracts: ${sent[0].to}`, sub: `${sent.length} transfer${sent.length === 1 ? '' : 's'}, ${fmtAda(sent.reduce((a, m) => a + m.amount, 0))} in total. Listed on the overview under “Where the money in milestone contracts is now”.` })
+    hits.push({ title: `Receives transfers out of the treasury contracts: ${sent[0].to}`, sub: `${sent.length} transfer${sent.length === 1 ? '' : 's'}, ${fmtAda(sent.reduce((a, m) => a + m.amount, 0))} in total. Listed on the “Other money” page.` })
   return hits
 }
 

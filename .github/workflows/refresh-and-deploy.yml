@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # the daily run commits the refreshed data back to main
   pages: write
   id-token: write
 
@@ -20,16 +20,43 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      # Always build main, whichever branch the schedule happens to run from.
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+      - id: pages
+        uses: actions/configure-pages@v5
+      # pdftotext, for reading the delivery reports.
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
       # Fall back to the committed snapshot if a public API is down.
-      - run: npm run data || echo "::warning::Data refresh failed, deploying the committed snapshot"
+      # The site shows a notice by itself once the data is more than two days old.
+      - id: data
+        continue-on-error: true
+        run: npm run data
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+      - if: steps.data.outcome != 'success'
+        run: |
+          echo "::warning::Data refresh failed, deploying the committed snapshot"
+          git checkout -- src/data public
+      # Read any delivery report that is new since the last run. Links already read are skipped.
+      - if: steps.data.outcome == 'success'
+        run: npm run reports || echo "::warning::Could not read new delivery reports"
       - run: npm test
       - run: npm run build
+      # Keep the refreshed data in the repository, so the next run can tell what changed since this one.
+      # Only the scheduled and manual runs commit, so a push is never followed by a surprise commit.
+      - if: steps.data.outcome == 'success' && github.event_name != 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data public/data public/feed.xml
+          git diff --cached --quiet || (git commit -m "Refresh data" && git push origin HEAD:main)
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

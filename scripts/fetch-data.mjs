@@ -7,6 +7,8 @@
 import { writeFile, mkdir, readFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { activity, atomFeed } from './lib/activity.mjs'
+import { diffSnapshots, mergeChanges } from './lib/changes.mjs'
 import { matchProposals, vendorNames, milestoneTitle, cleanTitle, formTitle } from './lib/normalize.mjs'
 import { MILESTONE_NAMES, BUDGET_ENTRY_FEE, INDEPENDENT_CONTRACTS, KNOWN_ADDRESSES, NET_CHANGE_LIMITS, PROJECT_REPORTING, RECIPIENT_NAMES, REPORTING, TRACED_RETURNS } from './lib/sources.mjs'
 
@@ -14,6 +16,8 @@ const KOIOS = 'https://api.koios.rest/api/v1'
 const CONTRACTS = 'https://api.treasury.sundae.fi/graphql'
 const IPFS_GATEWAY = 'https://ipfs.blockfrost.dev/ipfs/'
 const CSV_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../public/data')
+const CHANGES = resolve(dirname(fileURLToPath(import.meta.url)), '../src/data/changes.json')
+const FEED = resolve(dirname(fileURLToPath(import.meta.url)), '../public/feed.xml')
 const OUT = resolve(dirname(fileURLToPath(import.meta.url)), '../src/data/snapshot.json')
 
 const SHELLEY_EPOCH = 208
@@ -392,6 +396,28 @@ async function main() {
     })
   }
 
+  // ---- how each request was voted on
+  const ada = (v) => Math.round(Number(v ?? 0) / 1e6)
+  let voteCursor = 0
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    while (voteCursor < proposals.length) {
+      const p = proposals[voteCursor++]
+      const rows = await getJson(`${KOIOS}/proposal_voting_summary?_proposal_id=${p.id}`, undefined, 3).catch(() => null)
+      const v = rows?.[0]
+      if (!v) continue
+      p.votes = {
+        drep: {
+          yes: v.drep_yes_votes_cast, no: v.drep_no_votes_cast, abstain: v.drep_abstain_votes_cast,
+          yesPct: Number(v.drep_yes_pct), yesAda: ada(v.drep_active_yes_vote_power), noAda: ada(v.drep_active_no_vote_power),
+          // Stake counted as "no" without a vote: DReps who did not vote, and stake set to always vote no confidence.
+          silentAda: Math.max(ada(v.drep_no_vote_power) - ada(v.drep_active_no_vote_power), 0),
+        },
+        committee: { yes: v.committee_yes_votes_cast, no: v.committee_no_votes_cast, abstain: v.committee_abstain_votes_cast, yesPct: Number(v.committee_yes_pct) },
+      }
+    }
+  }))
+  console.log(`vote tallies for ${proposals.filter((p) => p.votes).length}/${proposals.length} requests`)
+
   // ---- link governance actions to the contract projects they funded
   const links = matchProposals(proposals, projects.filter((p) => !p.isTest))
   for (const [projectId, proposalIds] of links) {
@@ -575,7 +601,16 @@ async function main() {
     if (name) { m.contractTitle = m.title; m.title = name; renamed++ }
   }
   console.log(`named ${renamed} milestones the contract only numbers`)
+  // What changed since the last refresh, for the things the records carry no date for.
+  const previous = await readFile(OUT, 'utf8').then(JSON.parse).catch(() => null)
+  const log = await readFile(CHANGES, 'utf8').then(JSON.parse).catch(() => [])
+  const fresh = diffSnapshots(previous, snapshot)
+  const changes = mergeChanges(log, fresh)
+  console.log(`${fresh.length} changes since the last refresh, ${changes.length} in the log`)
+  await writeFile(CHANGES, JSON.stringify(changes, null, 1) + '\n')
   await writeFile(OUT, JSON.stringify(snapshot))
+  await mkdir(dirname(FEED), { recursive: true })
+  await writeFile(FEED, atomFeed(activity(snapshot, changes), { site: process.env.SITE_URL ?? '', updated: snapshot.generatedAt }))
 
   // ---- plain CSV copies for anyone who wants the numbers in a spreadsheet
   const csv = (rows) => rows.map((r) => r.map((c) => (/[",\n]/.test(String(c ?? '')) ? `"${String(c).replace(/"/g, '""')}"` : (c ?? ''))).join(',')).join('\n') + '\n'

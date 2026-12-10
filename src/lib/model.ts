@@ -1,4 +1,5 @@
 import raw from '../data/snapshot.json'
+import rawChanges from '../data/changes.json'
 
 export type Asset = 'ADA' | 'USDM' | 'USDCx'
 export type Amount = Partial<Record<Asset, number>>
@@ -43,6 +44,11 @@ export interface Conversion { approvedAda: number; usd: number; date: number; tx
 /** Ada that left a contract other than as a milestone payment. */
 export interface Movement { instance: string; kind: 'custody' | 'transfer' | 'returned'; amount: number; date: number; tx: string; label: string; to: string; toAddress?: string; /** For returns: the project the money came from and the recorded reason. */ project?: string; reason?: string }
 export interface NetChangeLimit { label: string; fromEpoch: number; toEpoch: number; from: number; to: number; limit: number; used: number; count: number; note: string; actions: string[] }
+/** How a request was voted on. Stake figures are in ada. */
+export interface Votes {
+  drep: { yes: number; no: number; abstain: number; yesPct: number; yesAda: number; noAda: number; /** Counted as no without a vote being cast. */ silentAda: number }
+  committee: { yes: number; no: number; abstain: number; yesPct: number }
+}
 export type ProposalStatus = 'enacted' | 'ratified' | 'voting' | 'not_approved'
 export interface Proposal {
   id: string; txHash: string; index: number; title: string; abstract: string
@@ -52,6 +58,7 @@ export interface Proposal {
   /** Stake addresses the request withdraws to. */
   withdrawTo?: string[]
   reporting?: Reporting
+  votes?: Votes
 }
 export interface Instance { id: string; label: string; treasuryScript: string; received: Amount; unallocated: Amount; independent?: boolean; address?: string }
 export interface Snapshot {
@@ -67,6 +74,14 @@ export interface Snapshot {
 }
 
 export const snapshot = raw as unknown as Snapshot
+
+/** A change noticed between two refreshes, for things the records carry no date for. */
+export interface Change {
+  date: number; kind: 'paused' | 'resumed' | 'rescheduled' | 'resized' | 'project_added'
+  project: string; milestone?: string; title: string; amount?: Amount
+  reason?: string; from?: number; to?: number; was?: Amount; milestones?: number
+}
+export const changes = rawChanges as unknown as Change[]
 
 // ---------------------------------------------------------------- amounts
 

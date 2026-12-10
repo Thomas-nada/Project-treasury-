@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { ReportView, useReports } from '../components/Report'
+import { VoteCard } from '../components/Votes'
 import { Ext, Tile, statusColor } from '../components/ui'
 import { fmtAda, fmtAmount, fmtDate, govActionUrl, safeUrl, txUrl } from '../lib/format'
 import { projectSlug, type Amount, type Milestone } from '../lib/model'
@@ -154,6 +155,13 @@ export function TrailPage({ entity }: { entity: Entity }) {
         <div className="card note-box">
           {t.notes.map((n, i) => <p key={i} className="small" style={{ marginTop: i ? 8 : 0 }}>{n}</p>)}
         </div>
+      )}
+
+      {entity.kind === 'request' && entity.proposal.votes && (
+        <section className="section">
+          <h2>How the vote went</h2>
+          <VoteCard proposal={entity.proposal} />
+        </section>
       )}
 
       {entity.kind !== 'project' && t.projects.length > 0 && (

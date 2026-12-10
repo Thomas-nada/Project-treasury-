@@ -3394,6 +3394,18 @@
    "assured": 1794441600000
   }
  },
+ "ipfs://bafybeiafz7j4h33xrdbgcjcpxmlf4apugtxezftypya7xnqn7aokeo6ttu": {
+  "status": "ok",
+  "kind": "pdf",
+  "pages": 223,
+  "words": 8855,
+  "form": {
+   "criteriaMet": "Throughout November 2026, the teams produced summary reports across the different component areas of the network. Consensus highlights: On maintenance and support, the consensus team released ouroboros-consensus 5.3.0.0, which lowers memory use while writing ledger snapshots and stops counting mempool snapshot time as forging time; 5.4.0.0, with support for the new ledger release; and 5.4.0.1, in which the LSM backend no longer reports its wait time as IOWAIT, so node metrics show real disk wait.",
+   "quality": "The quality and test processes remain rigorously applied to all code. For the reporting deliverable itself, we’ve implemented a multi-team review process to ensure accurate summarization of activity. Further, in a commitment to continuous improvement, we are proactively enhancing our release process to deliver greater transparency and establish longer communication lead times to more seamlessly…",
+   "summary": "45 IO remains dedicated to providing consistent maintenance of Cardano and supporting other builders across the ecosystem as they develop and integrate with the network. This report summarises the key maintenance activities across the following areas: consensus, ledger, Plutus Core, networking, performance & tracing, release management, and security. In November, the teams focused on maintenance, releases, and preparation for the Dijkstra era. Consensus released ouroboros-consensus 5.3.0.0, 5.4.0.0, and 5.4.0.1, reducing memory use during ledger snapshots and improving node metrics, and extended performance measurement of the Leios work; ledger made the Leios endorser block something the ledger can validate and apply, implemented CIP-172, and added two protocol-level safety fixes; Plutus Core finalized the CIP-0168 cost models, added conformance tests for the new Value builtins, and…",
+   "name": "M1.4: November Maintenance & Support Summary Report"
+  }
+ },
  "ipfs://bafybeiakel2qokdv4tnfljswxqme4jcxqny654smyq3353qthfjid5ruty": {
   "status": "ok",
   "kind": "pdf",

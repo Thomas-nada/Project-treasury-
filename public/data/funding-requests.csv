@@ -79,17 +79,17 @@ gov_action1fah9m7dxu99af8jqdc4mkrgs3va790nyh9tfhycq2wsvrm47p4rsqtcm6ry,IO: Hydra
 gov_action1654yj97lf7guxsh27phtknq2tsc4dajp95fh7vrucaltjy0502csq7qtkhq,Reimburse Ikigai Info Governance Action Deposit.,2026-06-09,not_approved,2026-07-18,103000,direct,
 gov_action1lwudrf9g66mzlrxhq62y5pvzhzzv9wgps7u04kne202udge7kknsqlgmhse,Eternl: Path to Sustainability - v2,2026-06-16,enacted,2026-07-23,2350000,direct,
 gov_action1suskjc6c4nw58c6wtmv77xe79gwj47wp4gvh9cqhhxujwxmam3cqqkz5nwj,Strike Finance Liquidity Deployment,2026-06-18,not_approved,2026-07-23,9000000,direct,
-gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sw64d667,Oura by TxPipe: Maintaining Cardano’s Event Pipeline,2026-06-23,enacted,2026-07-23,540750,milestone contract,CTW-26-0012
-gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sgx6wlxf,Intersect: Governance coordination and technical ...,2026-06-23,enacted,2026-07-28,25400000,milestone contract,CTW-26-0014
-gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sqcw2nc5,Bringing Real-World Payments to Cardano with Wirex,2026-06-23,not_approved,2026-07-28,3961538,milestone contract,
-gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8s5z9qdza,UTxO RPC by TxPipe: Maintaining Cardano’s Integratio...,2026-06-23,enacted,2026-07-23,540750,milestone contract,CTW-26-0010
-gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sj72rg72,Tx3 by TxPipe: Open API Layer for Cardano's dApp P...,2026-06-23,enacted,2026-07-23,1684050,milestone contract,CTW-26-0011
 gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8ssd0ztd8,Pallas by TxPipe: Maintaining Cardano's Core Rust Li...,2026-06-23,enacted,2026-07-23,540750,milestone contract,CTW-26-0008
-gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8svfsvefn,MLabs Core Tool Maintenance & Enhancement: Plutarc...,2026-06-23,enacted,2026-07-28,1162746,milestone contract,CTW-26-0016
 gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8s24l0u4y,Mithril Protocol,2026-06-23,enacted,2026-07-28,3810423,milestone contract,CTW-26-0013
 gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8syhyg4hw,Hardware Wallet Maintenance 2026,2026-06-23,enacted,2026-07-28,1310960,milestone contract,CTW-26-0017
 gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sxypfkyr,Intersect Technical Steering Committee Support,2026-06-23,enacted,2026-07-28,1193000,milestone contract,CTW-26-0018
+gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8s5z9qdza,UTxO RPC by TxPipe: Maintaining Cardano’s Integratio...,2026-06-23,enacted,2026-07-23,540750,milestone contract,CTW-26-0010
+gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sj72rg72,Tx3 by TxPipe: Open API Layer for Cardano's dApp P...,2026-06-23,enacted,2026-07-23,1684050,milestone contract,CTW-26-0011
+gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sw64d667,Oura by TxPipe: Maintaining Cardano’s Event Pipeline,2026-06-23,enacted,2026-07-23,540750,milestone contract,CTW-26-0012
 gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sztttste,By TxPipe Dolos: Maintaining Cardano's Lightweight D...,2026-06-23,enacted,2026-07-23,540750,milestone contract,CTW-26-0009
+gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sgx6wlxf,Intersect: Governance coordination and technical ...,2026-06-23,enacted,2026-07-28,25400000,milestone contract,CTW-26-0014
+gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8svfsvefn,MLabs Core Tool Maintenance & Enhancement: Plutarc...,2026-06-23,enacted,2026-07-28,1162746,milestone contract,CTW-26-0016
+gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sqcw2nc5,Bringing Real-World Payments to Cardano with Wirex,2026-06-23,not_approved,2026-07-28,3961538,milestone contract,
 gov_action1pa6a6yd7pdaxed9nqkshtvtu7jmqe5c8cpf0ej4lnatjj588qkpsq2x2sz2,Alchemy by Sundial x Charms: Cardano-Native Bitcoin Treasury Protocol,2026-06-24,not_approved,2026-08-02,10000000,milestone contract,
 gov_action1fdatlfcdnzzcw5x9pnt9r42v992nqw65zze57s8tyk0jll78eyusqccn9gc,Cardano Builder DAO,2026-06-24,not_approved,2026-08-02,20000000,direct,
 gov_action1xk6yrz0tg72a2a63ytd99gapz46nlqlavckarleqt6nr8lyekd8qqp0ga3d,Cardano Enterprise Adoption: Ticketing Platform,2026-06-24,not_approved,2026-08-02,4969231,milestone contract,

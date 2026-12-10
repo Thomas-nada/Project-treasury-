@@ -150,12 +150,17 @@ export function matchProposals(proposals, projects, threshold = 0.6) {
 export const isBareTitle = (t) => /^(milestone|ms|m)[\s-]*\d+(\.\d+)?$/i.test(t.trim())
 
 /**
- * The name a milestone was given on its acceptance form, for milestones the contract
- * only numbers. Returns null when the forms give no usable name.
+ * A name for a milestone the contract only numbers: from its acceptance form, or failing
+ * that from the first line of the contract's acceptance text. Returns null when the forms give no usable name.
  */
 export function formTitle(milestone, reports) {
   if (!isBareTitle(milestone.title)) return null
   const names = [...new Set(milestone.evidence.map((e) => reports[e.url]?.form?.name).filter((n) => n && !isBareTitle(n)))]
+  // No form, or no name on it: the contract's acceptance text usually opens with the name.
+  if (!names.length) {
+    const first = (milestone.acceptance ?? '').split(/\r|\n|Deliverables?:/)[0].replace(/\s+/g, ' ').replace(/[.\s]+$/, '').trim()
+    if (first.length > 3 && first.length <= 120 && !isBareTitle(first)) names.push(first)
+  }
   if (!names.length || names.length > 2) return null
   // Keep the contract's number in front, so a project's milestones still count in order,
   // and drop the form's own whole number, which often counts from a different start.

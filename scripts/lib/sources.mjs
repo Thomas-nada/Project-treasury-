@@ -211,3 +211,21 @@ export const FOLDER_REPORTS = {
     { file: 'Milestone 2 Acceptance Form - DA signed off.pdf', url: 'https://drive.google.com/file/d/1vFxJ0h9rMXyTYc3UM0srqsDoHN2qGpqN/view', of: 6 },
 }
 
+/**
+ * Names for milestones that neither the contract nor an acceptance form names.
+ * Written by hand from the contract's own text: the work packages in the project
+ * description and the deliverables in each milestone's acceptance criteria.
+ * Keyed by project id, then by the contract's milestone label.
+ */
+export const MILESTONE_NAMES = {
+  'EG-0002-25': {
+    'Milestone 1': 'Committee and board elections, 2030 Cardano Vision proposal',
+    'Milestone 2': 'Annual members meeting, Intersect 2025 report, 2026 roadmap proposal',
+    'Milestone 3': 'Committee elections, annual budget report',
+  },
+  'CTW-26-0014': Object.fromEntries(
+    [['M1', 'Intersect operations and ecosystem coordination'], ['M2', 'Technical stewardship, incident response and coordination'], ['M3', 'Management of critical processes']]
+      .flatMap(([wp, name]) => ['Q3 2026', 'Q4 2026', 'Q1 2027', 'Q2 2027'].map((q, i) => [`${wp}.${i + 1}`, `${name}, ${q}`])),
+  ),
+}
+

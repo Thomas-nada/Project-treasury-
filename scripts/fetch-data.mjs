@@ -8,7 +8,7 @@ import { writeFile, mkdir, readFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { matchProposals, vendorNames, milestoneTitle, cleanTitle, formTitle } from './lib/normalize.mjs'
-import { BUDGET_ENTRY_FEE, INDEPENDENT_CONTRACTS, KNOWN_ADDRESSES, NET_CHANGE_LIMITS, PROJECT_REPORTING, RECIPIENT_NAMES, REPORTING, TRACED_RETURNS } from './lib/sources.mjs'
+import { MILESTONE_NAMES, BUDGET_ENTRY_FEE, INDEPENDENT_CONTRACTS, KNOWN_ADDRESSES, NET_CHANGE_LIMITS, PROJECT_REPORTING, RECIPIENT_NAMES, REPORTING, TRACED_RETURNS } from './lib/sources.mjs'
 
 const KOIOS = 'https://api.koios.rest/api/v1'
 const CONTRACTS = 'https://api.treasury.sundae.fi/graphql'
@@ -570,10 +570,11 @@ async function main() {
   const reports = await readFile(resolve(dirname(OUT), 'reports.json'), 'utf8').then(JSON.parse).catch(() => ({}))
   let renamed = 0
   for (const p of snapshot.projects) for (const m of p.milestones) {
-    const name = formTitle(m, reports)
+    const byHand = MILESTONE_NAMES[p.id]?.[m.title.trim()]
+    const name = formTitle(m, reports) ?? (byHand ? `${m.title.trim()}: ${byHand}` : null)
     if (name) { m.contractTitle = m.title; m.title = name; renamed++ }
   }
-  console.log(`named ${renamed} milestones from their acceptance forms`)
+  console.log(`named ${renamed} milestones the contract only numbers`)
   await writeFile(OUT, JSON.stringify(snapshot))
 
   // ---- plain CSV copies for anyone who wants the numbers in a spreadsheet

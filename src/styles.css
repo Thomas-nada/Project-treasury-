@@ -310,7 +310,6 @@ a.hit-main:hover .hit-title { text-decoration: underline; }
 /* ---- the money map */
 .map { display: flex; flex-direction: column; gap: 12px; }
 .map-top { display: flex; flex-direction: column; gap: 4px; }
-.map-crumbs { font-size: 14px; }
 .map-headline { font-size: 19px; line-height: 1.35; }
 .map-headline b { font-variant-numeric: tabular-nums; }
 .map-time { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -318,25 +317,40 @@ a.hit-main:hover .hit-title { text-decoration: underline; }
 .map-play { border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 6px 12px; font-weight: 500; cursor: pointer; white-space: nowrap; }
 .map-play:hover { border-color: var(--accent); color: var(--accent); }
 .map-date { min-width: 92px; text-align: right; color: var(--ink-2); font-size: 14px; }
-.map-plot { min-height: 500px; }
-.map-plot svg { display: block; overflow: visible; }
-.map-links path { stroke: var(--surface); stroke-width: 1px; }
-.map-links path.map-in { stroke: none; }
-.map-caption text { font-size: 11px; fill: var(--ink-2); letter-spacing: 0.08em; text-transform: uppercase; }
-.map-name { font-weight: 600; font-size: 13.5px; }
-.map-group { font-weight: 600; font-size: 13.5px; }
-.map-part { fill: var(--ink-2); }
-.map-part .map-num { fill: var(--ink); }
-.map-node { transition: opacity 0.12s; outline: none; }
-.map-node.can { cursor: pointer; }
-.map-node:focus-visible rect:nth-of-type(2) { stroke: var(--accent); stroke-width: 3; }
-.map-label { font-size: 12.5px; fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none; }
-.map-node.can:hover .map-label { fill: var(--accent); }
-.map-num { fill: var(--ink-2); font-variant-numeric: tabular-nums; }
 .map-key { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
 .map-empty { padding: 60px 0; text-align: center; }
-.map-legend { display: flex; flex-direction: column; gap: 2px; }
-.map-legend button { display: flex; align-items: center; gap: 2px; border: 0; background: none; padding: 5px 6px; border-radius: 6px; font-size: 13.5px; color: var(--ink); text-align: left; cursor: pointer; }
-.map-legend button .num { margin-left: auto; color: var(--ink-2); }
-.map-legend button[aria-pressed='true'] { background: var(--accent-soft); }
-@media (max-width: 660px) { .map-plot { min-height: 0; } }
+.map-keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px 28px; }
+.map-keygroup { display: flex; flex-direction: column; }
+.map-keyhead { display: flex; align-items: baseline; gap: 8px; padding: 0 6px 4px; font-size: 15px; }
+.map-keyhead .num:first-of-type { font-weight: 600; margin-left: auto; }
+.map-keyhead .muted { min-width: 34px; text-align: right; font-size: 13px; }
+.map-keygroup button { display: flex; align-items: center; border: 0; background: none; padding: 3px 6px; border-radius: 6px; font-size: 13.5px; color: var(--ink-2); text-align: left; cursor: pointer; }
+.map-keygroup button .num { margin-left: auto; color: var(--ink); }
+.map-keygroup button:hover, .map-keygroup button[aria-pressed='true'] { background: var(--accent-soft); color: var(--ink); }
+.rad { display: flex; justify-content: center; }
+.rad svg { display: block; max-width: 100%; animation: rad-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; transform-origin: 50% 50%; }
+@keyframes rad-in { from { opacity: 0; transform: scale(0.94) rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .rad svg { animation: none; } }
+.rad-glow-a { stop-color: var(--accent); stop-opacity: 0.1; }
+.rad-glow-b { stop-color: var(--accent); stop-opacity: 0; }
+.rad-fade-a { stop-color: var(--accent); stop-opacity: 0.75; }
+.rad-fade-b { stop-color: var(--ink-2); stop-opacity: 0.28; }
+.rad-rim { fill: none; stroke: var(--line); stroke-width: 1; }
+.rad-links path { fill: none; stroke: url(#rad-fade); stroke-linecap: round; transition: opacity 0.15s; }
+.rad-links path.hot { stroke: var(--accent); }
+.rad-core { fill: var(--surface); stroke: var(--line); }
+.rad-share { cursor: pointer; transition: opacity 0.15s; }
+.rad-centre text { fill: var(--ink); pointer-events: none; }
+.rad-centre-name { font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; fill: var(--ink-2) !important; }
+.rad-centre-num { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rad-branch circle { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
+.rad-branch text { font-size: 12.5px; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+.rad-leaf text { font-size: 11.5px; fill: var(--ink-2); }
+.rad-leaf text.big { fill: var(--ink); }
+.rad-leaf text.ghost { opacity: 0.4; }
+.rad-track { fill: var(--line); }
+.rad-branch, .rad-leaf { cursor: pointer; text-decoration: none; transition: opacity 0.12s; outline: none; }
+.rad-leaf rect { transition: opacity 0.12s; }
+.rad-branch:hover text, .rad-branch:focus-visible text, .rad-leaf:hover text, .rad-leaf:focus-visible text { fill: var(--accent); }
+.rad-leaf:focus-visible .rad-track, .rad-branch:focus-visible circle { stroke: var(--accent); stroke-width: 2; }
+@media (max-width: 660px) { .rad-centre-num { font-size: 13px; } .rad-centre-name { font-size: 9px; } .rad-branch text { font-size: 10.5px; } }

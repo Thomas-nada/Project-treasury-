@@ -1,84 +1,104 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { fmtAda, fmtDate, pct } from '../lib/format'
-import { OUTCOMES, OUTCOME_GROUPS, OUTCOME_HELP, OUTCOME_LABEL, OUTCOME_SHORT, flowGraph, pieces, treasuryAt, type MidNode, type Outcome, type View } from '../lib/flow'
-import { snapshot } from '../lib/model'
+import { OUTCOMES, OUTCOME_GROUPS, OUTCOME_HELP, OUTCOME_LABEL, OUTCOME_SHORT, outcomeAt, pieces, treasuryAt, type Outcome, type Piece } from '../lib/flow'
+import { projectSlug, snapshot } from '../lib/model'
+import { entityRoute } from '../lib/track'
 import type { Patch } from '../lib/url'
 import { useTip, useWidth } from './ui'
 
 const DAY = 86_400_000
-const NODE = 8         // width of a node bar
-const GAP = 14         // space between nodes in the middle column
-const PART_GAP = 3     // space between the parts of one outcome group
-const GROUP_GAP = 38   // space between outcome groups, which holds the group's name
-const LABEL = 19       // least height a one-line label needs
-const LABEL2 = 36      // and a two-line one
-const TOP = 50         // room above the plot for the column captions
 const PLAY_MS = 16_000 // length of a full replay
+const GROUP_GAP = 0.7  // empty slots between two recipients' branches
+const NONE = 'No milestones to follow'
 
 const COLOR: Record<Outcome, string> = {
   paidEvidence: 'var(--c-paid)', paidNoEvidence: 'var(--c-paid-soft)', claimable: 'var(--c-claim)', paused: 'var(--c-paused)',
   scheduled: 'var(--c-wait)', cancelled: 'var(--c-cancel)', returned: 'var(--c-returned)', none: 'var(--c-none)', other: 'var(--c-other)',
 }
-const groupOf = (o: Outcome) => OUTCOME_GROUPS.findIndex((g) => g.parts.includes(o))
-/** Space above each outcome in the right-hand column: wide where a new group starts. */
-const outGap = (ids: Outcome[]) => (i: number) => (groupOf(ids[i]) !== groupOf(ids[i - 1]) ? GROUP_GAP : PART_GAP)
 
-interface Slot { y: number; h: number; mid: number }
-
-/** Stacks nodes top to bottom. Each gets at least a label's height, with its bar centred in it. */
-function stack(values: number[], scale: number, min: number, gap: (i: number) => number = () => GAP): { slots: Slot[]; height: number } {
-  let y = 0
-  const slots = values.map((v, i) => {
-    if (i) y += gap(i)
-    const h = Math.max(v * scale, 1.5)
-    const room = Math.max(h, min)
-    const slot = { y: y + (room - h) / 2, h, mid: y + room / 2 }
-    y += room
-    return slot
-  })
-  return { slots, height: y }
-}
-
-/** The largest scale at which a column of these values still fits the height. */
-function fit(values: number[], height: number, min: number, gap?: (i: number) => number): number {
-  const total = values.reduce((a, v) => a + v, 0)
-  if (!total) return 0
-  let lo = 0
-  let hi = height / total
-  for (let i = 0; i < 30; i++) {
-    const mid = (lo + hi) / 2
-    if (stack(values, mid, min, gap).height <= height) lo = mid
-    else hi = mid
-  }
-  return lo
-}
-
-const ribbon = (x0: number, a0: number, b0: number, x1: number, a1: number, b1: number) => {
-  const m = (x0 + x1) / 2
-  return `M${x0},${a0}C${m},${a0} ${m},${a1} ${x1},${a1}L${x1},${b1}C${m},${b1} ${m},${b0} ${x0},${b0}Z`
-}
-const clip = (s: string, n: number) => (s.length > n ? s.slice(0, Math.max(n - 1, 1)).trimEnd() + '…' : s)
 /** Shortens from the middle, so names that start alike can still be told apart by how they end. */
 const clipMid = (s: string, n: number) => {
   if (s.length <= n) return s
-  const tail = Math.floor((n - 1) * 0.45)
+  const tail = Math.floor((n - 1) * 0.4)
   return s.slice(0, n - 1 - tail).trimEnd() + '…' + s.slice(s.length - tail).trimStart()
 }
+
+const clipEnd = (s: string, n: number) => (s.length <= n ? s : s.slice(0, n - 1).trimEnd() + '…')
+
+/** One project, or one request that has no milestones: the outermost thing on the map. */
+interface Leaf { /** Set when it is its recipient's only project: the bar is then named for the recipient. */ solo?: string; key: string; label: string; group: string; href: string; final: number; parts: Piece[]; angle: number }
+interface Branch { name: string; href: string; final: number; leaves: Leaf[]; angle: number }
+
+/** Recipients as branches, their projects as leaves, laid out around a circle. Sizes are today's, so nothing moves as the date does. */
+function tree(all: Piece[]): { branches: Branch[]; leaves: Leaf[] } {
+  const leaves = new Map<string, Leaf>()
+  for (const p of all) {
+    const key = p.project ? 'p' + p.project.id : 'r' + p.request!.id
+    let leaf = leaves.get(key)
+    if (!leaf) {
+      leaf = {
+        key, parts: [], final: 0, angle: 0,
+        label: p.project ? p.project.label : p.who,
+        group: p.project ? p.who : NONE,
+        href: '#' + (p.project ? projectSlug(p.project) : entityRoute({ kind: 'request', proposal: p.request! })),
+      }
+      leaves.set(key, leaf)
+    }
+    leaf.parts.push(p)
+    leaf.final += p.ada
+  }
+  const groups = new Map<string, Branch>()
+  for (const leaf of leaves.values()) {
+    let b = groups.get(leaf.group)
+    if (!b) {
+      b = { name: leaf.group, final: 0, leaves: [], angle: 0, href: leaf.group === NONE ? '#money' : '#' + entityRoute({ kind: 'recipient', name: leaf.group }) }
+      groups.set(leaf.group, b)
+    }
+    b.leaves.push(leaf)
+    b.final += leaf.final
+  }
+  // Largest recipient first, clockwise from the top. Money without milestones closes the circle.
+  const branches = [...groups.values()].sort((a, b) => Number(a.name === NONE) - Number(b.name === NONE) || b.final - a.final)
+  const step = (2 * Math.PI) / (leaves.size + branches.length * GROUP_GAP)
+  let a = -Math.PI / 2 + (step * GROUP_GAP) / 2
+  for (const b of branches) {
+    b.leaves.sort((x, y) => y.final - x.final)
+    for (const leaf of b.leaves) { leaf.angle = a; a += step }
+    b.angle = (b.leaves[0].angle + b.leaves[b.leaves.length - 1].angle) / 2
+    if (b.leaves.length === 1 && b.name !== NONE) {
+      // A recipient with one project needs one name, not two. Lead with the recipient unless the project's name already does.
+      const leaf = b.leaves[0]
+      const first = b.name.toLowerCase().split(/[^a-z0-9]+/).find((w) => w.length > 3)
+      leaf.solo = first && leaf.label.toLowerCase().includes(first) ? leaf.label : `${b.name}: ${leaf.label}`
+    }
+    a += step * GROUP_GAP
+  }
+  return { branches, leaves: branches.flatMap((b) => b.leaves) }
+}
+
+const deg = (a: number) => (a * 180) / Math.PI
+/** A slice of a ring between two radii and two angles. */
+const slice = (ra: number, rb: number, a0: number, a1: number) => {
+  const big = a1 - a0 > Math.PI ? 1 : 0
+  return `M${at(rb, a0)}A${rb},${rb} 0 ${big} 1 ${at(rb, a1)}L${at(ra, a1)}A${ra},${ra} 0 ${big} 0 ${at(ra, a0)}Z`
+}
+const at = (r: number, a: number) => `${(r * Math.cos(a)).toFixed(1)},${(r * Math.sin(a)).toFixed(1)}`
 
 export function MoneyMap({ params, setParams }: { params: Record<string, string>; setParams: (p: Patch) => void }) {
   const now = snapshot.generatedAt
   const all = useMemo(() => pieces(), [])
+  const { branches, leaves } = useMemo(() => tree(all), [all])
   const start = useMemo(() => Math.min(...all.map((p) => p.approvedAt)) - 3 * DAY, [all])
   const [t, setT] = useState(now)
   const [playing, setPlaying] = useState(false)
-  const [hot, setHot] = useState<string | null>(null)
+  const [hotOutcome, setHotOutcome] = useState<Outcome | null>(null)
+  const [hot, setHot] = useState<string | null>(null) // a branch name or a leaf key
   const [wrap, width] = useWidth<HTMLDivElement>()
   const { bind, hide } = useTip()
 
-  const view: View = { who: params.who, project: params.proj, only: (OUTCOMES as readonly string[]).includes(params.only) ? (params.only as Outcome) : undefined, skip: Number(params.skip) || undefined }
-  const g = useMemo(() => flowGraph(all, view, t, now), [all, view.who, view.project, view.only, view.skip, t, now])
-  const end = useMemo(() => flowGraph(all, view, now, now), [all, view.who, view.project, view.only, view.skip, now])
-  const open = (v: View) => { hide(); setHot(null); setParams({ who: v.who, proj: v.project, only: v.only, skip: v.skip ? String(v.skip) : undefined }) }
+  const only = (OUTCOMES as readonly string[]).includes(params.only) ? (params.only as Outcome) : null
+  const focus = hotOutcome ?? only
+  const toggleOnly = (o: Outcome) => setParams({ only: only === o ? undefined : o })
 
   // Replay: run the date from the first vote to today.
   const frame = useRef(0)
@@ -98,116 +118,90 @@ export function MoneyMap({ params, setParams }: { params: Record<string, string>
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing])
 
-  // ---- layout
-  const narrow = width > 0 && width < 620
-  const H = narrow ? 620 : 720
-  const padR = narrow ? 0 : 214
-  // Two lines per name (name, then amount) while there is room for them.
-  const dense = narrow || end.mids.length > 12
-  const midMin = dense ? LABEL : LABEL2
-  const W = Math.max(width, 280)
-  const x0 = 0
-  const x2 = W - padR - NODE
-  // On a phone there is no room for three columns of labels: the total moves to the headline and the outcomes to a key below.
-  // Names sit to the left of the middle column, clear of the coloured ribbons.
-  const x1 = narrow ? 122 : Math.round(Math.min(Math.max(x2 * 0.36, 250), 380))
-  // One scale for the whole replay, set by today's sizes, so the picture grows as the date moves.
-  const scale = useMemo(() => {
-    const ids = OUTCOMES.filter((o) => end.mids.some((m) => m.byFinal[o]))
-    const outs = ids.map((o) => end.mids.reduce((a, m) => a + (m.byFinal[o] ?? 0), 0))
-    // The right column changes its mix over time: leave some room for an outcome that only shows on earlier dates.
-    const spare = Math.min(OUTCOMES.length - ids.length, 2) * (LABEL + PART_GAP)
-    return Math.min(fit(end.mids.map((m) => m.finalValue), H, midMin), fit(outs, H - spare, LABEL, outGap(ids)), H / (end.finalTotal || 1))
-  }, [end, H, midMin])
+  // Where each leaf's money stands on the date shown.
+  const state = useMemo(() => {
+    const by = new Map<string, Partial<Record<Outcome, number>>>()
+    const value = new Map<string, number>()
+    const totals: Partial<Record<Outcome, number>> = {}
+    for (const leaf of leaves) {
+      const mine: Partial<Record<Outcome, number>> = {}
+      let v = 0
+      for (const p of leaf.parts) {
+        const o = outcomeAt(p, t, now)
+        if (!o) continue
+        mine[o] = (mine[o] ?? 0) + p.ada
+        totals[o] = (totals[o] ?? 0) + p.ada
+        v += p.ada
+      }
+      by.set(leaf.key, mine)
+      value.set(leaf.key, v)
+      value.set('b:' + leaf.group, (value.get('b:' + leaf.group) ?? 0) + v)
+    }
+    const total = OUTCOMES.reduce((a, o) => a + (totals[o] ?? 0), 0)
+    return { by, value, totals, total, paid: (totals.paidEvidence ?? 0) + (totals.paidNoEvidence ?? 0) }
+  }, [leaves, t, now])
 
-  const mid = stack(g.mids.map((m) => m.value), scale, midMin)
-  const outIds = g.outs.map((o) => o.id)
-  const out = stack(g.outs.map((o) => o.value), scale, LABEL, outGap(outIds))
-  const rootH = g.total * scale
+  // ---- geometry
+  const S = Math.min(Math.max(width, 300), 1040)
+  const narrow = S < 700
+  const R0 = narrow ? 30 : 56
+  const R1 = S * (narrow ? 0.25 : 0.2)
+  const R2 = S * (narrow ? 0.34 : 0.268)
+  const BAR = S * (narrow ? 0.13 : 0.075)
+  const labelAt = R2 + BAR + 7
+  const chars = Math.max(Math.floor((S / 2 - labelAt - 2) / 5.8), 6)
+  const maxLeaf = Math.max(...leaves.map((l) => l.final), 1)
+  const maxBranch = Math.max(...branches.map((b) => b.final), 1)
+  const slot = ((2 * Math.PI) / (leaves.length + branches.length * GROUP_GAP)) * R2
+  const thick = Math.min(Math.max(slot * 0.62, 3), 13)
+  // Lengths grow with the square root of the amount, so a small project still shows.
+  const len = (v: number) => (v > 0 ? Math.max(Math.sqrt(v / maxLeaf) * BAR, 2.5) : 0)
+  const mid = (R1 + R2) / 2
+  const RING = narrow ? 5 : 11 // the ring round the centre that splits the total by where it stands
+  const hub = R0 + 4 + RING
+  const lit = (b: Branch, leaf?: Leaf) => !!hot && (hot === b.name || hot === leaf?.key)
+  const today = t >= now
+  const share = (v: number) => (state.total ? pct(v / state.total) : '')
 
-  // Ribbons. Left to middle follows the middle order; middle to right is ordered by outcome, then by middle node.
-  let fromRoot = 0
-  const inbound = g.mids.map((m, i) => {
-    const a = fromRoot
-    fromRoot += m.value * scale
-    return { m, d: ribbon(x0 + NODE + 2, a, fromRoot, x1 - 2, mid.slots[i].y, mid.slots[i].y + mid.slots[i].h) }
-  })
-  const used = g.outs.map(() => 0)
-  const outbound = g.mids.flatMap((m, i) => {
-    let from = mid.slots[i].y
-    const squeeze = m.value * scale > 0 ? mid.slots[i].h / (m.value * scale) : 1
-    return g.outs.flatMap((o, j) => {
-      const v = m.byOutcome[o.id] ?? 0
-      if (!v) return []
-      const h = v * scale
-      // A strand thinner than a pixel is only noise among the others. It appears when its recipient or outcome is pointed at.
-      const faint = h < 2.5 && hot !== 'm:' + m.key && hot !== 'o:' + o.id
-      const squeezeOut = out.slots[j].h / (o.value * scale)
-      const a0 = from
-      from += h * squeeze
-      const a1 = out.slots[j].y + used[j]
-      used[j] += h * squeezeOut
-      return faint ? [] : [{ m, o: o.id, v, d: ribbon(x1 + NODE + 2, a0, from, x2 - 2, a1, out.slots[j].y + used[j]) }]
-    })
-  })
-
-  const midChars = narrow ? 16 : Math.max(Math.floor((x1 - NODE - (dense ? 90 : 30)) / 7), 10)
-  // Solid colours, not see-through ones: where ribbons cross, one passes cleanly over the other
-  // and the colours never mix into mud. Thin ribbons are drawn last so they stay on top.
-  const tone = (o: Outcome | null, strength: number) => `color-mix(in srgb, ${o === null ? 'var(--c-wait)' : COLOR[o]} ${strength}%, var(--surface))`
-  const drawn = [...outbound].sort((a, b) => b.v - a.v)
-  const lit = (midKey: string | null, outcome: Outcome | null) => !hot || hot === 'm:' + midKey || hot === 'o:' + outcome
-  const share = (v: number) => (g.total ? pct(v / g.total) : '')
-
-  const midTip = (m: MidNode) => (
-    <>
-      <b>{m.label}</b>
-      <div className="row"><span>Approved</span><span>{fmtAda(m.value)}</span></div>
-      {OUTCOMES.filter((o) => m.byOutcome[o]).map((o) => (
-        <div className="row" key={o}><span><i className="map-key" style={{ background: COLOR[o] }} />{OUTCOME_LABEL[o]}</span><span>{fmtAda(m.byOutcome[o]!)}</span></div>
-      ))}
-      {m.names && <div style={{ maxWidth: 260 }}>Largest: {m.names.map((n) => clip(n, 34)).join(', ')}{m.folded! > m.names.length ? ` and ${m.folded! - m.names.length} more` : ''}.</div>}
-      {!m.folded && (m.byOutcome.none ?? 0) >= m.value * 0.999 && <div style={{ maxWidth: 260 }}>{OUTCOME_HELP.none}</div>}
-      <div>{m.folded ? 'Select to see each of them' : m.drill ? `Select to see its ${g.level === 'all' ? 'projects' : 'milestones'}` : m.href ? 'Select to open its page' : `${share(m.value)} of the total`}</div>
-    </>
-  )
-  const outTip = (o: { id: Outcome; value: number }) => {
-    const top = [...g.mids].filter((m) => m.byOutcome[o.id]).sort((a, b) => b.byOutcome[o.id]! - a.byOutcome[o.id]!).slice(0, 4)
+  const leafTip = (leaf: Leaf) => {
+    const by = state.by.get(leaf.key)!
+    const v = state.value.get(leaf.key)!
     return (
       <>
-        <b>{OUTCOME_LABEL[o.id]}</b>
-        <div className="row"><span>{share(o.value)} of what is shown</span><span>{fmtAda(o.value)}</span></div>
-        <div style={{ maxWidth: 260 }}>{OUTCOME_HELP[o.id]}</div>
-        {top.map((m) => <div className="row" key={m.key}><span>{clip(m.label, 30)}</span><span>{fmtAda(m.byOutcome[o.id]!)}</span></div>)}
-        <div>{view.only === o.id ? 'Select to show every outcome again' : 'Select to show only this'}</div>
+        <b>{leaf.label}</b>
+        <div>{leaf.group}</div>
+        {v > 0 ? <div className="row"><span>Approved</span><span>{fmtAda(v)}</span></div> : <div>Not approved yet on this date. {fmtAda(leaf.final)} follows.</div>}
+        {OUTCOMES.filter((o) => by[o]).map((o) => (
+          <div className="row" key={o}><span><i className="map-key" style={{ background: COLOR[o] }} />{OUTCOME_LABEL[o]}</span><span>{fmtAda(by[o]!)}</span></div>
+        ))}
+        <div>Select to open {leaf.group === NONE ? 'the request' : 'the project'}</div>
       </>
     )
   }
-  const act = (fn: () => void) => ({ onClick: fn, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn() } } })
-  const goMid = (m: MidNode) => { if (m.drill) open({ ...m.drill, only: view.only }); else if (m.href) location.hash = m.href }
-  const toggleOnly = (o: Outcome) => open({ who: view.who, project: view.project, skip: view.skip, only: view.only === o ? undefined : o })
-
-  const paid = (g.outs.find((o) => o.id === 'paidEvidence')?.value ?? 0) + (g.outs.find((o) => o.id === 'paidNoEvidence')?.value ?? 0)
-  const today = t >= now
-  const crumbs: { label: string; view: View }[] = [{ label: 'All approved money', view: {} }]
-  if (g.level !== 'all') crumbs.push({ label: g.project ? g.project.vendor : g.rootLabel, view: { who: g.project ? g.project.vendor : view.who } })
-  if (g.project) crumbs.push({ label: g.project.label, view: { project: g.project.id } })
-  if (view.skip) crumbs.push({ label: `Smaller ${g.noun}s`, view: { who: view.who, project: view.project, skip: view.skip } })
+  const branchTip = (b: Branch) => (
+    <>
+      <b>{b.name}</b>
+      <div className="row"><span>Approved</span><span>{fmtAda(state.value.get('b:' + b.name) ?? 0)}</span></div>
+      <div>{b.leaves.length} {b.name === NONE ? 'request' : 'project'}{b.leaves.length === 1 ? '' : 's'}</div>
+      {b.name === NONE && <div style={{ maxWidth: 260 }}>{OUTCOME_HELP.none}</div>}
+      <div>Select to see {b.name === NONE ? 'this money' : 'everything about this recipient'}</div>
+    </>
+  )
+  const outTip = (o: Outcome) => (
+    <>
+      <b>{OUTCOME_LABEL[o]}</b>
+      <div className="row"><span>{share(state.totals[o] ?? 0)} of what is approved</span><span>{fmtAda(state.totals[o] ?? 0)}</span></div>
+      <div style={{ maxWidth: 260 }}>{OUTCOME_HELP[o]}</div>
+      <div>{only === o ? 'Select to show everything again' : 'Select to keep only this lit'}</div>
+    </>
+  )
+  const dim = (b: Branch) => !!hot && hot !== b.name && !b.leaves.some((l) => l.key === hot)
 
   return (
     <div className="card map">
       <div className="map-top">
-        <nav className="map-crumbs" aria-label="What the map shows">
-          {crumbs.map((c, i) => (
-            <span key={i}>
-              {i > 0 && <span className="muted"> › </span>}
-              {i < crumbs.length - 1 || view.only ? <button type="button" className="linkish accent" onClick={() => open(c.view)}>{c.label}</button> : <b>{c.label}</b>}
-            </span>
-          ))}
-          {view.only && <span><span className="muted"> › </span><b>only “{OUTCOME_LABEL[view.only]}”</b> <button type="button" className="linkish accent" onClick={() => toggleOnly(view.only!)}>show all</button></span>}
-        </nav>
         <p className="map-headline">
-          {today ? 'Today' : `On ${fmtDate(t)}`}: <b>{fmtAda(g.total)}</b> approved{g.level === 'all' && !view.only ? <>, <b>{fmtAda(paid)}</b> of it paid out. The treasury {today ? 'holds' : 'held'} <b>{fmtAda(treasuryAt(t))}</b>.</> : paid > 0 ? <>, <b>{fmtAda(paid)}</b> of it paid out.</> : '.'}
+          {today ? 'Today' : `On ${fmtDate(t)}`}: <b>{fmtAda(state.total)}</b> approved, <b>{fmtAda(state.paid)}</b> of it paid out. The treasury {today ? 'holds' : 'held'} <b>{fmtAda(treasuryAt(t))}</b>.
         </p>
       </div>
 
@@ -222,124 +216,166 @@ export function MoneyMap({ params, setParams }: { params: Record<string, string>
         <span className="map-date num">{fmtDate(t)}</span>
       </div>
 
-      <div ref={wrap} className="map-plot">
-        {width > 0 && g.total > 0 && (
-          <svg width={W} height={H + TOP} viewBox={`0 ${-TOP} ${W} ${H + TOP}`} role="group" aria-label={`Flow of ${fmtAda(g.total)} of approved ada from ${g.rootLabel} to ${g.mids.length} ${g.noun}s and where it stands`}>
-            <defs>
-              {/* Each ribbon starts pale at its recipient and deepens into the colour of where the money stands. */}
-              {OUTCOMES.flatMap((o) => [['g', 30, 82], ['h', 62, 100]].map(([k, a, b]) => (
-                <linearGradient key={k + o} id={`map-${k}-${o}`} gradientUnits="userSpaceOnUse" x1={x1 + NODE} x2={x2} y1={0} y2={0}>
-                  <stop offset="0" style={{ stopColor: tone(o, a as number) }} /><stop offset="1" style={{ stopColor: tone(o, b as number) }} />
-                </linearGradient>
-              )))}
-            </defs>
-
-            <g className="map-links">
-              {!narrow && inbound.map(({ m, d }) => <path key={m.key} className="map-in" d={d} style={{ fill: tone(null, hot === 'm:' + m.key ? 38 : hot ? 7 : 12) }} />)}
-              {drawn.map(({ m, o, v, d }) => (
-                <path
-                  key={m.key + o} d={d} style={{ fill: lit(m.key, o) ? `url(#map-${hot ? 'h' : 'g'}-${o})` : tone(o, 9) }}
-                  onMouseEnter={() => setHot('m:' + m.key)} onMouseLeave={() => { setHot(null); hide() }}
-                  onMouseMove={bind(<><b>{m.label}</b><div className="row"><span>{OUTCOME_LABEL[o]}</span><span>{fmtAda(v)}</span></div></>).onMouseMove}
-                />
+      <div className="map-keys">
+        {OUTCOME_GROUPS.map((grp) => {
+          const parts = grp.parts.filter((o) => state.totals[o])
+          if (!parts.length) return null
+          const sum = parts.reduce((a, o) => a + state.totals[o]!, 0)
+          return (
+            <div key={grp.id} className="map-keygroup">
+              <div className="map-keyhead"><b>{grp.label}</b><span className="num">{fmtAda(sum)}</span><span className="muted num">{share(sum)}</span></div>
+              {parts.map((o) => (
+                <button
+                  type="button" key={o} aria-pressed={only === o} onClick={() => toggleOnly(o)}
+                  onMouseEnter={() => setHotOutcome(o)} {...bind(outTip(o))} onMouseLeave={() => { setHotOutcome(null); hide() }}
+                >
+                  <i className="map-key" style={{ background: COLOR[o] }} /><span>{OUTCOME_SHORT[o]}</span><span className="num">{fmtAda(state.totals[o]!)}</span>
+                </button>
               ))}
+            </div>
+          )
+        })}
+      </div>
+
+      <div ref={wrap} className="rad">
+        {width > 0 && (
+          <svg width={S} height={S} viewBox={`${-S / 2} ${-S / 2} ${S} ${S}`} role="group" aria-label={`${fmtAda(state.total)} of approved ada, branching to ${branches.length} recipients and ${leaves.length} projects and requests`}>
+            <defs>
+              <radialGradient id="rad-fade" gradientUnits="userSpaceOnUse" cx={0} cy={0} r={R2}>
+                <stop offset={hub / R2} className="rad-fade-a" />
+                <stop offset={1} className="rad-fade-b" />
+              </radialGradient>
+              <radialGradient id="rad-glow" gradientUnits="userSpaceOnUse" cx={0} cy={0} r={R2 + BAR}>
+                <stop offset={0} className="rad-glow-a" />
+                <stop offset={1} className="rad-glow-b" />
+              </radialGradient>
+            </defs>
+            <circle r={R2 + BAR} fill="url(#rad-glow)" />
+            <circle className="rad-rim" r={R2 - 4} />
+            <g className="rad-links">
+              {branches.map((b) => {
+                const v = state.value.get('b:' + b.name) ?? 0
+                const w = Math.max(Math.sqrt(b.final / maxBranch) * (narrow ? 6 : 10), 1)
+                return (
+                  <g key={b.name} opacity={dim(b) ? 0.2 : 1}>
+                    <path className={(v > 0 ? '' : 'ghost') + (lit(b) || b.leaves.some((l) => l.key === hot) ? ' hot' : '')} d={`M${at(hub + 3, b.angle)}L${at(R1, b.angle)}`} strokeWidth={w} />
+                    {b.leaves.map((leaf) => (
+                      <path
+                        key={leaf.key} className={((state.value.get(leaf.key) ?? 0) > 0 ? '' : 'ghost') + (lit(b, leaf) ? ' hot' : '')}
+                        d={`M${at(R1, b.angle)}C${at(mid, b.angle)} ${at(mid, leaf.angle)} ${at(R2 - 4, leaf.angle)}`}
+                        strokeWidth={Math.max(Math.sqrt(leaf.final / maxLeaf) * (narrow ? 3 : 5), 0.75)}
+                        opacity={hot && hot !== b.name && hot !== leaf.key ? 0.25 : 1}
+                      />
+                    ))}
+                  </g>
+                )
+              })}
             </g>
 
-            {!narrow && <rect x={x0} y={0} width={NODE} height={Math.max(rootH, 1.5)} rx={3} fill="var(--ink-2)" />}
-            {!narrow && (
-              <g className="map-caption">
-                <text x={x0} y={-32}>Approved</text>
-                <text x={x1 + NODE} y={-32} textAnchor="end">{g.noun[0].toUpperCase() + g.noun.slice(1)}</text>
-                <text x={x2} y={-32}>Where it stands</text>
-              </g>
-            )}
+            <g className="rad-centre">
+              <circle className="rad-core" r={R0} />
+              {(() => {
+                // The whole, split by where it stands: the same colours as the bars.
+                const shown = OUTCOMES.filter((o) => state.totals[o])
+                const pad = shown.length > 1 ? 0.035 : 0
+                let a = -Math.PI / 2
+                return shown.map((o) => {
+                  const sweep = (state.totals[o]! / state.total) * 2 * Math.PI
+                  const from = a
+                  a += sweep
+                  if (sweep >= 2 * Math.PI - 0.001) return <circle key={o} r={R0 + 4 + RING / 2} fill="none" strokeWidth={RING} style={{ stroke: COLOR[o] }} />
+                  return (
+                    <path
+                      key={o} className="rad-share" d={slice(R0 + 4, hub, from + Math.min(pad, sweep / 3) / 2, a - Math.min(pad, sweep / 3) / 2)}
+                      style={{ fill: COLOR[o], opacity: focus && focus !== o ? 0.18 : 1 }} onClick={() => toggleOnly(o)}
+                      onMouseEnter={() => setHotOutcome(o)} {...bind(outTip(o))} onMouseLeave={() => { setHotOutcome(null); hide() }}
+                    />
+                  )
+                })
+              })()}
+              <text className="rad-centre-name" y={narrow ? -4 : -7} textAnchor="middle">Approved</text>
+              <text className="rad-centre-num" y={narrow ? 11 : 14} textAnchor="middle">{fmtAda(state.total)}</text>
+            </g>
 
-            {g.mids.map((m, i) => {
-              const s = mid.slots[i]
-              const can = !!(m.drill || m.href)
+            {branches.map((b) => {
+              const flip = Math.cos(b.angle) < 0
+              const named = !narrow && !b.leaves[0].solo
+              const x = R1 - 9
               return (
-                <g
-                  key={m.key} className={`map-node ${can ? 'can' : ''}`} opacity={lit(m.key, null) || hot?.startsWith('o:') ? 1 : 0.35}
-                  {...(can ? { tabIndex: 0, role: 'button', ...act(() => goMid(m)) } : {})}
-                  aria-label={`${m.label}: ${fmtAda(m.value)}`}
-                  onMouseEnter={() => setHot('m:' + m.key)} onMouseLeave={() => { setHot(null); hide() }}
-                  onMouseMove={bind(midTip(m)).onMouseMove} onFocus={(e) => { setHot('m:' + m.key); bind(midTip(m)).onFocus(e) }} onBlur={() => { setHot(null); hide() }}
+                <a key={b.name} href={b.href} className="rad-branch" style={{ opacity: dim(b) ? 0.3 : 1 }} aria-label={`${b.name}: ${fmtAda(state.value.get('b:' + b.name) ?? 0)}`}
+                  onMouseEnter={() => setHot(b.name)} {...bind(branchTip(b))} onMouseLeave={() => { setHot(null); hide() }}
                 >
-                  <rect x={narrow ? 0 : NODE + 6} y={Math.min(s.y, s.mid - midMin / 2)} width={narrow ? x2 - 20 : x1 - 6} height={Math.max(s.h, midMin)} fill="transparent" />
-                  <rect x={x1} y={s.y} width={NODE} height={s.h} rx={3} fill="var(--ink)" />
-                  {dense ? (
-                    <text className="map-label" x={x1 - 10} y={s.mid} dominantBaseline="middle" textAnchor="end">
-                      {clipMid(m.label, midChars)}{!narrow && <tspan className="map-num"> {fmtAda(m.value)}</tspan>}
-                    </text>
-                  ) : (
-                    <text className="map-label" x={x1 - 10} y={s.mid - 8} dominantBaseline="middle" textAnchor="end">
-                      <tspan className="map-name">{clipMid(m.label, midChars)}</tspan>
-                      <tspan className="map-num" x={x1 - 10} dy="16">{fmtAda(m.value)} · {share(m.value)}</tspan>
+                  <g transform={`rotate(${deg(b.angle).toFixed(2)})`}>
+                  <rect x={hub + 4} y={-9} width={R1 - hub} height={18} fill="transparent" />
+                  {!b.leaves[0].solo && <circle cx={R1} r={narrow ? 1.8 : 3.5} />}
+                  {named && (
+                    <text x={x} dominantBaseline="middle" textAnchor={flip ? 'start' : 'end'} transform={flip ? `rotate(180 ${x} 0)` : undefined}>
+                      {clipMid(b.name, Math.max(Math.floor((R1 - hub - 16) / 6.3), 6))}
                     </text>
                   )}
-                </g>
+                  </g>
+                </a>
               )
             })}
 
-            {!narrow && g.outs.map((o, j) => {
-              if (j && groupOf(o.id) === groupOf(g.outs[j - 1].id)) return null
-              const group = OUTCOME_GROUPS[groupOf(o.id)]
-              const s = out.slots[j]
+            {leaves.map((leaf) => {
+              const by = state.by.get(leaf.key)!
+              const v = state.value.get(leaf.key)!
+              const flip = Math.cos(leaf.angle) < 0
+              const full = len(leaf.final)
+              let x = R2
               return (
-                <text key={group.id} className="map-label map-group" x={x2} y={s.mid - Math.max(s.h, LABEL) / 2 - 11}>
-                  {group.label} <tspan className="map-num">{fmtAda(g.outs.filter((x) => group.parts.includes(x.id)).reduce((a, x) => a + x.value, 0))}</tspan>
-                </text>
-              )
-            })}
-
-            {g.outs.map((o, j) => {
-              const s = out.slots[j]
-              return (
-                <g
-                  key={o.id} className="map-node can" tabIndex={0} role="button" aria-pressed={view.only === o.id} aria-label={`${OUTCOME_LABEL[o.id]}: ${fmtAda(o.value)}`}
-                  opacity={lit(null, o.id) || hot?.startsWith('m:') ? 1 : 0.35} {...act(() => toggleOnly(o.id))}
-                  onMouseEnter={() => setHot('o:' + o.id)} onMouseLeave={() => { setHot(null); hide() }}
-                  onMouseMove={bind(outTip(o)).onMouseMove} onFocus={(e) => { setHot('o:' + o.id); bind(outTip(o)).onFocus(e) }} onBlur={() => { setHot(null); hide() }}
+                <a key={leaf.key} href={leaf.href} className="rad-leaf" style={{ opacity: hot && hot !== leaf.group && hot !== leaf.key ? 0.25 : 1 }} aria-label={`${leaf.label}, ${leaf.group}: ${fmtAda(v)}`}
+                  onMouseEnter={() => setHot(leaf.key)} {...bind(leafTip(leaf))} onMouseLeave={() => { setHot(null); hide() }}
                 >
-                  <rect x={narrow ? x2 - 8 : x2} y={s.mid - LABEL / 2} width={narrow ? NODE + 8 : NODE + padR} height={LABEL} fill="transparent" />
-                  <rect x={x2} y={s.y} width={NODE} height={s.h} rx={3} fill={COLOR[o.id]} />
+                  <g transform={`rotate(${deg(leaf.angle).toFixed(2)})`}>
+                  <rect x={R2 - 6} y={-slot / 2} width={S / 2 - R2 + 6} height={slot} fill="transparent" />
+                  <clipPath id={'rc-' + leaf.key}><rect x={R2 - thick} y={-thick / 2} width={full + thick} height={thick} rx={Math.min(thick / 2, 4)} /></clipPath>
+                  <g clipPath={`url(#rc-${leaf.key})`}>
+                  <rect className="rad-track" x={R2} y={-thick / 2} width={full} height={thick} />
+                  {v > 0 && OUTCOMES.filter((o) => by[o]).map((o) => {
+                    const w = (by[o]! / leaf.final) * full
+                    const from = x
+                    x += w
+                    return <rect key={o} x={from} y={-thick / 2} width={x >= R2 + full - 0.01 ? w : Math.max(w - 1, 0.4)} height={thick} style={{ fill: COLOR[o], opacity: focus && focus !== o ? 0.14 : 1 }} />
+                  })}
+                  </g>
                   {!narrow && (
-                    <text className="map-label map-part" x={x2 + NODE + 10} y={s.mid} dominantBaseline="middle">
-                      {OUTCOME_SHORT[o.id]} <tspan className="map-num">{fmtAda(o.value)}</tspan>
+                    <text x={labelAt} dominantBaseline="middle" textAnchor={flip ? 'end' : 'start'} transform={flip ? `rotate(180 ${labelAt} 0)` : undefined} className={v > 0 ? (leaf.final / maxLeaf > 0.06 ? 'big' : '') : 'ghost'}>
+                      {leaf.solo ? clipEnd(leaf.solo, chars - 2) : clipMid(leaf.label, chars)}
                     </text>
                   )}
-                </g>
+                  </g>
+                </a>
               )
             })}
           </svg>
         )}
-        {g.total === 0 && <p className="muted map-empty">Nothing had been approved yet on this date.</p>}
       </div>
-      {narrow && g.total > 0 && (
-        <div className="map-legend">
-          {g.outs.map((o) => (
-            <button type="button" key={o.id} aria-pressed={view.only === o.id} onClick={() => toggleOnly(o.id)}>
-              <i className="map-key" style={{ background: COLOR[o.id] }} />{OUTCOME_LABEL[o.id]} <span className="num">{fmtAda(o.value)}</span>
-            </button>
-          ))}
-        </div>
-      )}
 
       <p className="small muted">
-        Every bar is approved ada, so the picture adds up to what the votes approved. Milestones paid in dollars are shown as the approved ada that was
-        exchanged to pay for them. Select a {g.noun} to {g.level === 'project' ? 'open the project page' : 'look inside it'}, or an outcome on the right to show only that money.
+        Each branch is a recipient and each bar at its end is one of its projects. A recipient with a single project is named at its bar. A longer bar means more ada, and its colours show where that money stands.
+        Lengths are stretched for small projects so they stay visible, so read exact amounts from the table. Everything is counted in approved ada;
+        milestones paid in dollars are shown as the approved ada that was exchanged to pay for them. Select a name to open it.
         {!today && ' Holds are only known for today, so earlier dates show held payments as due.'}
       </p>
       <details className="moves">
         <summary>Show these figures as a table</summary>
         <div className="table-wrap">
           <table>
-            <thead><tr><th>{g.noun[0].toUpperCase() + g.noun.slice(1)}</th><th className="r">Approved</th>{g.outs.map((o) => <th className="r" key={o.id}>{OUTCOME_LABEL[o.id]}</th>)}</tr></thead>
+            <thead><tr><th>Project or request</th><th>Recipient</th><th className="r">Approved</th><th className="r">Paid out</th><th className="r">On hold</th><th className="r">Not due yet</th></tr></thead>
             <tbody>
-              {g.mids.map((m) => (
-                <tr key={m.key}><td>{m.label}</td><td className="r">{fmtAda(m.value)}</td>{g.outs.map((o) => <td className="r" key={o.id}>{m.byOutcome[o.id] ? fmtAda(m.byOutcome[o.id]!) : ''}</td>)}</tr>
-              ))}
-              <tr><td><b>Total</b></td><td className="r"><b>{fmtAda(g.total)}</b></td>{g.outs.map((o) => <td className="r" key={o.id}><b>{fmtAda(o.value)}</b></td>)}</tr>
+              {leaves.filter((l) => state.value.get(l.key)).map((l) => {
+                const by = state.by.get(l.key)!
+                const paid = (by.paidEvidence ?? 0) + (by.paidNoEvidence ?? 0)
+                return (
+                  <tr key={l.key}>
+                    <td><a href={l.href}>{l.label}</a></td><td>{l.group}</td><td className="r">{fmtAda(state.value.get(l.key)!)}</td>
+                    <td className="r">{paid ? fmtAda(paid) : ''}</td><td className="r">{by.paused ? fmtAda(by.paused) : ''}</td><td className="r">{by.scheduled ? fmtAda(by.scheduled) : ''}</td>
+                  </tr>
+                )
+              })}
+              <tr><td><b>Total</b></td><td /><td className="r"><b>{fmtAda(state.total)}</b></td><td className="r"><b>{fmtAda(state.paid)}</b></td><td className="r"><b>{fmtAda(state.totals.paused ?? 0)}</b></td><td className="r"><b>{fmtAda(state.totals.scheduled ?? 0)}</b></td></tr>
             </tbody>
           </table>
         </div>

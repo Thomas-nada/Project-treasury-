@@ -16,6 +16,8 @@
   --c-cancel: #7a8292;
   --c-returned: #6f4bd8;
   --c-none: #c2528b;
+  --c-other: #dc9cbd;
+  --c-wait: #a9b3c6;
   --warn-ink: #8a5a00;
   --warn-bg: #fff4d6;
   --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -27,7 +29,7 @@
   :root:not([data-theme='light']) {
     --bg: #0b0f17; --surface: #151a24; --ink: #e9edf5; --ink-2: #9aa3b5; --line: #252c3a; --line-strong: #3a4355;
     --accent: #8fb0ff; --accent-soft: #1b2540;
-    --c-paid: #338ced; --c-paid-soft: #1757ac; --c-claim: #00a888; --c-sched: #343c4d; --c-paused: #d28e05; --c-cancel: #6b7385; --c-returned: #9b7bf0; --c-none: #d0679c;
+    --c-paid: #338ced; --c-paid-soft: #1757ac; --c-claim: #00a888; --c-sched: #343c4d; --c-paused: #d28e05; --c-cancel: #6b7385; --c-returned: #9b7bf0; --c-none: #d0679c; --c-other: #8c4d70; --c-wait: #66728c;
     --warn-ink: #f5c764; --warn-bg: #33270a;
     color-scheme: dark;
   }
@@ -35,7 +37,7 @@
 :root[data-theme='dark'] {
   --bg: #0b0f17; --surface: #151a24; --ink: #e9edf5; --ink-2: #9aa3b5; --line: #252c3a; --line-strong: #3a4355;
   --accent: #8fb0ff; --accent-soft: #1b2540;
-  --c-paid: #338ced; --c-paid-soft: #1757ac; --c-claim: #00a888; --c-sched: #343c4d; --c-paused: #d28e05; --c-cancel: #6b7385; --c-returned: #9b7bf0; --c-none: #d0679c;
+  --c-paid: #338ced; --c-paid-soft: #1757ac; --c-claim: #00a888; --c-sched: #343c4d; --c-paused: #d28e05; --c-cancel: #6b7385; --c-returned: #9b7bf0; --c-none: #d0679c; --c-other: #8c4d70; --c-wait: #66728c;
   --warn-ink: #f5c764; --warn-bg: #33270a;
   color-scheme: dark;
 }
@@ -307,7 +309,13 @@ a.hit-main:hover .hit-title { text-decoration: underline; }
 .map-date { min-width: 92px; text-align: right; color: var(--ink-2); font-size: 14px; }
 .map-plot { min-height: 500px; }
 .map-plot svg { display: block; overflow: visible; }
-.map-links path { transition: opacity 0.12s; }
+.map-links path { stroke: var(--surface); stroke-width: 1px; }
+.map-links path.map-in { stroke: none; }
+.map-caption text { font-size: 11px; fill: var(--ink-2); letter-spacing: 0.08em; text-transform: uppercase; }
+.map-name { font-weight: 600; font-size: 13.5px; }
+.map-group { font-weight: 600; font-size: 13.5px; }
+.map-part { fill: var(--ink-2); }
+.map-part .map-num { fill: var(--ink); }
 .map-node { transition: opacity 0.12s; outline: none; }
 .map-node.can { cursor: pointer; }
 .map-node:focus-visible rect:nth-of-type(2) { stroke: var(--accent); stroke-width: 3; }

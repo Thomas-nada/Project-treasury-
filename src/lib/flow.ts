@@ -25,6 +25,23 @@ export const OUTCOME_LABEL: Record<Outcome, string> = {
   none: 'Approved without milestones',
   other: 'Not assigned to a milestone',
 }
+/** Outcomes that are drawn as one node, each with its parts. Top to bottom. */
+export const OUTCOME_GROUPS: { id: string; label: string; parts: Outcome[] }[] = [
+  { id: 'paid', label: 'Paid out', parts: ['paidEvidence', 'paidNoEvidence'] },
+  { id: 'coming', label: 'Still to come', parts: ['claimable', 'paused', 'scheduled'] },
+  { id: 'cancelled', label: 'Cancelled', parts: ['cancelled', 'returned'] },
+  { id: 'outside', label: 'Outside milestones', parts: ['other', 'none'] },
+]
+/** A part's name inside its group. */
+export const OUTCOME_SHORT: Record<Outcome, string> = {
+  paidEvidence: 'with a delivery report', paidNoEvidence: 'no report linked', claimable: 'due, not collected', paused: 'on hold', scheduled: 'not due yet',
+  cancelled: 'still in the contract', returned: 'back in the treasury', other: 'not assigned to a milestone', none: 'approved without milestones',
+}
+
+/** Stands for every request that has no milestone record, as one node. */
+export const NO_MILESTONES = '~none'
+const NO_MILESTONES_LABEL = 'Approved without milestones'
+
 export const OUTCOME_HELP: Record<Outcome, string> = {
   paidEvidence: 'Paid to the recipient, with a document describing the delivery linked in the public record.',
   paidNoEvidence: 'Paid to the recipient. No delivery document is linked in the public record.',
@@ -130,7 +147,7 @@ export function outcomeAt(p: Piece, t: number, now: number): Outcome | null {
 
 // ---------------------------------------------------------------- one view of the map
 
-export interface View { who?: string; project?: string; only?: Outcome }
+export interface View { who?: string; project?: string; only?: Outcome; /** How many of the largest to pass over, to see the smaller ones. */ skip?: number }
 export interface MidNode {
   key: string; label: string; value: number; finalValue: number
   byOutcome: Partial<Record<Outcome, number>>
@@ -138,8 +155,8 @@ export interface MidNode {
   byFinal: Partial<Record<Outcome, number>>
   /** What selecting it does: narrow the map, or leave for a page. */
   drill?: View; href?: string
-  /** For a folded node: how many things it stands for. */
-  folded?: number
+  /** For a folded node: how many things it stands for, and the largest of them. */
+  folded?: number; names?: string[]
 }
 export interface FlowGraph {
   level: 'all' | 'who' | 'project'
@@ -153,20 +170,22 @@ export interface FlowGraph {
   project?: Project
 }
 
-const CAP = { all: 13, who: 14, project: 18 }
+const CAP = { all: 7, who: 10, project: 14 }
+const CAP_REQUESTS = 3  // named requests without milestones on the first view
+const CAP_MORE = 12     // nodes on a view of the smaller ones
 
 export function flowGraph(all: Piece[], view: View, t: number, now: number): FlowGraph {
   const project = view.project ? all.find((p) => p.project?.id === view.project)?.project : undefined
-  const who = project ? project.vendor : view.who && all.some((p) => p.who === view.who) ? view.who : undefined
+  const who = project ? project.vendor : view.who === NO_MILESTONES ? NO_MILESTONES : view.who && all.some((p) => p.who === view.who && !p.request) ? view.who : undefined
   const level = project ? 'project' : who ? 'who' : 'all'
-  const scoped = all.filter((p) => (project ? p.project === project : who ? p.who === who : true) && (!view.only || p.final === view.only || outcomeAt(p, t, now) === view.only))
+  const scoped = all.filter((p) => (project ? p.project === project : who === NO_MILESTONES ? !!p.request : who ? p.who === who && !p.request : true) && (!view.only || p.final === view.only || outcomeAt(p, t, now) === view.only))
 
   const keyOf = (p: Piece) =>
-    level === 'all' ? p.who
+    level === 'all' ? (p.request ? '~r' + p.request.id : p.who)
     : level === 'who' ? (p.project ? 'p' + p.project.id : 'r' + p.request!.id)
     : p.milestone ? 'm' + project!.milestones.indexOf(p.milestone) : 'other'
   const describe = (p: Piece): Pick<MidNode, 'label' | 'drill' | 'href'> =>
-    level === 'all' ? { label: p.who, drill: { who: p.who } }
+    level === 'all' ? (p.request ? { label: p.who, href: '#' + entityRoute({ kind: 'request', proposal: p.request }) } : { label: p.who, drill: { who: p.who } })
     : level === 'who' ? (p.project ? { label: p.project.label, drill: { project: p.project.id } } : { label: p.who, href: '#' + entityRoute({ kind: 'request', proposal: p.request! }) })
     : { label: p.milestone ? p.milestone.title : OUTCOME_LABEL.other, href: '#' + projectSlug(project!) }
 
@@ -185,33 +204,46 @@ export function flowGraph(all: Piece[], view: View, t: number, now: number): Flo
     }
   }
   // Order and folding follow today's sizes, so nodes keep their place as the date moves.
-  let list = [...nodes.values()].sort((a, b) => b.finalValue - a.finalValue || b.value - a.value)
-  const cap = CAP[level]
-  if (list.length > cap) {
-    const rest = list.slice(cap - 1)
-    const fold: MidNode & { order: number } = { key: '__rest', label: '', value: 0, finalValue: 0, byOutcome: {}, byFinal: {}, order: Infinity, folded: rest.length }
+  type N = MidNode & { order: number }
+  let list: N[] = [...nodes.values()].sort((a, b) => b.finalValue - a.finalValue || b.value - a.value)
+  const noun = level === 'all' ? 'recipient' : level === 'who' ? (who === NO_MILESTONES ? 'request' : 'project') : 'milestone'
+  const skip = Math.max(Math.floor(Number(view.skip) || 0), 0)
+  // Shows `cap` of the items and folds the smaller ones into one node, which opens onto them.
+  const part = (items: N[], from: number, cap: number, key: string, label: (n: number) => string, drill: View): N[] => {
+    const rest = items.slice(from + cap)
+    if (rest.length < 2) return items.slice(from)
+    const fold: N = { key, label: label(rest.length), value: 0, finalValue: 0, byOutcome: {}, byFinal: {}, order: Infinity, folded: rest.length, names: rest.slice(0, 5).map((n) => n.label), drill: { ...drill, only: view.only } }
     for (const n of rest) {
       fold.value += n.value
       fold.finalValue += n.finalValue
       for (const o of OUTCOMES) if (n.byOutcome[o]) fold.byOutcome[o] = (fold.byOutcome[o] ?? 0) + n.byOutcome[o]!
+      for (const o of OUTCOMES) if (n.byFinal[o]) fold.byFinal[o] = (fold.byFinal[o] ?? 0) + n.byFinal[o]!
     }
-    list = [...list.slice(0, cap - 1), fold]
+    return [...items.slice(from, from + cap), fold]
   }
+  const here: View = { who, project: project?.id }
+  if (level === 'all') {
+    const requests = list.filter((n) => n.key.startsWith('~r'))
+    const recipients = list.filter((n) => !n.key.startsWith('~r'))
+    const more = (from: number, cap: number) => part(recipients, from, cap, '__rest', (n) => `${n} smaller recipients`, { skip: from + cap })
+    list = skip ? more(skip, CAP_MORE) : [...more(0, CAP.all), ...part(requests, 0, CAP_REQUESTS, '__requests', (n) => `${n} smaller requests`, { who: NO_MILESTONES })]
+  } else list = part(list, skip, CAP[level], '__rest', (n) => `${n} smaller ${noun}s`, { ...here, skip: skip + CAP[level] })
   if (level === 'project') list.sort((a, b) => a.order - b.order)
   else {
     // Money without milestones goes to the bottom, next to its own outcome, so its ribbons run
     // straight across and do not cut through everyone else's. The folded node sits just above it.
     const rank = (n: MidNode) => (n.finalValue > 0 && (n.byFinal.none ?? 0) >= n.finalValue * 0.999 ? 2 : n.folded ? 1 : 0)
-    list.sort((a, b) => rank(a) - rank(b))
+    // Within the rest, whoever's money sits highest in the right-hand column comes first (mostly paid at
+    // the top, mostly still to come lower down). Ribbons then run side by side instead of through each other.
+    const lean = (n: MidNode) => OUTCOMES.reduce((a, o, i) => a + i * (n.byFinal[o] ?? 0), 0) / (n.finalValue || 1)
+    list.sort((a, b) => rank(a) - rank(b) || (rank(a) === 0 ? lean(a) - lean(b) : 0))
   }
-  const noun = level === 'all' ? 'recipient' : level === 'who' ? 'project' : 'milestone'
-  for (const n of list) if (n.folded) n.label = `${n.folded} smaller ${noun}s`
 
   const mids = list.filter((n) => n.value > 0)
   const outs = OUTCOMES.map((id) => ({ id, value: mids.reduce((a, n) => a + (n.byOutcome[id] ?? 0), 0) })).filter((o) => o.value > 0)
   return {
     level, noun, project,
-    rootLabel: project ? project.label : who ?? 'All approved requests',
+    rootLabel: project ? project.label : who === NO_MILESTONES ? NO_MILESTONES_LABEL : who ?? (skip ? 'Smaller recipients' : 'All approved requests'),
     total: mids.reduce((a, n) => a + n.value, 0),
     finalTotal: list.reduce((a, n) => a + n.finalValue, 0),
     mids, outs,

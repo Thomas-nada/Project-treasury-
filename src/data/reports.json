@@ -3206,6 +3206,19 @@
    "signed": 1792627200000
   }
  },
+ "ipfs://bafkreie7cvgyf43mn37zx3noarjjnl3yl3lu7i3nx5cm7zpusz4seyetgq": {
+  "status": "ok",
+  "kind": "pdf",
+  "pages": 4,
+  "words": 728,
+  "form": {
+   "criteriaMet": "Criteria: Webinar is broadcast and disseminated in public repository and communication channels Statement: The webinar was hosted at 2pm UTC on Thursday October, 22, 2026 via Google Meet with the following agenda: ● ● ● ● ● Introduction and CV26 programme status, Fergie Miller Protocol improvements: Peras voting certificates, Peter Gaži Mithril bridge security model & zk-rollup analysis, Pooya Farshim minUTXO alternatives, Nicolas Henin Q&A, all participants (35) CV26 Q3 Status Update presentation CV26 Q3 R&D Session video recording CV26 Q3 R&D Session AI notes & transcript Evidence: ● X…",
+   "quality": "As per the video recording above",
+   "summary": "Project Purpose: Cardano Vision is a multi-year R&D programme advancing the foundational technologies needed to keep Cardano secure, scalable, decentralised, and resilient over the long term. Context: Cardano Vision 2026 (CV26) delivers an end-to-end innovation pipeline from research to deployable capabilities, building on CV25, which exceeded delivery targets by 20%. The programme focuses on three priorities: ● Human-centred design to improve developer experience, governance participation, and user interaction. ● Scalability through consensus improvements, Layer 2s, ZK technologies, and longer-term sharding research. ● Post-quantum security via evaluation and migration to quantum-resistant cryptography across the Cardano ecosystem.",
+   "assurer": "Public evidence confirms that the Q3 Cardano Vision 2026 R&D Session occurred on Thursday 22 October 2026. The recording and supporting material, including slide decks, were shared through X, LinkedIn and Discord. The session covered: - Q3 programme status and progress across the work packages, including exceptions and the Q4 outlook; and - technical talks on Peras voting certificates, the Mithril bridge security model & zk-rollup analysis, and minUTXO alternatives, with Q&A.",
+   "name": "CTW-26-0019 - M1.3: Milestone 3 - Cardano R&D session (webinar) Cardano Vision 2026: Human Centred, Scalable, Post Quantum Secure - IO Research"
+  }
+ },
  "ipfs://bafkreiep56j6aw5bbgomii6x4rizku6jescruabvkiwwi4hmz4b7mt3gn4": {
   "status": "ok",
   "kind": "pdf",

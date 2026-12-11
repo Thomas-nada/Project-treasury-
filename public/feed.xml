@@ -3,8 +3,57 @@
   <title>Cardano Treasury Tracker: latest</title>
   <subtitle>Payments, delivery reports, votes, holds and returns of Cardano treasury money.</subtitle>
   <id>urn:treasury-tracker:feed</id>
-  <updated>2026-12-10T21:02:36.043Z</updated>
+  <updated>2026-12-11T22:09:13.206Z</updated>
   <link href="https://thomas-nada.github.io/Project-treasury-/"/>
+  <entry>
+    <id>urn:treasury-tracker:resumed:EC-0013(1,2,7)-25:m-2:1797026953206</id>
+    <title>Hold lifted ₳300K: OSC - Maintainer Retainer, Tooling Sustainability, Security Incident Management Programs</title>
+    <updated>2026-12-11T22:09:13.206Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Hold lifted: Milestone 3: 1.3 - Onboarding 2 - Maintainer Retainer Program</summary>
+  </entry>
+  <entry>
+    <id>urn:treasury-tracker:resumed:EC-0013(1,2,7)-25:m-13:1797026953206</id>
+    <title>Hold lifted ₳500K: OSC - Maintainer Retainer, Tooling Sustainability, Security Incident Management Programs</title>
+    <updated>2026-12-11T22:09:13.206Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Hold lifted: Milestone 14: 2.3 - Selection Process / 2.4 - 5 Tooling Sustainability Projects</summary>
+  </entry>
+  <entry>
+    <id>urn:treasury-tracker:resumed:CTW-26-0004:m-3:1797026953206</id>
+    <title>Hold lifted $1.1M: IO: Cardano Maintenance &amp; Support</title>
+    <updated>2026-12-11T22:09:13.206Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Hold lifted: M1.4 November Maintenance &amp; Support Report</summary>
+  </entry>
+  <entry>
+    <id>urn:treasury-tracker:resumed:CTW-26-0003:m-1:1797026953206</id>
+    <title>Hold lifted $717K: IO: Consensus – Leios (Ship It)</title>
+    <updated>2026-12-11T22:09:13.206Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Hold lifted: M1.2 : Technical Feasibility Confirmed</summary>
+  </entry>
+  <entry>
+    <id>urn:treasury-tracker:paid:9736da6957ab246f9c8f2b6af25ba37407509dfde279f336adfaaeb00cf0d9a3:1797009319000</id>
+    <title>Paid ₳100K: Amaru Treasury Withdrawal 2026</title>
+    <updated>2026-12-11T17:15:19.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Paid: Disburse ADA</summary>
+  </entry>
+  <entry>
+    <id>urn:treasury-tracker:paid:bd80d6f1353029231c72b68cd28f2dcf37ee1002435134eec850e8a9d1ad200e:1797004646000</id>
+    <title>Paid $144K: Amaru Treasury Withdrawal 2026</title>
+    <updated>2026-12-11T15:57:26.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Paid: Remunerated Contributor Agreement - Ledger Development; Remunerated Contributor Agreement - Consensus, Simulation and Mempool development; Invoice …</summary>
+  </entry>
+  <entry>
+    <id>urn:treasury-tracker:reported:CTW-26-0019:m-2:1796991173000</id>
+    <title>Report filed: IOR: Cardano Vision 2026: Human Centred, Scalable, Post Quantum Secure</title>
+    <updated>2026-12-11T12:12:53.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Delivery report filed: M1.3 - Milestone 3 - Q3 Cardano R&amp;D session (webinar) · IOR_-_MAF_2026_-_CTW-26-0019_-_M1.3</summary>
+  </entry>
   <entry>
     <id>urn:treasury-tracker:reported:UTXO-EC-0002-25-05:MS-9:1796923342000</id>
     <title>Report filed: Input Output Engineering Core Development Proposal (5of6)</title>
@@ -545,9 +594,9 @@
     <summary>Paid: M3.1 CU2.01: CIP-159 Phase 1 (Multi-Asset Micro Fees)</summary>
   </entry>
   <entry>
-    <id>urn:treasury-tracker:reported:CTW-26-0025:m-1:1794719627000</id>
+    <id>urn:treasury-tracker:reported:CTW-26-0025:m-1:1794716848000</id>
     <title>Report filed: AlphaGrowth - Cardano PRIME - Treasury Funding, Custody and Program Execution</title>
-    <updated>2026-11-15T05:13:47.000Z</updated>
+    <updated>2026-11-15T04:27:28.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
     <summary>Delivery report filed: M1.2 Operating Group and custody readiness; balance release · 2 files</summary>
   </entry>
@@ -655,54 +704,5 @@
     <updated>2026-11-09T12:00:26.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
     <summary>Delivery report filed: M1.1 Baseline &amp; First Maintenance Cycle · CTW-26-0017_M1.1_VacuumLabs_MAF_Signed.pdf (1)</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:reported:EC-0011-25 EC-0005-25:m-4:1794222768000</id>
-    <title>Report filed: VacuumLabs - Hardware Wallets Maintenance &amp; Ledger App Rewrite</title>
-    <updated>2026-11-09T11:12:48.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Delivery report filed: Milestone 4: Release · 2 files</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:returned:ce63f0c11391080ea89d50f84bd27f13ce56a591ea0cbb6b89ed097e3a4419d4:1793995027000</id>
-    <title>Returned ₳21.0M: Catalyst FC - Catalyst 2025 Proposal</title>
-    <updated>2026-11-06T19:57:07.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Ada sent back to the treasury · With administration of Catalyst FC transferring from Input Output to the Cardano Foundation, Fund 15 will no longer go ahead under the scope of the existing “Catalyst 2025 Proposal by Input Output: Advancing Decentralised Community Innovation Funding &amp; Infrastructure” SoW.The corresponding Milestone payment for Fund 15 shall therefore be cancelled and returned to the treasury.</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:paid:803385a13606703359365324b466682a9ed824f672da69d87d89515a8a2bc70e:m-0:1793972879000</id>
-    <title>Paid ₳50K: OSC - Project Support Services, Accelerator Program</title>
-    <updated>2026-11-06T13:47:59.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Paid: M9.0 Upfront Payment · No delivery report is linked for this payment.</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:paid:803385a13606703359365324b466682a9ed824f672da69d87d89515a8a2bc70e:m-1:1793972879000</id>
-    <title>Paid ₳50K: OSC - Project Support Services, Accelerator Program</title>
-    <updated>2026-11-06T13:47:59.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Paid: M9.1 Bug Bounty Reimbursement · No delivery report is linked for this payment.</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:paid:803385a13606703359365324b466682a9ed824f672da69d87d89515a8a2bc70e:m-3:1793972879000</id>
-    <title>Paid ₳50K: OSC - Project Support Services, Accelerator Program</title>
-    <updated>2026-11-06T13:47:59.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Paid: M3.0 Upfront Program Funding · No delivery report is linked for this payment.</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:paid:803385a13606703359365324b466682a9ed824f672da69d87d89515a8a2bc70e:m-4:1793972879000</id>
-    <title>Paid ₳50K: OSC - Project Support Services, Accelerator Program</title>
-    <updated>2026-11-06T13:47:59.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Paid: M3.1 Remaining Reimbursement</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:paid:1bfea238c62b28a1d0379fde0761b58ebcc9a72614e3c85ae43e946abc838322:1793729482000</id>
-    <title>Paid ₳1.1M: Pebble &amp; Ecosystem maintenance: TypeScript core of Cardano</title>
-    <updated>2026-11-03T18:11:22.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Paid: Not labelled</summary>
   </entry>
 </feed>

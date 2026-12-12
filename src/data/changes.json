@@ -1,5 +1,25 @@
 [
  {
+  "date": 1797108807489,
+  "project": "UTXO-EC-0002-25-05",
+  "milestone": "MS-6",
+  "title": "MS14.6 - Plutus Core: CIP-0112: Observe script type",
+  "amount": {
+   "ADA": 416000
+  },
+  "kind": "resumed"
+ },
+ {
+  "date": 1797108807489,
+  "project": "UTXO-EC-0002-25-05",
+  "milestone": "MS-9",
+  "title": "MS14.9 - Plutus Core: Introduce Plutus V4 as a new Plutus ledger language version",
+  "amount": {
+   "ADA": 416000
+  },
+  "kind": "resumed"
+ },
+ {
   "date": 1797026953206,
   "project": "EC-0013(1,2,7)-25",
   "milestone": "m-2",

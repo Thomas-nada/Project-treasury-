@@ -3,7 +3,7 @@
   <title>Cardano Treasury Tracker: latest</title>
   <subtitle>Payments, delivery reports, votes, holds and returns of Cardano treasury money.</subtitle>
   <id>urn:treasury-tracker:feed</id>
-  <updated>2026-12-12T20:53:27.489Z</updated>
+  <updated>2026-12-13T20:04:56.199Z</updated>
   <link href="https://thomas-nada.github.io/Project-treasury-/"/>
   <entry>
     <id>urn:treasury-tracker:resumed:UTXO-EC-0002-25-05:MS-6:1797108807489</id>
@@ -192,7 +192,7 @@
     <title>Paid ₳95K: Harmonic Laboratories: Gerolamo - Cardano Node in typescript</title>
     <updated>2026-12-02T17:03:29.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Paid: Milestone 4: Browser adaptation and light node on the browser Milestone n.4 / Browser adaptation and light node on the browser, Milestone n.4</summary>
+    <summary>Paid: Milestone 4: Browser adaptation and light node on the browser, Milestone n.4 / Browser adaptation and light node on the browser Milestone n.4</summary>
   </entry>
   <entry>
     <id>urn:treasury-tracker:reported:EG-0001-25:m-16:1796230441000</id>
@@ -458,7 +458,7 @@
     <title>Report filed: Harmonic Laboratories: Gerolamo - Cardano Node in typescript</title>
     <updated>2026-11-24T17:36:12.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Delivery report filed: Milestone 4: Browser adaptation and light node on the browser Milestone n.4 / Browser adaptation and light node on the browser, Milestone n.4 · Harmonic_Labs_Milestone_4_MAF_signed</summary>
+    <summary>Delivery report filed: Milestone 4: Browser adaptation and light node on the browser, Milestone n.4 / Browser adaptation and light node on the browser Milestone n.4 · Harmonic_Labs_Milestone_4_MAF_signed</summary>
   </entry>
   <entry>
     <id>urn:treasury-tracker:reported:CTW-26-0013:m-5:1795534491000</id>

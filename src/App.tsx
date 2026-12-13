@@ -83,7 +83,7 @@ export function App() {
             : project ? <ProjectDetail project={project} />
             : page === 'latest' ? <Latest params={params} setParams={setParams} />
             : page === 'recipients' ? <Recipients params={params} setParams={setParams} />
-            : page === 'vision' ? <Vision />
+            : page === 'vision' ? <Vision params={params} setParams={setParams} />
             : page === 'track' ? <Track query={params.q ?? ''} setQuery={(q) => setParams({ q })} />
             : page === 'projects' ? <Projects filters={filters} setFilters={setFilters} />
             : page === 'requests' ? <Actions params={params} setParams={setParams} />

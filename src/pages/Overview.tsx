@@ -6,6 +6,7 @@ import { Legend, SegBar, Tile, UnitToggle } from '../components/ui'
 import { allActivity } from '../lib/activity'
 import { flowGraph, pieces } from '../lib/flow'
 import { lastSeen } from '../lib/follow'
+import { byPillar } from '../lib/vision'
 import type { Patch } from '../lib/url'
 import { fmtAda, fmtAmount, fmtDate, fmtUnit, pct } from '../lib/format'
 import {
@@ -90,6 +91,7 @@ export function Overview({ unit, setUnit, onRecipient, onTrack, params, setParam
     return { total: Object.values(o).reduce((a, x) => a + x, 0) || 1, paid: v('paidEvidence') + v('paidNoEvidence'), coming: v('claimable') + v('paused') + v('scheduled'), held: v('paused'), none: v('none') }
   }, [now])
   const seenBefore = lastSeen !== null
+  const vision = useMemo(() => byPillar(), [])
 
   const paidCount = sum.buckets.paidEvidence.count + sum.buckets.paidNoEvidence.count
   const liveCount = sum.count - sum.buckets.cancelled.count
@@ -162,10 +164,21 @@ export function Overview({ unit, setUnit, onRecipient, onTrack, params, setParam
         <div className="section-head">
           <div>
             <h2>Follow the money</h2>
-            <p className="muted">Every ada the votes approved, from the treasury to who it was approved for and where it stands. Select any name to look inside it, or drag the date back to watch it happen. To see the same money sorted by Cardano's 2030 goals, open <a href="#vision">Vision 2030</a>.</p>
+            <p className="muted">Every ada the votes approved, from the treasury to who it was approved for and where it stands. Select any name to look inside it, or drag the date back to watch it happen.</p>
           </div>
         </div>
         <MoneyMap params={params} setParams={setParams} />
+      </section>
+
+      <section className="section" aria-label="By Cardano's 2030 goals">
+        <h2>The same money, by Cardano's 2030 goals</h2>
+        <p className="muted">Cardano's 2030 strategy sets five goals. This is how the approved ada divides between them, by this site's reading of each project.</p>
+        <a className="card vision-strip" href="#vision">
+          {vision.pillars.map((p) => (
+            <span key={p.id}><b>{fmtAda(p.ada)}</b>{p.name}<span className="cell-sub">{pct(p.ada / (vision.total || 1))} of approved</span></span>
+          ))}
+        </a>
+        <p className="small"><a href="#vision">See what has been paid and delivered for each goal →</a></p>
       </section>
 
       <section className="section">

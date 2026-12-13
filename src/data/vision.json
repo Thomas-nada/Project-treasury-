@@ -34,57 +34,66 @@
       "area": "Adoption",
       "metric": "Total value locked (TVL)",
       "baseline": "$200M",
-      "target": "$3B"
+      "target": "$3B",
+      "pillar": "adoption"
     },
     {
       "core": true,
       "area": "Adoption",
       "metric": "Monthly transactions",
       "baseline": "800k",
-      "target": "27M or more"
+      "target": "27M or more",
+      "pillar": "adoption"
     },
     {
       "core": true,
       "area": "Adoption",
       "metric": "Monthly active users",
       "baseline": "About 100k to 300k wallets",
-      "target": "1M"
+      "target": "1M",
+      "pillar": "adoption"
     },
     {
       "area": "Reliability",
       "metric": "Uptime over six epochs",
       "baseline": "99.98%",
-      "target": "99.98%"
+      "target": "99.98%",
+      "pillar": "infrastructure"
     },
     {
       "area": "Operational resilience",
       "metric": "DReps needed to control half the voting power",
       "baseline": "35",
-      "target": "More than 22"
+      "target": "More than 22",
+      "pillar": "governance"
     },
     {
       "area": "Operational resilience",
       "metric": "Alternative full node clients",
       "baseline": "1",
-      "target": "2 or more, live and spec-conformant"
+      "target": "2 or more, live and spec-conformant",
+      "pillar": "infrastructure"
     },
     {
       "area": "Revenue",
       "metric": "Annual protocol revenue",
       "baseline": "₳3.5M",
-      "target": "₳16M or more"
+      "target": "₳16M or more",
+      "pillar": "sustainability"
     },
     {
       "area": "Governance",
       "metric": "Active DReps (by stake) voting on 90% or more of actions",
       "baseline": "Not stated",
-      "target": "More than 70%"
+      "target": "More than 70%",
+      "pillar": "governance"
     },
     {
       "area": "Scalability",
       "metric": "Throughput capacity per day",
       "baseline": "300k transactions",
-      "target": "3 times current capacity"
+      "target": "3 times current capacity",
+      "pillar": "infrastructure"
     }
   ],
   "tags": {

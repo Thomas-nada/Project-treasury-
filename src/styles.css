@@ -329,6 +329,18 @@ a.hit-main:hover .hit-title { text-decoration: underline; }
 .map-keygroup button:hover, .map-keygroup button[aria-pressed='true'] { background: var(--accent-soft); color: var(--ink); }
 .stand { display: flex; gap: 1px; height: 10px; border-radius: 3px; overflow: hidden; background: var(--line); min-width: 4px; }
 .stand i { display: block; min-width: 1px; }
+.keys { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; color: var(--ink-2); margin: 4px 0 10px; }
+.area-row th { text-align: left; font-weight: 600; background: var(--accent-soft); padding-top: 9px; padding-bottom: 9px; }
+.area-row th.r { text-align: right; }
+.area-row .cell-sub { font-weight: 400; }
+.pillar .table-wrap { overflow-x: auto; }
+.vision-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; padding: 0; text-decoration: none; color: inherit; }
+.vision-strip > span { padding: 14px 16px; border-left: 1px solid var(--line); }
+.vision-strip > span:first-child { border-left: 0; }
+.vision-strip .cell-sub { display: block; }
+.vision-strip b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+.vision-strip:hover { border-color: var(--accent); }
+@media (max-width: 760px) { .vision-strip { grid-template-columns: 1fr 1fr; } .vision-strip > span { border-left: 0; border-top: 1px solid var(--line); } }
 .pillars { padding: 0; }
 .pillar + .pillar { border-top: 1px solid var(--line); }
 .pillar summary { display: grid; grid-template-columns: minmax(200px, 1.5fr) minmax(130px, 0.8fr) minmax(120px, 1.4fr) 76px minmax(130px, 0.9fr); gap: 8px 20px; align-items: center; padding: 16px 20px; cursor: pointer; list-style: none; }

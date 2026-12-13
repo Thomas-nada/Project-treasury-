@@ -12,6 +12,9 @@ has public evidence of delivery.
 The site has four sections: Overview, Latest, Explore and How this works. Explore holds
 Recipients, Projects, Funding requests, Other money and Search (the old Track page).
 
+- **Vision 2030**: approved ada sorted by the five pillars of Cardano's 2030 strategy, with what
+  has been paid and reported per pillar. The sorting lives in `src/data/vision.json` and is this
+  site's own judgement; edit that file to move a project.
 - **Following**: a Follow button on every recipient, project and request. What you follow is
   listed under Latest, with entries that are new since your last visit marked. It is kept in
   the browser only.

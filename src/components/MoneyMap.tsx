@@ -11,7 +11,7 @@ const PLAY_MS = 16_000 // length of a full replay
 const GROUP_GAP = 0.7  // empty slots between two recipients' branches
 const NONE = 'No milestones to follow'
 
-const COLOR: Record<Outcome, string> = {
+export const COLOR: Record<Outcome, string> = {
   paidEvidence: 'var(--c-paid)', paidNoEvidence: 'var(--c-paid-soft)', claimable: 'var(--c-claim)', paused: 'var(--c-paused)',
   scheduled: 'var(--c-wait)', cancelled: 'var(--c-cancel)', returned: 'var(--c-returned)', none: 'var(--c-none)', other: 'var(--c-other)',
 }

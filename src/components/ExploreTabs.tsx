@@ -1,5 +1,6 @@
 export const EXPLORE = [
   ['recipients', 'Recipients'],
+  ['vision', 'Vision 2030'],
   ['projects', 'Projects'],
   ['requests', 'Funding requests'],
   ['money', 'Other money'],

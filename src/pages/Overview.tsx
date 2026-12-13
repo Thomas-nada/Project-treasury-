@@ -162,7 +162,7 @@ export function Overview({ unit, setUnit, onRecipient, onTrack, params, setParam
         <div className="section-head">
           <div>
             <h2>Follow the money</h2>
-            <p className="muted">Every ada the votes approved, from the treasury to who it was approved for and where it stands. Select any name to look inside it, or drag the date back to watch it happen.</p>
+            <p className="muted">Every ada the votes approved, from the treasury to who it was approved for and where it stands. Select any name to look inside it, or drag the date back to watch it happen. To see the same money sorted by Cardano's 2030 goals, open <a href="#vision">Vision 2030</a>.</p>
           </div>
         </div>
         <MoneyMap params={params} setParams={setParams} />

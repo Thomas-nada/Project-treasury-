@@ -14,6 +14,7 @@ import { Method } from './pages/Method'
 import { Money } from './pages/Money'
 import { Overview } from './pages/Overview'
 import { Recipients } from './pages/Recipients'
+import { Vision } from './pages/Vision'
 import { ProjectDetail } from './pages/ProjectDetail'
 import { Projects, defaultFilters, type ProjectFilters } from './pages/Projects'
 import { Track, TrailPage } from './pages/Track'
@@ -25,7 +26,7 @@ const NAV = [
   ['explore', 'Explore', 'recipients'],
   ['method', 'How this works', 'method'],
 ] as const
-const PAGE_TITLE: Record<string, string> = { latest: 'Latest', method: 'How this works', recipients: 'Recipients', projects: 'Projects', requests: 'Funding requests', money: 'Other money', track: 'Search' }
+const PAGE_TITLE: Record<string, string> = { latest: 'Latest', method: 'How this works', recipients: 'Recipients', vision: 'Vision 2030', projects: 'Projects', requests: 'Funding requests', money: 'Other money', track: 'Search' }
 
 const SITE = 'Cardano Treasury Tracker'
 
@@ -82,6 +83,7 @@ export function App() {
             : project ? <ProjectDetail project={project} />
             : page === 'latest' ? <Latest params={params} setParams={setParams} />
             : page === 'recipients' ? <Recipients params={params} setParams={setParams} />
+            : page === 'vision' ? <Vision />
             : page === 'track' ? <Track query={params.q ?? ''} setQuery={(q) => setParams({ q })} />
             : page === 'projects' ? <Projects filters={filters} setFilters={setFilters} />
             : page === 'requests' ? <Actions params={params} setParams={setParams} />

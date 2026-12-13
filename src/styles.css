@@ -327,6 +327,20 @@ a.hit-main:hover .hit-title { text-decoration: underline; }
 .map-keygroup button { display: flex; align-items: center; border: 0; background: none; padding: 3px 6px; border-radius: 6px; font-size: 13.5px; color: var(--ink-2); text-align: left; cursor: pointer; }
 .map-keygroup button .num { margin-left: auto; color: var(--ink); }
 .map-keygroup button:hover, .map-keygroup button[aria-pressed='true'] { background: var(--accent-soft); color: var(--ink); }
+.stand { display: flex; gap: 1px; height: 10px; border-radius: 3px; overflow: hidden; background: var(--line); min-width: 4px; }
+.stand i { display: block; min-width: 1px; }
+.pillars { padding: 0; }
+.pillar + .pillar { border-top: 1px solid var(--line); }
+.pillar summary { display: grid; grid-template-columns: minmax(200px, 1.5fr) minmax(130px, 0.8fr) minmax(120px, 1.4fr) 76px minmax(130px, 0.9fr); gap: 8px 20px; align-items: center; padding: 16px 20px; cursor: pointer; list-style: none; }
+.pillar summary::-webkit-details-marker { display: none; }
+.pillar summary:hover { background: var(--accent-soft); }
+.pillar[open] summary { border-bottom: 1px solid var(--line); }
+.pillar-name b { font-size: 16px; }
+.pillar .cell-sub { display: block; }
+.pillar-num { text-align: right; font-variant-numeric: tabular-nums; }
+.pillar-num b { font-size: 16px; display: block; }
+.pillar .table-wrap { padding: 4px 8px 12px; }
+@media (max-width: 860px) { .pillar summary { grid-template-columns: 1fr 1fr; } .pillar-name, .pillar-bar { grid-column: 1 / -1; } .pillar-num { text-align: left; } }
 .rad { display: flex; justify-content: center; }
 .rad svg { display: block; max-width: 100%; animation: rad-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; transform-origin: 50% 50%; }
 @keyframes rad-in { from { opacity: 0; transform: scale(0.94) rotate(-4deg); } }

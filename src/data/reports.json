@@ -3259,6 +3259,19 @@
    "assured": 1796083200000
   }
  },
+ "ipfs://bafkreifhe5sohpyczyuftf7zinskp23jcjkty5aqh7jg6pjcmzmvyuzoqi": {
+  "status": "ok",
+  "kind": "pdf",
+  "pages": 3,
+  "words": 592,
+  "form": {
+   "criteriaMet": "Acceptance Criteria per the SOW: The Supplier has materially delivered the TOKEN2049 Singapore 2026 sponsorship activation and provided the deliverables. Deliverables: ● TOKEN2049 Singapore 2026 sponsorship activation delivered. ● Post-event report provided covering the event summary, including budget reporting and the agreed KPIs, where available. ● Photo/video content or links to event materials provided, where available. ● The Supplier may provide relevant discretionary updates to the post-event reporting where available.",
+   "quality": "N/A - not a software deliverable",
+   "summary": "Cardano at TOKEN2049 Singapore 2026: Delivery Update TOKEN2049 Singapore 2026 brought together the Cardano Foundation and ecosystem partners for two days of exhibition, networking, developer engagement, and community activities on 7-8 October 2026. To maximize Cardano’s visibility and engagement, the booth featured ecosystem project presentations, networking opportunities, a range of activities, and a coffee station to draw people in. The activities encouraged visitors to engage with Cardano through simple tasks. This created more opportunities for business development conversations with the team and ecosystem partners. Badge scanning further facilitated efficient contact gathering, and the ecosystem is actively pursuing these leads. Results exceeded the targets set in the treasury proposal in every category with a numeric target.",
+   "name": "M1.2 Delivery",
+   "signed": 1768176000000
+  }
+ },
  "ipfs://bafkreifxz3emcoojidumwjodai46ufw5aotxhljkbwuzbtybnbcxa7d2ji": {
   "status": "ok",
   "kind": "pdf",
@@ -3482,6 +3495,19 @@
    "quality": "For MS14.11, the developer-tooling changes are validated continuously by CI rather than by one-off checks. The plinth-template build workflow (build-ghcup.yml) builds the template on all supported major GHC versions from ghcup, in an environment without Nix, and runs green with each biweekly Plutus release.",
    "summary": "Why is this important? MS14.11 Getting started with Plinth has historically required Nix and manual setup, a barrier for many Haskell developers. Lowering that barrier widens the pool of people who can write Cardano smart contracts. MS14.12 Cardano now has several languages that compile to UPLC (Plinth, Aiken, Plutarch, Scalus, OpShin, Pebble), but until now there was no neutral, like-for-like way to compare what they actually produce. Execution cost (CPU and memory budget) and script size feed directly into transaction fees and into how much a contract can do on-chain, so these differences matter to every dApp developer. MS14.13 An optimizing compiler is often considered to be a trusted black box, but a bug in an optimization could result in a miscompilation that alters the behavior of the compiled program.",
    "assurer": "MS14.11 Plinth (plutus Tx) developer tooling enhancement Accepted with Conditions (Conditions that 1. Cited build-ghcup.yml; will be added the repository (Current its 404) 2. no-Nix build-and-test CI for both GHC 9.6/9.12 will be added) MS14.12 Plutus language performance benchmark Accepted with Observations MS14.13 Plinth (Plutus Tx) compiler certifier: initial release Accepted with Observations"
+  }
+ },
+ "ipfs://bafybeib4gox5i3lsst5hwul4lj47bsqgey4ow6yggwx5bg7z5qbkqezqaa": {
+  "status": "ok",
+  "kind": "pdf",
+  "pages": 30,
+  "words": 6490,
+  "form": {
+   "criteriaMet": "EB3956F9-742B-87D6-835C-B6C15F621B24 Acceptance Criterion 1 All components are accepted for merge into relevant repositories State Completion: All functional logic targeted for Milestone M1.4 (Pre-mainnet) has been fully implemented. The core deliverables—including the KillSwitch startup setting (see ADR 5), on-chain protocol parameter storage and ledger integration, and network layer updates—were successfully completed and prepared for integration.",
+   "quality": "Goal: To demonstrate that the milestone not only functions but is also high-quality, stable, and ready for use. How to Formulate Your Answer ● Describe the QA Process: Our quality assurance framework relies on two core pillars to ensure system reliability and performance: 1. Upstream Automated Testing Every upstream repository incorporates automated test suites.",
+   "summary": "Your Goal: To write a clear, engaging summary of your achievement that can be easily understood by a non-technical audience, such as community members or stakeholders. How to Formulate Your Answer (Tell a story by answering these questions): ● Project Purpose (The \"Why?\"): Start by reminding the reader of your project's overall mission. What is the big-picture problem you are solving? Peras is a protocol upgrade to Cardano's consensus layer that accelerates settlement by combining stake-weighted voting with certificate-based chain selection. The goal is to make transactions final faster without sacrificing decentralisation or security. ● Context (The \"Where?\"): Explain how this specific milestone fits into your project's larger goals.",
+   "name": "M1.4 — Functional Implementation (Pre-mainnet)",
+   "assured": 1796601600000
   }
  },
  "ipfs://bafybeib4xhr3tqe3u2csq6vapd5s27tdyglqptmr2oeo46t5zdj3j2p2xq": {
@@ -3898,6 +3924,16 @@
   "form": {
    "quality": "Manual QA — Platform Coverage Each release is manually tested by the Se7en Labs QA team across all supported platforms: Windows, macOS, NixOS, Debian, Red Hat, and Arch Linux. Linux distributions are tested using reproducible NixOS-based virtual machines included directly in the repository, launchable via `nix run`, ensuring consistent and isolated test environments for each tester regardless of…",
    "signed": 1792972800000
+  }
+ },
+ "ipfs://bafybeigl7uc75aui56vse5y5s4y6sxfjifesvnmbqvqsqvrviipnnjxkne": {
+  "status": "ok",
+  "kind": "pdf",
+  "pages": 5,
+  "words": 1462,
+  "form": {
+   "quality": "Manual QA: Platform Coverage Daedalus supports Windows, macOS, NixOS, Debian, Red Hat, and Arch Linux. Releases are manually tested on most of these platforms before publication. The repository defines virtual machines for Linux testing, launchable via `nix run`. They boot Ubuntu, Fedora and Arch Linux guests, so the Debian, Red Hat and Arch Linux packages can be tested regardless of host system.",
+   "signed": 1796688000000
   }
  },
  "ipfs://bafybeigvidmkc2npmp3yu3wkdqxp244fzg6g2qegcaopce6ni7wooky7o4": {

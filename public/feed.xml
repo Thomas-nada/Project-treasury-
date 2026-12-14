@@ -3,8 +3,29 @@
   <title>Cardano Treasury Tracker: latest</title>
   <subtitle>Payments, delivery reports, votes, holds and returns of Cardano treasury money.</subtitle>
   <id>urn:treasury-tracker:feed</id>
-  <updated>2026-12-13T20:04:56.199Z</updated>
+  <updated>2026-12-14T22:56:05.995Z</updated>
   <link href="https://thomas-nada.github.io/Project-treasury-/"/>
+  <entry>
+    <id>urn:treasury-tracker:reported:CTW-26-0022:m-1:1797275606000</id>
+    <title>Report filed: Tweag Core Cardano Infrastructure: Treasury Withdrawal 2026–2027</title>
+    <updated>2026-12-14T19:13:26.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Delivery report filed: Payment 2 - M1.4 completion &amp; acceptance · CTW-26-0022_Tweag_MAF(1.4).pdf</summary>
+  </entry>
+  <entry>
+    <id>urn:treasury-tracker:reported:CTW-26-0024:m-9:1797267921000</id>
+    <title>Report filed: Se7en Labs - Daedalus Wallet Maintenance and Improvements 2026-2027</title>
+    <updated>2026-12-14T17:05:21.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Delivery report filed: M2.3 Ongoing Maintenance - November 2026 · CTW-26-0024__Se7en_Labs__M23_November_2026.pdf</summary>
+  </entry>
+  <entry>
+    <id>urn:treasury-tracker:reported:CTW-26-0007:m-1:1797263109000</id>
+    <title>Report filed: Cardano at TOKEN2049 Singapore 2026: Baseline ‘Platinum&apos; Sponsorship Proposal</title>
+    <updated>2026-12-14T15:45:09.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Delivery report filed: Milestone 1.2 - Delivery · CTW-26-0007_MAF 1.2 TOKEN2049_Singapore_approved by Intersect_signed</summary>
+  </entry>
   <entry>
     <id>urn:treasury-tracker:resumed:UTXO-EC-0002-25-05:MS-6:1797108807489</id>
     <title>Hold lifted ₳416K: Input Output Engineering Core Development Proposal (5of6)</title>
@@ -171,7 +192,7 @@
     <title>Report filed: OSC - Maintainer Retainer, Tooling Sustainability, Security Incident Management Programs</title>
     <updated>2026-12-04T08:56:07.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Delivery report filed: Milestone 14: 2.3 - Selection Process / 2.4 - 5 Tooling Sustainability Projects · EC-0013(2)-25_OSC_Tooling_Sustainability_MAF_2.4_Fully_Signed</summary>
+    <summary>Delivery report filed: Milestone 14: 2.4 - 5 Tooling Sustainability Projects / 2.3 - Selection Process · EC-0013(2)-25_OSC_Tooling_Sustainability_MAF_2.4_Fully_Signed</summary>
   </entry>
   <entry>
     <id>urn:treasury-tracker:reported:EC-0013(1,2,7)-25:m-2:1796374269000</id>
@@ -192,7 +213,7 @@
     <title>Paid ₳95K: Harmonic Laboratories: Gerolamo - Cardano Node in typescript</title>
     <updated>2026-12-02T17:03:29.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Paid: Milestone 4: Browser adaptation and light node on the browser, Milestone n.4 / Browser adaptation and light node on the browser Milestone n.4</summary>
+    <summary>Paid: Milestone 4: Browser adaptation and light node on the browser Milestone n.4 / Browser adaptation and light node on the browser, Milestone n.4</summary>
   </entry>
   <entry>
     <id>urn:treasury-tracker:reported:EG-0001-25:m-16:1796230441000</id>
@@ -458,7 +479,7 @@
     <title>Report filed: Harmonic Laboratories: Gerolamo - Cardano Node in typescript</title>
     <updated>2026-11-24T17:36:12.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Delivery report filed: Milestone 4: Browser adaptation and light node on the browser, Milestone n.4 / Browser adaptation and light node on the browser Milestone n.4 · Harmonic_Labs_Milestone_4_MAF_signed</summary>
+    <summary>Delivery report filed: Milestone 4: Browser adaptation and light node on the browser Milestone n.4 / Browser adaptation and light node on the browser, Milestone n.4 · Harmonic_Labs_Milestone_4_MAF_signed</summary>
   </entry>
   <entry>
     <id>urn:treasury-tracker:reported:CTW-26-0013:m-5:1795534491000</id>
@@ -608,9 +629,9 @@
     <summary>Paid: M3.1 CU2.01: CIP-159 Phase 1 (Multi-Asset Micro Fees)</summary>
   </entry>
   <entry>
-    <id>urn:treasury-tracker:reported:CTW-26-0025:m-1:1794716848000</id>
+    <id>urn:treasury-tracker:reported:CTW-26-0025:m-1:1794719627000</id>
     <title>Report filed: AlphaGrowth - Cardano PRIME - Treasury Funding, Custody and Program Execution</title>
-    <updated>2026-11-15T04:27:28.000Z</updated>
+    <updated>2026-11-15T05:13:47.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
     <summary>Delivery report filed: M1.2 Operating Group and custody readiness; balance release · 2 files</summary>
   </entry>
@@ -683,26 +704,5 @@
     <updated>2026-11-11T17:47:36.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
     <summary>Delivery report filed: M1.1 First Quarter Plutarch/Ply Maintenance Cycle · Complete_with_Docusign_MAF-CTW-26-0016-Pluta</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:reported:CTW-26-0023:m-3:1794408435000</id>
-    <title>Report filed: IO: Hydra</title>
-    <updated>2026-11-11T14:47:15.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Delivery report filed: M1.4: Hydra Ecosystem Support · Hydra M1.4_ MAF</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:returned:c1a4d36ec88489fb834bb7d24e34bef518c0ea8901f82a06915f7427edc07555:1794347025000</id>
-    <title>Returned ₳2.1M: IOG - Advancing Decentralised Community Innovation Funding &amp; Infrastructure</title>
-    <updated>2026-11-10T21:43:45.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Ada sent back to the treasury · With administration of Catalyst transferring from Input Output to the Cardano Foundation, the “IOG - Advancing Decentralised Community Innovation Funding &amp; Infrastructure” SoW has been mutually terminated by all parties and will not continue.The remaining unused funds for the outstanding milestones shall therefore be returned to the treasury.</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:reported:CTW-26-0002:m-5:1794317622000</id>
-    <title>Report filed: IO &amp; Ensurable Systems: Cardano Upgrades</title>
-    <updated>2026-11-10T13:33:42.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Delivery report filed: M3.1 CU2.01: CIP-159 Phase 1 (Multi-Asset Micro Fees) · M3.1_ Cardano Upgrades - Phase 1 MultiAsset Micro Fees - MAF.docx</summary>
   </entry>
 </feed>

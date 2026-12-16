@@ -3,8 +3,36 @@
   <title>Cardano Treasury Tracker: latest</title>
   <subtitle>Payments, delivery reports, votes, holds and returns of Cardano treasury money.</subtitle>
   <id>urn:treasury-tracker:feed</id>
-  <updated>2026-12-14T22:56:05.995Z</updated>
+  <updated>2026-12-16T01:23:45.037Z</updated>
   <link href="https://thomas-nada.github.io/Project-treasury-/"/>
+  <entry>
+    <id>urn:treasury-tracker:resumed:CTW-26-0022:m-1:1797384225037</id>
+    <title>Hold lifted $344K: Tweag Core Cardano Infrastructure: Treasury Withdrawal 2026–2027</title>
+    <updated>2026-12-16T01:23:45.037Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Hold lifted: Payment 2 - M1.4 completion &amp; acceptance</summary>
+  </entry>
+  <entry>
+    <id>urn:treasury-tracker:paid:4d4a52bcea780885684da29b1634c1abaa96b71bf4255048f83f8993db669257:m-0:1797340766000</id>
+    <title>Paid $149K: IO: Cardano High Assurance Technical Collaboration (2of2)</title>
+    <updated>2026-12-15T13:19:26.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Paid: M3.1 Milestone 7 - Solution Design (Container Environment)</summary>
+  </entry>
+  <entry>
+    <id>urn:treasury-tracker:paid:91ff5dfbd56e28115daa6381e39f10b4b3853f706093e9eac69b019a88c14c82:m-3:1797340369000</id>
+    <title>Paid $1.1M: IO: Cardano Maintenance &amp; Support</title>
+    <updated>2026-12-15T13:12:49.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Paid: M1.4 November Maintenance &amp; Support Report</summary>
+  </entry>
+  <entry>
+    <id>urn:treasury-tracker:paid:847998dfd4eea94adfc589e2d191e3fdb70b8be78aaef7ea148c5b6a13f7db51:m-1:1797339591000</id>
+    <title>Paid $717K: IO: Consensus – Leios (Ship It)</title>
+    <updated>2026-12-15T12:59:51.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Paid: M1.2 : Technical Feasibility Confirmed</summary>
+  </entry>
   <entry>
     <id>urn:treasury-tracker:reported:CTW-26-0022:m-1:1797275606000</id>
     <title>Report filed: Tweag Core Cardano Infrastructure: Treasury Withdrawal 2026–2027</title>
@@ -213,7 +241,7 @@
     <title>Paid ₳95K: Harmonic Laboratories: Gerolamo - Cardano Node in typescript</title>
     <updated>2026-12-02T17:03:29.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Paid: Milestone 4: Browser adaptation and light node on the browser Milestone n.4 / Browser adaptation and light node on the browser, Milestone n.4</summary>
+    <summary>Paid: Milestone 4: Browser adaptation and light node on the browser, Milestone n.4 / Browser adaptation and light node on the browser Milestone n.4</summary>
   </entry>
   <entry>
     <id>urn:treasury-tracker:reported:EG-0001-25:m-16:1796230441000</id>
@@ -479,7 +507,7 @@
     <title>Report filed: Harmonic Laboratories: Gerolamo - Cardano Node in typescript</title>
     <updated>2026-11-24T17:36:12.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Delivery report filed: Milestone 4: Browser adaptation and light node on the browser Milestone n.4 / Browser adaptation and light node on the browser, Milestone n.4 · Harmonic_Labs_Milestone_4_MAF_signed</summary>
+    <summary>Delivery report filed: Milestone 4: Browser adaptation and light node on the browser, Milestone n.4 / Browser adaptation and light node on the browser Milestone n.4 · Harmonic_Labs_Milestone_4_MAF_signed</summary>
   </entry>
   <entry>
     <id>urn:treasury-tracker:reported:CTW-26-0013:m-5:1795534491000</id>
@@ -629,9 +657,9 @@
     <summary>Paid: M3.1 CU2.01: CIP-159 Phase 1 (Multi-Asset Micro Fees)</summary>
   </entry>
   <entry>
-    <id>urn:treasury-tracker:reported:CTW-26-0025:m-1:1794719627000</id>
+    <id>urn:treasury-tracker:reported:CTW-26-0025:m-1:1794716848000</id>
     <title>Report filed: AlphaGrowth - Cardano PRIME - Treasury Funding, Custody and Program Execution</title>
-    <updated>2026-11-15T05:13:47.000Z</updated>
+    <updated>2026-11-15T04:27:28.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
     <summary>Delivery report filed: M1.2 Operating Group and custody readiness; balance release · 2 files</summary>
   </entry>
@@ -676,33 +704,5 @@
     <updated>2026-11-12T14:03:31.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
     <summary>Delivery report filed: M1.4 Certificate chain caching · Mithril_Protocol_–_M14_–_Certificate_chain_c</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:reported:CTW-26-0001:m-4:1794443278000</id>
-    <title>Report filed: IO: Cardano Developer Experience</title>
-    <updated>2026-11-12T00:27:58.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Delivery report filed: M1.5: Developer Hub &amp; Outreach · M1.5_ Developer HUB_ Improving Developer Portal_DevEx_MAF.docx</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:reported:CTW-26-0001:m-3:1794443177000</id>
-    <title>Report filed: IO: Cardano Developer Experience</title>
-    <updated>2026-11-12T00:26:17.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Delivery report filed: M1.4: ContractsLibrary - Scope &amp; Architecture · DevEx M1.4_ ContractsLibrary - Scope&amp;arch_DevEx_MAF</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:reported:CTW-26-0023:m-1:1794441914000</id>
-    <title>Report filed: IO: Hydra</title>
-    <updated>2026-11-12T00:05:14.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Delivery report filed: M1.2: Hydra Performance Optimization · Hydra M1.2_ MAF</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:reported:CTW-26-0016:m-0:1794419256000</id>
-    <title>Report filed: MLabs Core Tool Maintenance &amp; Enhancement: Plutarch and Ply</title>
-    <updated>2026-11-11T17:47:36.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Delivery report filed: M1.1 First Quarter Plutarch/Ply Maintenance Cycle · Complete_with_Docusign_MAF-CTW-26-0016-Pluta</summary>
   </entry>
 </feed>

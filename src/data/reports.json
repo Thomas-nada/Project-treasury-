@@ -3081,6 +3081,21 @@
    "name": "M1.2 Compatibility & Release Cycle — December 01, 2026"
   }
  },
+ "ipfs://bafkreib2q44rg33eqovafltdlqdcmjslqab5b4uh2eq2aniuxluud7zofu": {
+  "status": "ok",
+  "kind": "pdf",
+  "pages": 6,
+  "words": 871,
+  "form": {
+   "criteriaMet": "Contract Criterion 1: IAG (CNT) officially listed and trading on KuCoin since 28 October 2025 (IAG/USDT). Invoice 00000537, 23 October 2025, 400,000 USDT payable to Peken Global Limited (Exhibit C01). Vendor payment and earlier Flowdesk reimbursement transactions are listed separately below. • KuCoin integration fee - Ethereum USDT TEST payment, 10 USDT: https://etherscan.io/tx/0x17a928664d7080b824b0cca9dce090bbf24c16722f9 eaec54a2028a7a04103d7 • KuCoin integration fee - Ethereum USDT MAIN payment, 399,990 USDT: https://etherscan.io/tx/0xcc9493c26dd024614c17e46bda931c56a4c304e00a…",
+   "quality": "QA Process • Manual validation: Joint Iagon × KuCoin pre-listing test plan executed, covering deposit/withdrawal endpoints, ticker visibility, order placement/cancellation flows in a controlled window, and monitoring alerts.",
+   "summary": "Why this matters: Iagon’s mission is to bring decentralized storage & compute to mainstream users and enterprises. A Tier-1 exchange listing improves access and liquidity for $IAG, lowering friction for participants who want to support and use the network. What this milestone delivers: One additional 495,000 ADA claim for the completed KuCoin/IAG listing against approximately USD 80,000 of unreimbursed listing costs. The previous 525,000 ADA payment remains fully excluded from this new request. Benefits to the community: • Easier access to $IAG for users, builders, and market makers. • Improved price discovery and liquidity to support healthy DeFi integrations and broader adoption of Iagon’s platform. • Clear, public guidance on trading pairs and deposit/withdrawal routes on listing day.",
+   "assurer": "Comments from Intersect’s Delivery Assurance Team: “Intersect, serving as the administrator, has reviewed the acceptance evidence provided by the vendor and is satisfied that the milestone has been completed. For confidentiality and sensitivity reasons, this evidence cannot be shared further.”",
+   "name": "Milestone 10, Ecosystem Exchange Listing Milestone 6 - CEX Integrated",
+   "signed": 1796860800000,
+   "assured": 1796774400000
+  }
+ },
  "ipfs://bafkreibcf2o2jinmqmasfqhd6wildcavz27zski6sg43qn56dnxidcthau": {
   "status": "ok",
   "kind": "pdf",
@@ -3094,6 +3109,21 @@
    "name": "MS17.12 - July Maintenance & Support Report",
    "signed": 1787875200000,
    "assured": 1785974400000
+  }
+ },
+ "ipfs://bafkreibdt6h7bmr3y2xwkw233nqetfpqjgg3xt33j7jf3blm3ljqfsudea": {
+  "status": "ok",
+  "kind": "pdf",
+  "pages": 6,
+  "words": 892,
+  "form": {
+   "criteriaMet": "Contract Criterion 1: IAG (CNT) officially listed and trading on KuCoin since 28 October 2025 (IAG/USDT). Invoice 00000537, 23 October 2025, 400,000 USDT payable to Peken Global Limited (Exhibit C01). Vendor payment and earlier Flowdesk reimbursement transactions are listed separately below. • KuCoin integration fee - Ethereum USDT TEST payment, 10 USDT: https://etherscan.io/tx/0x17a928664d7080b824b0cca9dce090bbf24c16722f9 eaec54a2028a7a04103d7 • KuCoin integration fee - Ethereum USDT MAIN payment, 399,990 USDT: https://etherscan.io/tx/0xcc9493c26dd024614c17e46bda931c56a4c304e00a…",
+   "quality": "QA Process • Manual validation: Joint Iagon × KuCoin pre-listing test plan executed, covering deposit/withdrawal endpoints, ticker visibility, order placement/cancellation flows in a controlled window, and monitoring alerts.",
+   "summary": "Why this matters: Iagon’s mission is to bring decentralized storage & compute to mainstream users and enterprises. A Tier-1 exchange listing improves access and liquidity for $IAG, lowering friction for participants who want to support and use the network. What this milestone delivers: A transparent reconciliation of the completed KuCoin/IAG listing and 525,000 ADA ALREADY received by Iagon. No additional payment is requested under this Milestone 6 revision. The outstanding KuCoin listing costs are covered by the separate proposed Milestone 10 claim, subject to approval. Benefits to the community: • Easier access to $IAG for users, builders, and market makers. • Improved price discovery and liquidity to support healthy DeFi integrations and broader adoption of Iagon’s platform. • Clear, public guidance on trading pairs and deposit/withdrawal routes on listing day.",
+   "assurer": "Comments from Intersect’s Delivery Assurance Team: “Intersect, serving as the administrator, has reviewed the acceptance evidence provided by the vendor and is satisfied that the milestone has been completed. For confidentiality and sensitivity reasons, this evidence cannot be shared further.”",
+   "name": "Milestone 6, Ecosystem Exchange Listing Milestone 2 - CEX Integrated",
+   "signed": 1796860800000,
+   "assured": 1796774400000
   }
  },
  "ipfs://bafkreibvxdyybgbj4a3apzxjmu5cgbcnhaimzgulwf2itgn6phybtqlmbm": {
@@ -3217,6 +3247,21 @@
    "summary": "Project Purpose: Cardano Vision is a multi-year R&D programme advancing the foundational technologies needed to keep Cardano secure, scalable, decentralised, and resilient over the long term. Context: Cardano Vision 2026 (CV26) delivers an end-to-end innovation pipeline from research to deployable capabilities, building on CV25, which exceeded delivery targets by 20%. The programme focuses on three priorities: ● Human-centred design to improve developer experience, governance participation, and user interaction. ● Scalability through consensus improvements, Layer 2s, ZK technologies, and longer-term sharding research. ● Post-quantum security via evaluation and migration to quantum-resistant cryptography across the Cardano ecosystem.",
    "assurer": "Public evidence confirms that the Q3 Cardano Vision 2026 R&D Session occurred on Thursday 22 October 2026. The recording and supporting material, including slide decks, were shared through X, LinkedIn and Discord. The session covered: - Q3 programme status and progress across the work packages, including exceptions and the Q4 outlook; and - technical talks on Peras voting certificates, the Mithril bridge security model & zk-rollup analysis, and minUTXO alternatives, with Q&A.",
    "name": "CTW-26-0019 - M1.3: Milestone 3 - Cardano R&D session (webinar) Cardano Vision 2026: Human Centred, Scalable, Post Quantum Secure - IO Research"
+  }
+ },
+ "ipfs://bafkreiedee5wc6gexovfolrhie5ynj3k4fviznnmr33gnzjdol7ef4sh5i": {
+  "status": "ok",
+  "kind": "pdf",
+  "pages": 5,
+  "words": 846,
+  "form": {
+   "criteriaMet": "Contract Criterion 1: IAG, a Cardano Native Token, is listed and trading on Kraken. Original Kraken invoice INV976, dated 23 November 2025: USD 220,000 (Exhibit K01). Kraken chat confirms USDT receipt, IAG test receipt and the approximately USD 0.11 per IAG valuation (K02). Official announcement: https://blog.kraken.com/product/asset-listings/iag-is-available-for-trading • Solana USDT vendor payment, 10 USDT TEST transfer (part of USD 195,000): https://solscan.io/tx/2AHVLLL11sD3XzfwKurzxN8cpiTp4GY4Bq5oKva17viUmAGD n2tKGpGSx48GE46hotMWZahpySukcghoVtjdwRuw • Solana USDT vendor payment, 194,990…",
+   "quality": "QA Process • Manual validation: Joint Iagon × Kraken pre-listing test plan executed, covering deposit/withdrawal endpoints, ticker visibility, order placement/cancellation flows in a controlled window, and monitoring alerts.",
+   "summary": "Why this matters: Iagon’s mission is to bring decentralized storage & compute to mainstream users and enterprises. A Tier-1 exchange listing improves access and liquidity for $IAG, lowering friction for participants who want to support and use the network. What this milestone delivers: A 495,000 ADA tranche (Milestone 7) toward the completed Kraken/IAG listing. Milestones 7, 8 and 9 together constitute one listing reimbursement, not three independent CNT listings. Total proposed Kraken allocation: 1,485,000 ADA. Benefits to the community: • Easier access to $IAG for users, builders, and market makers. • Improved price discovery and liquidity to support healthy DeFi integrations and broader adoption of Iagon’s platform. • Clear, public guidance on trading pairs and deposit/withdrawal routes on listing day.",
+   "assurer": "Comments from Intersect’s Delivery Assurance Team: “Intersect, serving as the administrator, has reviewed the acceptance evidence provided by the vendor and is satisfied that the milestone has been completed. For confidentiality and sensitivity reasons, this evidence cannot be shared further.”",
+   "name": "Milestone 7, Ecosystem Exchange Listing Milestone 3 - CEX Integrated",
+   "signed": 1796860800000,
+   "assured": 1796774400000
   }
  },
  "ipfs://bafkreiep56j6aw5bbgomii6x4rizku6jescruabvkiwwi4hmz4b7mt3gn4": {
@@ -3347,6 +3392,36 @@
    "assurer": "As part of this Milestone Acceptance Form, we are also providing the Quarkslab audit report. The report concludes that the Cardano application is Production Ready and confirms that all informational findings identified during the initial audit were addressed in the control audit. 26-06-2786-REP-v1.1.pdf",
    "name": "Milestone 4 / Implementation Phase 3",
    "assured": 1788825600000
+  }
+ },
+ "ipfs://bafkreih4imu642j7n3g2bkvtmgojfjek25llk6irddfiifgib4iq7mmsau": {
+  "status": "ok",
+  "kind": "pdf",
+  "pages": 5,
+  "words": 846,
+  "form": {
+   "criteriaMet": "Contract Criterion 1: IAG, a Cardano Native Token, is listed and trading on Kraken. Original Kraken invoice INV976, dated 23 November 2025: USD 220,000 (Exhibit K01). Kraken chat confirms USDT receipt, IAG test receipt and the approximately USD 0.11 per IAG valuation (K02). Official announcement: https://blog.kraken.com/product/asset-listings/iag-is-available-for-trading • Solana USDT vendor payment, 10 USDT TEST transfer (part of USD 195,000): https://solscan.io/tx/2AHVLLL11sD3XzfwKurzxN8cpiTp4GY4Bq5oKva17viUmAGD n2tKGpGSx48GE46hotMWZahpySukcghoVtjdwRuw • Solana USDT vendor payment, 194,990…",
+   "quality": "QA Process • Manual validation: Joint Iagon × Kraken pre-listing test plan executed, covering deposit/withdrawal endpoints, ticker visibility, order placement/cancellation flows in a controlled window, and monitoring alerts.",
+   "summary": "Why this matters: Iagon’s mission is to bring decentralized storage & compute to mainstream users and enterprises. A Tier-1 exchange listing improves access and liquidity for $IAG, lowering friction for participants who want to support and use the network. What this milestone delivers: A 495,000 ADA tranche (Milestone 8) toward the completed Kraken/IAG listing. Milestones 7, 8 and 9 together constitute one listing reimbursement, not three independent CNT listings. Total proposed Kraken allocation: 1,485,000 ADA. Benefits to the community: • Easier access to $IAG for users, builders, and market makers. • Improved price discovery and liquidity to support healthy DeFi integrations and broader adoption of Iagon’s platform. • Clear, public guidance on trading pairs and deposit/withdrawal routes on listing day.",
+   "assurer": "Comments from Intersect’s Delivery Assurance Team: “Intersect, serving as the administrator, has reviewed the acceptance evidence provided by the vendor and is satisfied that the milestone has been completed. For confidentiality and sensitivity reasons, this evidence cannot be shared further.”",
+   "name": "Milestone 8, Ecosystem Exchange Listing Milestone 4 - CEX Integrated",
+   "signed": 1796860800000,
+   "assured": 1796774400000
+  }
+ },
+ "ipfs://bafkreih6pa5iwlxg5kkgtrogy4uwxk3z6dp6eajbwilskbsskkmufstrcu": {
+  "status": "ok",
+  "kind": "pdf",
+  "pages": 5,
+  "words": 846,
+  "form": {
+   "criteriaMet": "Contract Criterion 1: IAG, a Cardano Native Token, is listed and trading on Kraken. Original Kraken invoice INV976, dated 23 November 2025: USD 220,000 (Exhibit K01). Kraken chat confirms USDT receipt, IAG test receipt and the approximately USD 0.11 per IAG valuation (K02). Official announcement: https://blog.kraken.com/product/asset-listings/iag-is-available-for-trading • Solana USDT vendor payment, 10 USDT TEST transfer (part of USD 195,000): https://solscan.io/tx/2AHVLLL11sD3XzfwKurzxN8cpiTp4GY4Bq5oKva17viUmAGD n2tKGpGSx48GE46hotMWZahpySukcghoVtjdwRuw • Solana USDT vendor payment, 194,990…",
+   "quality": "QA Process • Manual validation: Joint Iagon × Kraken pre-listing test plan executed, covering deposit/withdrawal endpoints, ticker visibility, order placement/cancellation flows in a controlled window, and monitoring alerts.",
+   "summary": "Why this matters: Iagon’s mission is to bring decentralized storage & compute to mainstream users and enterprises. A Tier-1 exchange listing improves access and liquidity for $IAG, lowering friction for participants who want to support and use the network. What this milestone delivers: A 495,000 ADA tranche (Milestone 9) toward the completed Kraken/IAG listing. Milestones 7, 8 and 9 together constitute one listing reimbursement, not three independent CNT listings. Total proposed Kraken allocation: 1,485,000 ADA. Benefits to the community: • Easier access to $IAG for users, builders, and market makers. • Improved price discovery and liquidity to support healthy DeFi integrations and broader adoption of Iagon’s platform. • Clear, public guidance on trading pairs and deposit/withdrawal routes on listing day.",
+   "assurer": "Comments from Intersect’s Delivery Assurance Team: “Intersect, serving as the administrator, has reviewed the acceptance evidence provided by the vendor and is satisfied that the milestone has been completed. For confidentiality and sensitivity reasons, this evidence cannot be shared further.”",
+   "name": "Milestone 9, Ecosystem Exchange Listing Milestone 5 - CEX Integrated",
+   "signed": 1796860800000,
+   "assured": 1796774400000
   }
  },
  "ipfs://bafkreihbnop7vkgnbbdp7npm4d6i6bmzuhnbjyiarvqkvurnwky7hjfakq": {

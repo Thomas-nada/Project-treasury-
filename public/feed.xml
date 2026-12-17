@@ -3,42 +3,63 @@
   <title>Cardano Treasury Tracker: latest</title>
   <subtitle>Payments, delivery reports, votes, holds and returns of Cardano treasury money.</subtitle>
   <id>urn:treasury-tracker:feed</id>
-  <updated>2026-12-16T16:08:43.969Z</updated>
+  <updated>2026-12-17T11:47:22.187Z</updated>
   <link href="https://thomas-nada.github.io/Project-treasury-/"/>
+  <entry>
+    <id>urn:treasury-tracker:paid:f8b7c2e60b0027a49cd5c79865cb7413306ac4b98d8b044233c8e15b669099f6:m-5:1797502623000</id>
+    <title>Paid ₳10: Open Source Committee - Developer Advocates Program, Committee Travel Budget, Bug Bounty</title>
+    <updated>2026-12-17T10:17:03.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Paid: Milestone 6: 6.6 - Quarterly delivery Q2 2026 + progress report</summary>
+  </entry>
+  <entry>
+    <id>urn:treasury-tracker:paid:fbdbfbf3820ab7ecbe7509e938b8c0297cc6481f9f96f7885d8f11639b20955d:m-2:1797502538000</id>
+    <title>Paid ₳300K: OSC - Maintainer Retainer, Tooling Sustainability, Security Incident Management Programs</title>
+    <updated>2026-12-17T10:15:38.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Paid: Milestone 3: 1.3 - Onboarding 2 - Maintainer Retainer Program</summary>
+  </entry>
+  <entry>
+    <id>urn:treasury-tracker:paid:fbdbfbf3820ab7ecbe7509e938b8c0297cc6481f9f96f7885d8f11639b20955d:m-13:1797502538000</id>
+    <title>Paid ₳500K: OSC - Maintainer Retainer, Tooling Sustainability, Security Incident Management Programs</title>
+    <updated>2026-12-17T10:15:38.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Paid: Milestone 14: 2.3 - Selection Process / 2.4 - 5 Tooling Sustainability Projects</summary>
+  </entry>
   <entry>
     <id>urn:treasury-tracker:reported:EMI-0006a-25&amp;EMI-0006b-25:m-9:1797436314000</id>
     <title>Report filed: Flowdesk - Market Making as a service &amp; Ecosystem Exchange Listing</title>
     <updated>2026-12-16T15:51:54.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Delivery report filed: Milestone 10: Ecosystem Exchange Listing · Milestone_10_KuCoin_500000_ADA_EMI-006b-25</summary>
+    <summary>Delivery report filed: Milestone 10: , Ecosystem Exchange Listing Milestone 6 - CEX Integrated · Milestone_10_KuCoin_500000_ADA_EMI-006b-25</summary>
   </entry>
   <entry>
     <id>urn:treasury-tracker:reported:EMI-0006a-25&amp;EMI-0006b-25:m-8:1797435817000</id>
     <title>Report filed: Flowdesk - Market Making as a service &amp; Ecosystem Exchange Listing</title>
     <updated>2026-12-16T15:43:37.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Delivery report filed: Milestone 9: Ecosystem Exchange Listing · Milestone_09_Kraken_500000_ADA_EMI-006b-25</summary>
+    <summary>Delivery report filed: Milestone 9: , Ecosystem Exchange Listing Milestone 5 - CEX Integrated · Milestone_09_Kraken_500000_ADA_EMI-006b-25</summary>
   </entry>
   <entry>
     <id>urn:treasury-tracker:reported:EMI-0006a-25&amp;EMI-0006b-25:m-7:1797435488000</id>
     <title>Report filed: Flowdesk - Market Making as a service &amp; Ecosystem Exchange Listing</title>
     <updated>2026-12-16T15:38:08.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Delivery report filed: Milestone 8: Ecosystem Exchange Listing · Milestone_08_Kraken_500000_ADA_EMI-006b-25</summary>
+    <summary>Delivery report filed: Milestone 8: , Ecosystem Exchange Listing Milestone 4 - CEX Integrated · Milestone_08_Kraken_500000_ADA_EMI-006b-25</summary>
   </entry>
   <entry>
     <id>urn:treasury-tracker:reported:EMI-0006a-25&amp;EMI-0006b-25:m-6:1797421569000</id>
     <title>Report filed: Flowdesk - Market Making as a service &amp; Ecosystem Exchange Listing</title>
     <updated>2026-12-16T11:46:09.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Delivery report filed: Milestone 7: Ecosystem Exchange Listing · Milestone_07_Kraken_500000_ADA_EMI-006b-25</summary>
+    <summary>Delivery report filed: Milestone 7: , Ecosystem Exchange Listing Milestone 3 - CEX Integrated · Milestone_07_Kraken_500000_ADA_EMI-006b-25</summary>
   </entry>
   <entry>
     <id>urn:treasury-tracker:reported:EMI-0006a-25&amp;EMI-0006b-25:m-5:1797421330000</id>
     <title>Report filed: Flowdesk - Market Making as a service &amp; Ecosystem Exchange Listing</title>
     <updated>2026-12-16T11:42:10.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Delivery report filed: Milestone 6: Ecosystem Exchange Listing · Milestone_06_KuCoin_Historical_Receipt_EMI-006b-25</summary>
+    <summary>Delivery report filed: Milestone 6: , Ecosystem Exchange Listing Milestone 2 - CEX Integrated · Milestone_06_KuCoin_Historical_Receipt_EMI-006b-25</summary>
   </entry>
   <entry>
     <id>urn:treasury-tracker:paid:8adf1aa29b0797a228eb961feed54f664d2202756d8842138242ed77b2e31194:m-1:1797419955000</id>
@@ -290,7 +311,7 @@
     <title>Paid ₳95K: Harmonic Laboratories: Gerolamo - Cardano Node in typescript</title>
     <updated>2026-12-02T17:03:29.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Paid: Milestone 4: Browser adaptation and light node on the browser Milestone n.4 / Browser adaptation and light node on the browser, Milestone n.4</summary>
+    <summary>Paid: Milestone 4: Browser adaptation and light node on the browser, Milestone n.4 / Browser adaptation and light node on the browser Milestone n.4</summary>
   </entry>
   <entry>
     <id>urn:treasury-tracker:reported:EG-0001-25:m-16:1796230441000</id>
@@ -556,7 +577,7 @@
     <title>Report filed: Harmonic Laboratories: Gerolamo - Cardano Node in typescript</title>
     <updated>2026-11-24T17:36:12.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Delivery report filed: Milestone 4: Browser adaptation and light node on the browser Milestone n.4 / Browser adaptation and light node on the browser, Milestone n.4 · Harmonic_Labs_Milestone_4_MAF_signed</summary>
+    <summary>Delivery report filed: Milestone 4: Browser adaptation and light node on the browser, Milestone n.4 / Browser adaptation and light node on the browser Milestone n.4 · Harmonic_Labs_Milestone_4_MAF_signed</summary>
   </entry>
   <entry>
     <id>urn:treasury-tracker:reported:CTW-26-0013:m-5:1795534491000</id>
@@ -683,26 +704,5 @@
     <updated>2026-11-16T15:15:16.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
     <summary>Funding request submitted for a vote</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:reported:EC-0019-25:m-4:1794799339000</id>
-    <title>Report filed: BloxBean Java Tools Maintenance and Enhancement</title>
-    <updated>2026-11-16T03:22:19.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Delivery report filed: Milestone 4: BloxBean Java Tools Maintenance and Enhancements EC-0019-25 Milestone 5 – New release and CCL &amp; Yaci tutorials (m-4) · 2 files</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:paid:07de0541f8a30ca9c5e2f4af4c5372b3f9d97ee3349aeb959baabfa7b23ec139:m-2:1794787292000</id>
-    <title>Paid ₳852K: IO &amp; Ensurable Systems: Cardano Upgrades</title>
-    <updated>2026-11-16T00:01:32.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Paid: M2.2 CU1.02: Provider Architecture (Babel Fees)</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:paid:07de0541f8a30ca9c5e2f4af4c5372b3f9d97ee3349aeb959baabfa7b23ec139:m-5:1794787292000</id>
-    <title>Paid ₳852K: IO &amp; Ensurable Systems: Cardano Upgrades</title>
-    <updated>2026-11-16T00:01:32.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Paid: M3.1 CU2.01: CIP-159 Phase 1 (Multi-Asset Micro Fees)</summary>
   </entry>
 </feed>

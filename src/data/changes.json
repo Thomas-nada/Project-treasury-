@@ -1,5 +1,15 @@
 [
  {
+  "date": 1797593376097,
+  "project": "CTW-26-0019",
+  "milestone": "m-2",
+  "title": "M1.3 - Milestone 3 - Q3 Cardano R&D session (webinar)",
+  "amount": {
+   "USDCx": 1319196.09
+  },
+  "kind": "resumed"
+ },
+ {
   "date": 1797384225037,
   "project": "CTW-26-0022",
   "milestone": "m-1",

@@ -3,8 +3,64 @@
   <title>Cardano Treasury Tracker: latest</title>
   <subtitle>Payments, delivery reports, votes, holds and returns of Cardano treasury money.</subtitle>
   <id>urn:treasury-tracker:feed</id>
-  <updated>2026-12-17T11:47:22.187Z</updated>
+  <updated>2026-12-18T11:29:36.097Z</updated>
   <link href="https://thomas-nada.github.io/Project-treasury-/"/>
+  <entry>
+    <id>urn:treasury-tracker:resumed:CTW-26-0019:m-2:1797593376097</id>
+    <title>Hold lifted $1.3M: IOR: Cardano Vision 2026: Human Centred, Scalable, Post Quantum Secure</title>
+    <updated>2026-12-18T11:29:36.097Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Hold lifted: M1.3 - Milestone 3 - Q3 Cardano R&amp;D session (webinar)</summary>
+  </entry>
+  <entry>
+    <id>urn:treasury-tracker:paid:2619450a5b6cbed7ff03998952fccf618909b94c2cc6153706809ef9d2ba0604:m-6:1797559250000</id>
+    <title>Paid ₳495K: Flowdesk - Market Making as a service &amp; Ecosystem Exchange Listing</title>
+    <updated>2026-12-18T02:00:50.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Paid: Milestone 7: , Ecosystem Exchange Listing Milestone 3 - CEX Integrated</summary>
+  </entry>
+  <entry>
+    <id>urn:treasury-tracker:paid:2619450a5b6cbed7ff03998952fccf618909b94c2cc6153706809ef9d2ba0604:m-7:1797559250000</id>
+    <title>Paid ₳495K: Flowdesk - Market Making as a service &amp; Ecosystem Exchange Listing</title>
+    <updated>2026-12-18T02:00:50.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Paid: Milestone 8: , Ecosystem Exchange Listing Milestone 4 - CEX Integrated</summary>
+  </entry>
+  <entry>
+    <id>urn:treasury-tracker:paid:2619450a5b6cbed7ff03998952fccf618909b94c2cc6153706809ef9d2ba0604:m-8:1797559250000</id>
+    <title>Paid ₳495K: Flowdesk - Market Making as a service &amp; Ecosystem Exchange Listing</title>
+    <updated>2026-12-18T02:00:50.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Paid: Milestone 9: , Ecosystem Exchange Listing Milestone 5 - CEX Integrated</summary>
+  </entry>
+  <entry>
+    <id>urn:treasury-tracker:paid:2619450a5b6cbed7ff03998952fccf618909b94c2cc6153706809ef9d2ba0604:m-9:1797559250000</id>
+    <title>Paid ₳495K: Flowdesk - Market Making as a service &amp; Ecosystem Exchange Listing</title>
+    <updated>2026-12-18T02:00:50.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Paid: Milestone 10: , Ecosystem Exchange Listing Milestone 6 - CEX Integrated</summary>
+  </entry>
+  <entry>
+    <id>urn:treasury-tracker:paid:5d92bc59bcc3be1e958a6afdd8a907ad400e30b0d9405cf3adeedf22136a0f8f:1797533911000</id>
+    <title>Paid ₳1.1M: Pebble &amp; Ecosystem maintenance: TypeScript core of Cardano</title>
+    <updated>2026-12-17T18:58:31.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Paid: Not labelled</summary>
+  </entry>
+  <entry>
+    <id>urn:treasury-tracker:paid:24ec4971c59888a558ffc7179297a0a7efa142d53e31916cb385ef8c6c0e5513:MS-6:1797509479000</id>
+    <title>Paid ₳416K: Input Output Engineering Core Development Proposal (5of6)</title>
+    <updated>2026-12-17T12:11:19.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Paid: MS14.6 - Plutus Core: CIP-0112: Observe script type</summary>
+  </entry>
+  <entry>
+    <id>urn:treasury-tracker:paid:24ec4971c59888a558ffc7179297a0a7efa142d53e31916cb385ef8c6c0e5513:MS-9:1797509479000</id>
+    <title>Paid ₳416K: Input Output Engineering Core Development Proposal (5of6)</title>
+    <updated>2026-12-17T12:11:19.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Paid: MS14.9 - Plutus Core: Introduce Plutus V4 as a new Plutus ledger language version</summary>
+  </entry>
   <entry>
     <id>urn:treasury-tracker:paid:f8b7c2e60b0027a49cd5c79865cb7413306ac4b98d8b044233c8e15b669099f6:m-5:1797502623000</id>
     <title>Paid ₳10: Open Source Committee - Developer Advocates Program, Committee Travel Budget, Bug Bounty</title>
@@ -648,61 +704,5 @@
     <updated>2026-11-19T17:27:20.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
     <summary>Paid: M1.4 Certificate chain caching</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:paid:08c02781e850d3efb15dc5fc9fbd425db1b806280d2edeb1d96ae3fd89086ed2:m-4:1795109240000</id>
-    <title>Paid ₳241K: Mithril Protocol</title>
-    <updated>2026-11-19T17:27:20.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Paid: M1.5 Debt reduction and maintenance</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:paid:a7b519e71e8fc3a75becd8f883985687b9ac20e0cb1fff087bf892b9fd36cf1e:m-1:1795053930000</id>
-    <title>Paid ₳44K: Midgard Labs - Lucid Evolution Maintenance</title>
-    <updated>2026-11-19T02:05:30.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Paid: Milestone 2: Feature Enhancements &amp; Ecosystem Support</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:paid:a7b519e71e8fc3a75becd8f883985687b9ac20e0cb1fff087bf892b9fd36cf1e:m-2:1795053930000</id>
-    <title>Paid ₳44K: Midgard Labs - Lucid Evolution Maintenance</title>
-    <updated>2026-11-19T02:05:30.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Paid: Milestone 3: Offchain SDK &amp; Tx Builder</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:paid:a7b519e71e8fc3a75becd8f883985687b9ac20e0cb1fff087bf892b9fd36cf1e:m-3:1795053930000</id>
-    <title>Paid ₳42K: Midgard Labs - Lucid Evolution Maintenance</title>
-    <updated>2026-11-19T02:05:30.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Paid: Milestone 4: Feature Enhancements &amp; Ecosystem Support</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:paid:dda8c25e9ea870fefa2fafac5a02d044ec1d2ad07ba489f08c27a0d58efaa031:m-5:1795052511000</id>
-    <title>Paid ₳360K: Midgard - Optimistic Rollups</title>
-    <updated>2026-11-19T01:41:51.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Paid: Milestone 6: Data Availability Layer (MVP)</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:paid:b65c86e525de8a28b15059f1c45b28e3f7bbdff78c42ddf6f5ee9420568d8f61:m-1:1794894188000</id>
-    <title>Paid ₳106.8M: AlphaGrowth - Cardano PRIME - Treasury Funding, Custody and Program Execution</title>
-    <updated>2026-11-17T05:43:08.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Paid: M1.2 Operating Group and custody readiness; balance release</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:requested:6b40978780eb15f44786329b39c947f5ff37162464ec4947dcffb55d9139adc7:1794844136000</id>
-    <title>Requested ₳600K: Mesh SDK Maintenance 2026: the first year of yearly funding</title>
-    <updated>2026-11-16T15:48:56.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Funding request submitted for a vote</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:requested:3815fd9e916c8fdeb0dfde556860f4600bdd981f11a76b0bfb6b30edf9a5e947:1794842116000</id>
-    <title>Requested ₳25.0M: Cardano Global Events 2027: Treasury Withdrawal of 24,995,775 ada</title>
-    <updated>2026-11-16T15:15:16.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Funding request submitted for a vote</summary>
   </entry>
 </feed>

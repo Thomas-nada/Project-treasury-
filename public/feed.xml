@@ -3,8 +3,22 @@
   <title>Cardano Treasury Tracker: latest</title>
   <subtitle>Payments, delivery reports, votes, holds and returns of Cardano treasury money.</subtitle>
   <id>urn:treasury-tracker:feed</id>
-  <updated>2026-12-18T11:29:36.097Z</updated>
+  <updated>2026-12-19T10:54:17.595Z</updated>
   <link href="https://thomas-nada.github.io/Project-treasury-/"/>
+  <entry>
+    <id>urn:treasury-tracker:reported:UTXO-EC-0002-25-01:MS-10:1797595336000</id>
+    <title>Report filed: Input Output Engineering Core Development Proposal (1of6)</title>
+    <updated>2026-12-18T12:02:16.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Delivery report filed: MS3.3 - Static Analyzer: Stable release · MS10_ Static_Analyzer_Stable_Release - V2</summary>
+  </entry>
+  <entry>
+    <id>urn:treasury-tracker:reported:UTXO-EC-0002-25-01:MS-6:1797595109000</id>
+    <title>Report filed: Input Output Engineering Core Development Proposal (1of6)</title>
+    <updated>2026-12-18T11:58:29.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Delivery report filed: MS2.2 - Property Based Testing Tool:CLI Tool · MS6_ Property-Based_Testing_Tool_CLI - V2.docx</summary>
+  </entry>
   <entry>
     <id>urn:treasury-tracker:resumed:CTW-26-0019:m-2:1797593376097</id>
     <title>Hold lifted $1.3M: IOR: Cardano Vision 2026: Human Centred, Scalable, Post Quantum Secure</title>
@@ -367,7 +381,7 @@
     <title>Paid ₳95K: Harmonic Laboratories: Gerolamo - Cardano Node in typescript</title>
     <updated>2026-12-02T17:03:29.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Paid: Milestone 4: Browser adaptation and light node on the browser, Milestone n.4 / Browser adaptation and light node on the browser Milestone n.4</summary>
+    <summary>Paid: Milestone 4: Browser adaptation and light node on the browser Milestone n.4 / Browser adaptation and light node on the browser, Milestone n.4</summary>
   </entry>
   <entry>
     <id>urn:treasury-tracker:reported:EG-0001-25:m-16:1796230441000</id>
@@ -633,7 +647,7 @@
     <title>Report filed: Harmonic Laboratories: Gerolamo - Cardano Node in typescript</title>
     <updated>2026-11-24T17:36:12.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Delivery report filed: Milestone 4: Browser adaptation and light node on the browser, Milestone n.4 / Browser adaptation and light node on the browser Milestone n.4 · Harmonic_Labs_Milestone_4_MAF_signed</summary>
+    <summary>Delivery report filed: Milestone 4: Browser adaptation and light node on the browser Milestone n.4 / Browser adaptation and light node on the browser, Milestone n.4 · Harmonic_Labs_Milestone_4_MAF_signed</summary>
   </entry>
   <entry>
     <id>urn:treasury-tracker:reported:CTW-26-0013:m-5:1795534491000</id>
@@ -690,19 +704,5 @@
     <updated>2026-11-19T23:18:43.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
     <summary>Paid: Contract WolfPxl Devops SPO; Proof of acceptance October SPO; Invoice October Devops SPO</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:paid:08c02781e850d3efb15dc5fc9fbd425db1b806280d2edeb1d96ae3fd89086ed2:m-2:1795109240000</id>
-    <title>Paid ₳733K: Mithril Protocol</title>
-    <updated>2026-11-19T17:27:20.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Paid: M1.3 Production-candidate Recursive SNARK proofs</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:paid:08c02781e850d3efb15dc5fc9fbd425db1b806280d2edeb1d96ae3fd89086ed2:m-3:1795109240000</id>
-    <title>Paid ₳241K: Mithril Protocol</title>
-    <updated>2026-11-19T17:27:20.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Paid: M1.4 Certificate chain caching</summary>
   </entry>
 </feed>

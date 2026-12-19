@@ -3705,6 +3705,19 @@
   "words": 13444,
   "excerpt": "This report assesses the technical stability, coordination risks, and structural readiness of the broader Cardano network as it transitions to a multi-client, decentralized gover­ nance model. In addition, we consider the current and future capabilities of Intersect’s Cardano Tech function; how it supports the broader Cardano ecosystem, where it needs develop­ ment and which areas currently remain underserved. The aims of this report are two-fold: 1."
  },
+ "ipfs://bafybeicnk3pt6s4rqpsnxfyzmvzc63qvdtcmhcrhfm23l73nakx6y3xtca": {
+  "status": "ok",
+  "kind": "pdf",
+  "pages": 93,
+  "words": 7561,
+  "form": {
+   "criteriaMet": "1. The tool can be called through a CLI call ○ Completion Statement: The tool’s implementation deviated from a pure CLI tool. The testing framework and approach can be called by the developer with a simple cabal call, as it would be done for any other testing framework and it will produce complete results of positive/negative/threat model testing as well as producing coverage reports, if user enabled. The original idea behind the CLI tool was to be able to: ○ Run the testing framework for CI/CD to ensure continuous verification of business logic and security invariants.",
+   "quality": "The tool was developed by experienced Haskell software engineers, in collaboration with engineers with a deep knowledge of Cardano smart contract vulnerabilities. Every change to the code was conducted through a Pull Request and reviewed by at least one engineer, and automated agents to ensure high quality.",
+   "summary": "Why is this important? The json-rpc server will allow an easy integration to a VS Code extension. Moreover, these milestones deliver JSON outputs for the testing tool, a format that LLMs are very comfortable dealing with. We also delivered a CLI-tool, even if we don’t recommend using it. This CLI tool can be used for CI/CD integration (even though cabal should be preferred) What does this mean for the community? The community will benefit with both a JSON output for LLM integration (like test result analysis and automated AI-assisted bug fixing), the rpc server will be the basis of the extension delivered in the next milestone.Text What have we delivered? A CLI tool that can be used to run a complete test suite for the property-based testing backend, and a json-rpc server that will be the integration point between the backend testing tool and the VS Code extension visualizations.",
+   "name": "MS-6 MS2.2 – Property Based Testing Tool:CLI Tool MS2.2 - CLI Tool",
+   "signed": 1781136000000
+  }
+ },
  "ipfs://bafybeicr4gpidkwjxouq4zfcr3pfceewoitpfums7t7cxpx6w5mt63iyci": {
   "status": "ok",
   "kind": "pdf",
@@ -3765,6 +3778,19 @@
   "pages": 15,
   "words": 1169,
   "excerpt": "Milestone Acceptance Form: M1.2 (CTW-26-0025, Cardano PRIME) Reservoir DAO LLC submits milestone M1.2 for acceptance. Supporting documents are attached and shared privately with Intersect; documents that are already public are linked. Bracketed items in bold are still to be supplied."
+ },
+ "ipfs://bafybeid5c2bfxvkk2u2ipjns4ejt7q277vnadd7p7phrqbrgu2fumbtqza": {
+  "status": "ok",
+  "kind": "pdf",
+  "pages": 90,
+  "words": 6842,
+  "form": {
+   "criteriaMet": "1. 80% of the list has been implemented or for which a specification has been provided if the efforts are outside the scope of a first release ○ Completion Statement: Plu-stan integrates 21 static checks for validators and minting policies written in Plinth. The research work based on dozens of public and private audits identified 23 rules that can be statically checked: ○ Evidence: i. ii.",
+   "quality": "The implementation of the rules were conducted in a partnership between Anastasia Labs, one of the top auditors for Cardano DApps and IOG. Each rule implementation was reviewed by the other partner or by a senior engineer from the same company.",
+   "summary": "Why is this important? Smart contract vulnerabilities on Cardano are typically caught late, during expensive manual audits, or not at all. Plutus Static Analyzer shifts security left: it encodes audit knowledge from dozens of real public and private audits into 19 automated static checks that run directly in the developer's workflow. Built on the proven Stan static analysis framework for Haskell, it helps Plinth developers write safer and more efficient contracts before code ever reaches an auditor or mainnet, reducing both audit cost and the risk of exploits. What does this mean for the community? Every Plinth developer now has free, open source access to audit-grade checks that previously required hiring a specialist firm.",
+   "name": "MS-10 Static Analyzer - Cardano High Assurance MS3.3 - Stable release",
+   "signed": 1781136000000
+  }
  },
  "ipfs://bafybeid7x4p6dlmbavkv547wr5p6fb6jtmmxmrobcc2oz2bgktskuusyeq": {
   "status": "ok",

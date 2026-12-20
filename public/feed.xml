@@ -3,7 +3,7 @@
   <title>Cardano Treasury Tracker: latest</title>
   <subtitle>Payments, delivery reports, votes, holds and returns of Cardano treasury money.</subtitle>
   <id>urn:treasury-tracker:feed</id>
-  <updated>2026-12-19T10:54:17.595Z</updated>
+  <updated>2026-12-20T10:56:07.895Z</updated>
   <link href="https://thomas-nada.github.io/Project-treasury-/"/>
   <entry>
     <id>urn:treasury-tracker:reported:UTXO-EC-0002-25-01:MS-10:1797595336000</id>

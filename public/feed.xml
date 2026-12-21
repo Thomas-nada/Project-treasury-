@@ -3,8 +3,22 @@
   <title>Cardano Treasury Tracker: latest</title>
   <subtitle>Payments, delivery reports, votes, holds and returns of Cardano treasury money.</subtitle>
   <id>urn:treasury-tracker:feed</id>
-  <updated>2026-12-20T10:56:07.895Z</updated>
+  <updated>2026-12-21T13:13:12.313Z</updated>
   <link href="https://thomas-nada.github.io/Project-treasury-/"/>
+  <entry>
+    <id>urn:treasury-tracker:rejected:gov_action18q2lm853dj8aavxlme2ksc85vq9amxqlzxnkkzlmdvcwm7d9a9rsq0uj9yz:1797803091000</id>
+    <title>Not approved ₳25.0M: Cardano Global Events 2027: Treasury Withdrawal of 24,995,775 ada</title>
+    <updated>2026-12-20T21:44:51.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Funding request did not pass the vote</summary>
+  </entry>
+  <entry>
+    <id>urn:treasury-tracker:rejected:gov_action1ddqf0puqav2lg3uxx2dnnj287hlnw93yvnkyj37ul764myfe4hrsq7exfux:1797803091000</id>
+    <title>Not approved ₳600K: Mesh SDK Maintenance 2026: the first year of yearly funding</title>
+    <updated>2026-12-20T21:44:51.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Funding request did not pass the vote</summary>
+  </entry>
   <entry>
     <id>urn:treasury-tracker:reported:UTXO-EC-0002-25-01:MS-10:1797595336000</id>
     <title>Report filed: Input Output Engineering Core Development Proposal (1of6)</title>
@@ -690,19 +704,5 @@
     <updated>2026-11-20T21:44:51.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
     <summary>Funding request did not pass the vote</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:paid:9d8254d572ef39279308513a0c61e372f6fd7729684df034209175aa3eccf00a:1795203705000</id>
-    <title>Paid ₳167K: Amaru Treasury Withdrawal 2026</title>
-    <updated>2026-11-20T19:41:45.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Paid: Monthly Summary 2026-10; Invoice RKSW-UG 2026-11; Remunerated Contributor Agreement RKSW</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:paid:f48cd585df13f70183d0cb02f2adb4bc1eebd08a3ef0cffc79df64f960fe4bcc:1795130323000</id>
-    <title>Paid $18K: Amaru Treasury Withdrawal 2026</title>
-    <updated>2026-11-19T23:18:43.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Paid: Contract WolfPxl Devops SPO; Proof of acceptance October SPO; Invoice October Devops SPO</summary>
   </entry>
 </feed>

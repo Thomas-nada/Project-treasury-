@@ -3159,6 +3159,18 @@
   "words": 1715,
   "excerpt": "1. Introduction & Purpose This Project Close-out Report is submitted by BLOXBEAN PTE. LTD. (the “Grantee”) to Intersect (the “Administrator”), on behalf of Cardano Development Holdings (the “Customer”), for project EC-0019-25, pursuant to Clause 3.2(b) of the Grant Agreement, which requires the Grantee to deliver a Close-out Report on completion of the Project."
  },
+ "ipfs://bafkreicxe2so2ec463eozfvrv424mybckte4sacemygpqmhlae2fjp6k5m": {
+  "status": "ok",
+  "kind": "pdf",
+  "pages": 7,
+  "words": 1331,
+  "form": {
+   "criteriaMet": "1. Demonstrate at least 1 on-chain and 2 off-chain implementations. a. Completion Statement: Each of the 6 protocols has 1 on-chain (Aiken) and 2 off-chain (MeshJS and Tx3) implementations. Tx3 doesn’t yet support all features required to use the on-chain to its full potential, so MeshJS is the main off-chain for now. b. Evidence: i. ii. Root of main repo On-chain library iii. iv. On-chain example contracts MeshJS off-chain v. Tx3 off-chain 2. Library marked a \"beta release\" with at least 5 contracts ready for audit/formal verification. a.",
+   "quality": "Every CI step is a just recipe, and just ci runs the same pipeline locally, so local runs and CI can't drift. just doctor checks the pinned toolchain. On every push and PR to main (GitHub Actions): ● ● Format & lint gate: Biome format and lint (warnings are errors) for TS/JS/JSON, Prettier for the website, and aiken fmt --check for the validators.",
+   "summary": "Why is this important? Libraries like this one have helped other ecosystems flourish by reducing the work needed to go from idea to product. The most noticeable being OpenZeppelin’s EVM library. By creating this set of often-used protocols, we provide: ● Ready-to-go protocols that newcomers and existing developers alike can use to build new products on top of Cardano. ● High-quality protocol code that AI agents can use as grounding to improve their work on the Cardano ecosystem. ● Projects for builders to look at as inspiration. Both on the idea itself and patterns on how to implement those ideas. What does this mean for the community? For existing Cardano builders, it means they don’t have to re-implement by hand many protocols they'll likely use in their next project (e.g., Settings and Upgradability) and that AI agents will work better.",
+   "name": "M1.8: ContractsLibrary – Beta Release"
+  }
+ },
  "ipfs://bafkreid4ia4dxqyig262q5nkpfjymcaqwgwtcxva32hkvmr3xkdw2cas6a": {
   "status": "ok",
   "kind": "pdf",
@@ -3392,6 +3404,18 @@
    "assurer": "As part of this Milestone Acceptance Form, we are also providing the Quarkslab audit report. The report concludes that the Cardano application is Production Ready and confirms that all informational findings identified during the initial audit were addressed in the control audit. 26-06-2786-REP-v1.1.pdf",
    "name": "Milestone 4 / Implementation Phase 3",
    "assured": 1788825600000
+  }
+ },
+ "ipfs://bafkreigyuvmkd6o3y3uvpraqdcz3mzvasgqwhygwfeb3a3fv36oavmuqi4": {
+  "status": "ok",
+  "kind": "pdf",
+  "pages": 6,
+  "words": 1106,
+  "form": {
+   "criteriaMet": "1. CLI works with reduced stack options already implemented but ready to be expanded, and expected but non-critical bugs. a. Completion Statement: Maintaining the rhythm from the previous milestone for this tool, we went well beyond this milestone. We aimed for single-digit tools, but we ended up with 21 tools covering all major options (see Tool count and tested combinations in QA section). We have thorough CI and manual testing, and we believe this tool is ready to be used by the community. We not only marked it as a release candidate but also actually released it. b. Evidence: i.",
+   "quality": "Automated testing (CI - GitHub workflows): - A CI that catches regressions we introduce: formatting, lints, and the full test suite (unit, contract-compliance, determinism snapshots). - Tool count and tested combinations: The registry has 21 tools. Ten are supported and tested in CI: Aiken, Plinth, Plutarch, Scalus, MeshJS, Evolution SDK, Lucid Evolution, Blaze, Apollo, and Yaci DevKit.",
+   "summary": "Why is this important? Starting work on a new Cardano project (Dapp or protocol) is hard for newcomers. They are not familiar with our tooling, libraries, documentation, ecosystem players, etc. This makes it hard to choose which tools to use, which versions, and how to combine them effectively. This tool solves that by providing a standardized interface between tools, maintaining a “latest supported version” developers can trust, and creating starting boilerplate with the desired tools pre-wired, plus pointers to docs, assistance, and tests to ensure everything works correctly. What does this mean for the community? For community tooling builders, it means that they don’t need to compete for attention to be shown as an option in the entry point. They can focus on making the best tool. For community dapp/protocol builders, it means that they can start new projects significantly faster.",
+   "name": "M1.6: Setup CLI/TUI – RC Ready"
   }
  },
  "ipfs://bafkreih4imu642j7n3g2bkvtmgojfjek25llk6irddfiifgib4iq7mmsau": {

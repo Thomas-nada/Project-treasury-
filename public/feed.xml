@@ -3,8 +3,15 @@
   <title>Cardano Treasury Tracker: latest</title>
   <subtitle>Payments, delivery reports, votes, holds and returns of Cardano treasury money.</subtitle>
   <id>urn:treasury-tracker:feed</id>
-  <updated>2026-12-23T12:29:04.998Z</updated>
+  <updated>2026-12-24T12:37:23.953Z</updated>
   <link href="https://thomas-nada.github.io/Project-treasury-/"/>
+  <entry>
+    <id>urn:treasury-tracker:requested:3792d77e877afd9f84851f4465844a3951a55bb55029cbc9b41507b991986ced:1798029999000</id>
+    <title>Requested ₳1.9M: REVISED PROPOSAL: Withdraw ₳1,917,224 for Mithril maintenance for Q1 2027</title>
+    <updated>2026-12-23T12:46:39.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Funding request submitted for a vote</summary>
+  </entry>
   <entry>
     <id>urn:treasury-tracker:reported:CTW-26-0001:m-5:1798027613000</id>
     <title>Report filed: IO: Cardano Developer Experience</title>
@@ -416,7 +423,7 @@
     <title>Paid ₳95K: Harmonic Laboratories: Gerolamo - Cardano Node in typescript</title>
     <updated>2026-12-02T17:03:29.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Paid: Milestone 4: Browser adaptation and light node on the browser, Milestone n.4 / Browser adaptation and light node on the browser Milestone n.4</summary>
+    <summary>Paid: Milestone 4: Browser adaptation and light node on the browser Milestone n.4 / Browser adaptation and light node on the browser, Milestone n.4</summary>
   </entry>
   <entry>
     <id>urn:treasury-tracker:reported:EG-0001-25:m-16:1796230441000</id>
@@ -682,7 +689,7 @@
     <title>Report filed: Harmonic Laboratories: Gerolamo - Cardano Node in typescript</title>
     <updated>2026-11-24T17:36:12.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Delivery report filed: Milestone 4: Browser adaptation and light node on the browser, Milestone n.4 / Browser adaptation and light node on the browser Milestone n.4 · Harmonic_Labs_Milestone_4_MAF_signed</summary>
+    <summary>Delivery report filed: Milestone 4: Browser adaptation and light node on the browser Milestone n.4 / Browser adaptation and light node on the browser, Milestone n.4 · Harmonic_Labs_Milestone_4_MAF_signed</summary>
   </entry>
   <entry>
     <id>urn:treasury-tracker:reported:CTW-26-0013:m-5:1795534491000</id>
@@ -697,12 +704,5 @@
     <updated>2026-11-24T01:30:02.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
     <summary>Delivery report filed: M2.2 Ongoing Maintenance - October 2026 · CTW-26-0024__Se7en_Labs_MAF_M22_October_2026.pdf</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:paid:564f970a17c77ceeab0e2af79037ba96910edea86a3675a75aedb38b23615d3b:1795465117000</id>
-    <title>Paid ₳125K: Amaru Treasury Withdrawal 2026</title>
-    <updated>2026-11-23T20:18:37.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Paid: Contract CZ Venture project management; Acceptance October Project management; Invoice October Project management</summary>
   </entry>
 </feed>

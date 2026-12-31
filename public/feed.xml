@@ -3,8 +3,36 @@
   <title>Cardano Treasury Tracker: latest</title>
   <subtitle>Payments, delivery reports, votes, holds and returns of Cardano treasury money.</subtitle>
   <id>urn:treasury-tracker:feed</id>
-  <updated>2026-12-30T12:58:20.584Z</updated>
+  <updated>2026-12-31T13:17:02.528Z</updated>
   <link href="https://thomas-nada.github.io/Project-treasury-/"/>
+  <entry>
+    <id>urn:treasury-tracker:moved:63274188c70c9c52243ca072bd7e7f70ba4e06e39a6b9b39c761067f69e9b80b:1798691769000</id>
+    <title>Moved ₳154K: Walkers Services Payment</title>
+    <updated>2026-12-31T04:36:09.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Ada moved out of a contract to a custody account · Sent to Recipient address.</summary>
+  </entry>
+  <entry>
+    <id>urn:treasury-tracker:rejected:gov_action1kqzhzfzw6fmmxm9p3fdehllmslsf36qrvqx3n8483pw0crgl0umsq4zkrnt:1798667091000</id>
+    <title>Not approved ₳3.1M: Republic Integration: Wallet, &amp; Token Management</title>
+    <updated>2026-12-30T21:44:51.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Funding request did not pass the vote</summary>
+  </entry>
+  <entry>
+    <id>urn:treasury-tracker:rejected:gov_action1pkdqx3znue3fhmys936p23ftm4j5yhglkvcedk76r5nt9zl6092sqvsveqr:1798667091000</id>
+    <title>Not approved ₳2.3M: Mithril Protocol continuous development and maintenance</title>
+    <updated>2026-12-30T21:44:51.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Funding request did not pass the vote</summary>
+  </entry>
+  <entry>
+    <id>urn:treasury-tracker:paid:5a2c139868aa94ec00a900ea54b36012214dfd92661c4355a09a070ce9b74067:m-16:1798660210000</id>
+    <title>Paid ₳8,833: AdaStat.net Cardano blockchain explorer (1 of 2)</title>
+    <updated>2026-12-30T19:50:10.000Z</updated>
+    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
+    <summary>Paid: Milestone 16: November 2026 Maintenance</summary>
+  </entry>
   <entry>
     <id>urn:treasury-tracker:paid:36497e116117bd09e518d378ca93cf769a662ccba473636d8c799e1ddfaa2477:1798558983000</id>
     <title>Paid ₳250K: Amaru Treasury Withdrawal 2026</title>
@@ -676,33 +704,5 @@
     <updated>2026-11-25T14:53:34.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
     <summary>Delivery report filed: Milestone 22: 7.4 - Mid year report - Security Incident Management Program · EC-0013(7)-25__OSC_M74_—_DA_Sign-off (1)</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:reported:CTW-26-0006:m-15:1795560410000</id>
-    <title>Report filed: IO &amp; Partners: Enhancing Plutus - Performance, Correctness, and Usability</title>
-    <updated>2026-11-24T22:46:50.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Delivery report filed: M4.1 -  MS 15 - Proof-of-Concept standalone Plinth compiler · Complete_with_Docusign_M41__Plutus_MAF_Mile</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:reported:CTW-26-0006:m-5:1795560237000</id>
-    <title>Report filed: IO &amp; Partners: Enhancing Plutus - Performance, Correctness, and Usability</title>
-    <updated>2026-11-24T22:43:57.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Delivery report filed: M2.5 MS 5 - Implement CIP-0168 BuiltinValue Functions · M2.5_ Plutus MAF_Milestone 5 – PL.05 – Implement CIP-0168 BuiltinValue Functions.docx</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:reported:CTW-26-0006:m-3:1795560075000</id>
-    <title>Report filed: IO &amp; Partners: Enhancing Plutus - Performance, Correctness, and Usability</title>
-    <updated>2026-11-24T22:41:15.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Delivery report filed: M2.3 MS 3 - Implement CIP-0156 multiIndexArray · M2.3_ Plutus MAF_Milestone 3 – PL.03- Implement CIP-0156 multiIndexArray.docx</summary>
-  </entry>
-  <entry>
-    <id>urn:treasury-tracker:reported:EC-0014-25:m-3:1795541772000</id>
-    <title>Report filed: Harmonic Laboratories: Gerolamo - Cardano Node in typescript</title>
-    <updated>2026-11-24T17:36:12.000Z</updated>
-    <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Delivery report filed: Milestone 4: Browser adaptation and light node on the browser Milestone n.4 / Browser adaptation and light node on the browser, Milestone n.4 · Harmonic_Labs_Milestone_4_MAF_signed</summary>
   </entry>
 </feed>

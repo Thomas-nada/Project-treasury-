@@ -3,7 +3,7 @@
   <title>Cardano Treasury Tracker: latest</title>
   <subtitle>Payments, delivery reports, votes, holds and returns of Cardano treasury money.</subtitle>
   <id>urn:treasury-tracker:feed</id>
-  <updated>2027-01-01T13:47:55.202Z</updated>
+  <updated>2027-01-02T12:26:09.210Z</updated>
   <link href="https://thomas-nada.github.io/Project-treasury-/"/>
   <entry>
     <id>urn:treasury-tracker:moved:63274188c70c9c52243ca072bd7e7f70ba4e06e39a6b9b39c761067f69e9b80b:1798691769000</id>
@@ -178,7 +178,7 @@
     <title>Paid ₳500K: OSC - Maintainer Retainer, Tooling Sustainability, Security Incident Management Programs</title>
     <updated>2026-12-17T10:15:38.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Paid: Milestone 14: 2.4 - 5 Tooling Sustainability Projects / 2.3 - Selection Process</summary>
+    <summary>Paid: Milestone 14: 2.3 - Selection Process / 2.4 - 5 Tooling Sustainability Projects</summary>
   </entry>
   <entry>
     <id>urn:treasury-tracker:reported:EMI-0006a-25&amp;EMI-0006b-25:m-9:1797436314000</id>
@@ -444,7 +444,7 @@
     <title>Report filed: OSC - Maintainer Retainer, Tooling Sustainability, Security Incident Management Programs</title>
     <updated>2026-12-04T08:56:07.000Z</updated>
     <link href="https://thomas-nada.github.io/Project-treasury-/#latest"/>
-    <summary>Delivery report filed: Milestone 14: 2.4 - 5 Tooling Sustainability Projects / 2.3 - Selection Process · EC-0013(2)-25_OSC_Tooling_Sustainability_MAF_2.4_Fully_Signed</summary>
+    <summary>Delivery report filed: Milestone 14: 2.3 - Selection Process / 2.4 - 5 Tooling Sustainability Projects · EC-0013(2)-25_OSC_Tooling_Sustainability_MAF_2.4_Fully_Signed</summary>
   </entry>
   <entry>
     <id>urn:treasury-tracker:reported:EC-0013(1,2,7)-25:m-2:1796374269000</id>
